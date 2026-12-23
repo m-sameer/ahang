@@ -9,44 +9,46 @@
 
 ## 1. Terminology
 
-* **Zihafat (زحافات)** — licensed *deletions/modifications* of a base
-  meter's feet; **ʿilal (علل)** — licensed *substitutions/additions*.
-  Together they derive the named variants (maḥdhūf, marfūʿ, ...) from a
-  base bahr. In meter *names*, the trailing adjectives are the zihafat.
-* **Usul counts**: muḍrib (4 feet) / musaddis (6) / musamman (8) /
-  musabbāʿ (7, rare) / murabbaʿ (4, rubāʿī context) / mukhāsam (5) /
-  mukhtasar... The first token after the bahr name in legacy names gives
-  the usul (e.g. `ہزج مثمن` = hazaj, 8 feet).
+* **Zihafat (زحافات)** — licensed modifications of a foot; **ʿilal (علل)**
+  — the subset applied to the final foot (ʿarūḍ/ḍarb). In meter *names*,
+  the trailing adjectives are the zihafat applied to the base bahr.
+* **Usul counts** (feet per *sher*, so halve for one misra): murabbaʿ (4)
+  / musaddas (6) / musamman (8); muḍāʿaf doubles the count. The token
+  after the bahr name gives it (e.g. `ہزج مثمن` = 8 feet, 4 per misra).
 * **Shatr break**: legacy pattern strings use `+` to mark the hemistich
   break (9 regular meters) and `/` between feet.
 
 ## 2. Zihafat glossary (classical definitions)
 
-Where the Urdu usage of a term diverges from the classical Arabic
-definition, the legacy arkan table (§3) is the ground truth.
+Covers the zihafat named in the legacy meter tables. Letter positions
+count written letters of the foot (sākin and mutaḥarrik alike). Every
+code below is a foot of the §3 table. Several zihafat act on specific feet;
+where a legacy *name* and its pattern disagree, the pattern wins.
 
-| term | Urdu | effect (classical) |
-|---|---|---|
-| sālim | سالم | unmodified base meter |
-| maḥdhūf | محذوف | a short vowel (usually of the final foot) is omitted: faʿilātun → faʿilan |
-| maqfūḍ | موقوف | the line ends with a fatḥa on the final letter (foot is "stopped") |
-| marfūʿ | مرفوع | the first short vowel of the final foot is omitted: faʿūlun → fāʿulun |
-| makhbūn | مخبون | the final long vowel is omitted: faʿūlun → faʿūl |
-| maṭwī | مطوی | a long vowel is shortened (inverse of tamlīd): fāʿilun → faʿilun |
-| mamdūd | ممدود | a short vowel is lengthened: faʿilun → fāʿilun |
-| maksūf | مکسوف | the second (middle) short vowel of a foot is omitted |
-| maqbūḍ | مقبوض | a consonant of a foot is stopped (sukūn), shortening the adjacent vowel (position per legacy table) |
-| mukhannath | مختنث | a fatḥa is placed on the penultimate letter (final foot) |
-| majzūm | مجزوم | a kasra is placed on the final letter |
-| muskān | مسکن | a sukūn is placed on the final letter |
-| maqṭūʿ | مقطوع | the final letter of the final foot is deleted entirely |
-| ishtirāʿ | اشتر | the final foot is halved: faʿūlun → faʿl |
-| abtar | ابتر | the final foot is reduced to a single letter: faʿūlun → faʿ |
-| makfūf | مکفوف | a fatḥa is pronounced on the final letter (Urdu usage: the foot "keeps" its final short a) |
-| majbūb | مجبوب | an alif (long ā) is appended to the final letter of the final foot (Urdu rubāʿī usage) |
-| muḍāʿaf | مضاعف | the foot sequence is doubled (used in the special meters) |
-| taskīn-e-awsat | سکون وسط | the middle syllable of a foot is stopped (rubāʿī context) |
-| akhram / akhrab | اخرم / اخرب | rubāʿī variant families (final-foot treatment) — see the 12 rubāʿī rows below |
+| term (adjective) | Urdu | zihaf | effect | feet |
+|---|---|---|---|---|
+| sālim | سالم | — | unmodified foot | mafāʿīlun `-===` |
+| maḥdhūf | محذوف | ḥadhf | final sabab-e-khafīf dropped | mafāʿīlun `-===` → faʿūlun `-==`; fāʿilātun `=-==` → fāʿilun `=-=`; faʿūlun `-==` → faʿal `-=` |
+| makhbūn | مخبون | khabn | 2nd letter (sākin) dropped | fāʿilātun `=-==` → faʿilātun `--==`; mustafʿilun `==-=` → mafāʿilun `-=-=`; fāʿilun `=-=` → faʿilun `--=` |
+| maṭwī | مطوی | ṭayy | 4th letter (sākin) dropped | mustafʿilun `==-=` → muftaʿilun `=--=`; mafʿūlātu `===-` → fāʿilātu `=-=-` |
+| maqbūḍ | مقبوض | qabḍ | 5th letter (sākin) dropped | mafāʿīlun `-===` → mafāʿilun `-=-=`; faʿūlun `-==` → faʿūlu `-=-` |
+| makfūf | مکفوف | kaff | 7th letter (sākin) dropped | mafāʿīlun `-===` → mafāʿīlu `-==-`; fāʿilātun `=-==` → fāʿilātu `=-=-` |
+| mashkūl | مشکول | shakl | khabn + kaff | fāʿilātun `=-==` → faʿilātu `--=-` |
+| maksūf | مکسوف | kasf | 7th letter (mutaḥarrik) dropped | mafʿūlātu `===-` → mafʿūlun `===`; with ṭayy → fāʿilun `=-=` |
+| maqṭūʿ | مقطوع | qaṭʿ | final watad-e-majmūʿ loses its sākin and the letter before it becomes sākin | mustafʿilun `==-=` → mafʿūlun `===`; fāʿilun `=-=` → faʿlun `==` |
+| makhlaʿ | مخلع | khalʿ | khabn + qaṭʿ | fāʿilun `=-=` → faʿal `-=` |
+| maqṭūf | مقطوف | qaṭf | 5th letter made sākin + ḥadhf | mufāʿalatun `-=--=` → faʿūlun `-==` |
+| manḥūr | منحور | naḥr | only one sabab of mafʿūlātu remains | mafʿūlātu `===-` → faʿ `=` |
+| maḥjūf | محجوف | jaḥf | only one sabab of fāʿilātun remains | fāʿilātun `=-==` → faʿ `=` |
+| akhram | اخرم | kharm | 1st letter of mafāʿīlun dropped | mafāʿīlun `-===` → mafʿūlun `===` |
+| akhrab | اخرب | kharb | kharm + kaff | mafāʿīlun `-===` → mafʿūlu `==-` |
+| ashtar | اشتر | shatr | kharm + qabḍ | mafāʿīlun `-===` → fāʿilun `=-=` |
+| majbūb | مجبوب | jabb | both final sababs dropped | mafāʿīlun `-===` → faʿal `-=` |
+| abtar | ابتر | batr | kharm + jabb (hazaj/rubāʿī) | mafāʿīlun `-===` → faʿ `=` |
+| athlam | اثلم | thalm | 1st letter of faʿūlun dropped | faʿūlun `-==` → faʿlun `==` |
+| athram | اثرم | tharm | thalm + qabḍ | faʿūlun `-==` → faʿlu `=-` |
+| musakkan | مسکن | taskīn-e-awsat | middle of three consecutive mutaḥarrik letters made sākin, so `--` becomes `=` | faʿilātun `--==` → mafʿūlun `===`; faʿilun `--=` → faʿlun `==` |
+| muḍāʿaf | مضاعف | — | not a zihaf: the foot sequence is doubled | — |
 
 **Special meter families**: *bahr-e-hindi* (بحرِ ہندی) and *bahr-e-zamzama*
 (بحرِ زمزمہ) are not classical buhur; their patterns use placeholder units

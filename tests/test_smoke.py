@@ -132,13 +132,13 @@ def test_word_reading_validation() -> None:
 
 def _sample_meter() -> m.Meter:
     return m.Meter(
-        slug="hazaj_musanna_salem",
+        slug="hazaj_musamman_salim",
         legacy_id=0,
         name_urdu="ہزج مثمن سالم",
         name_roman="Hazaj Musamman Sālim",
-        feet=("faʿūlun", "faʿūlun", "faʿūlun", "faʿūlun"),
-        pattern=(1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1),
-        foot_breaks=(3, 6, 9, 12),
+        feet=("mafāʿīlun",) * 4,
+        pattern=(1, 2, 2, 2) * 4,  # legacy id 0: -===/-===/-===/-===
+        foot_breaks=(4, 8, 12, 16),
         category=m.MeterCategory.REGULAR,
         lineage=(
             m.ZihafStep(zihafat="base", description="unmodified base meter", source_meter=None),

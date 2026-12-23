@@ -13,7 +13,7 @@ behavioral oracle** — never modify it. Its behavior is frozen in
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Audit, `LEGACY_SPEC.md`, scaffold, core contracts (`models.py`, `protocols.py`, `ScoringConfig`), baseline exporter, golden eval loop | **done — contract pending user sign-off** |
+| 1 | Audit, `LEGACY_SPEC.md`, scaffold, core contracts (`models.py`, `protocols.py`, `ScoringConfig`), baseline exporter, golden eval loop | **done — contract signed off 2026-12-23** |
 | 2 | `data/` YAML (arkan-e-asli, usul, zihafat, buhur, licenses) → deterministic trie/WFST compilation at startup; read-only SQLite lexicon (`aruuz_nigar.db`, replaces `kafiya_index.pkl`); `aruuz/scansion` engine; parity vs baseline | planned |
 | 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | planned |
 | 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio + SSE, in-process) | planned |
@@ -61,8 +61,8 @@ as of 2026-12-23 (Phase 1). Any change requires:
 
 | Date | Change | Approved by |
 |---|---|---|
-| 2026-12-23 | Initial lock: models.py, protocols.py, ScoringConfig | *(pending user sign-off)* |
-| 2026-12-23 | Phase 1 audit fixes (per user feedback): qafiya anatomy = the 9 huruf-e-qafiya + radif, rawi = harf-e-rawi (a letter, not a word); `ita`/`sinad` moved out of anatomy into `QafiyaFaultKind`/`QafiyaFault` on `KafiyaResult.faults`; `KafiyaKind` → MUQAYYAD/MUTLAQ; `KafiyaResult.rawis` → `qafiyas`. `MeterCandidate.licenses` per-candidate (`ScanResult.licenses` now a property). `LicenseKind`: `ARAF_ATAF` → `WAW_E_ATF`, + `ISHBA`, `TASHDID`. `WordReading.alternatives` validated. `Meter.legacy_id` optional + `mora_equivalence` hook. `ScoringConfig.meter_priors` empty by default, slug-keyed (C-8). Protocols: `by_legacy_id` → `tuple[Meter, ...]`, `KafiyaMatcher.analyze(Sequence[NormalizedLine])`, `Lexicon.query_by_weights`, `ScansionEngine.scan_lines`. | *(pending user sign-off)* |
+| 2026-12-23 | Initial lock: models.py, protocols.py, ScoringConfig | Mohammad Sameer — 2026-12-23 |
+| 2026-12-23 | Phase 1 audit fixes (per user feedback): qafiya anatomy = the 9 huruf-e-qafiya + radif, rawi = harf-e-rawi (a letter, not a word); `ita`/`sinad` moved out of anatomy into `QafiyaFaultKind`/`QafiyaFault` on `KafiyaResult.faults`; `KafiyaKind` → MUQAYYAD/MUTLAQ; `KafiyaResult.rawis` → `qafiyas`. `MeterCandidate.licenses` per-candidate (`ScanResult.licenses` now a property). `LicenseKind`: `ARAF_ATAF` → `WAW_E_ATF`, + `ISHBA`, `TASHDID`. `WordReading.alternatives` validated. `Meter.legacy_id` optional + `mora_equivalence` hook. `ScoringConfig.meter_priors` empty by default, slug-keyed (C-8). Protocols: `by_legacy_id` → `tuple[Meter, ...]`, `KafiyaMatcher.analyze(Sequence[NormalizedLine])`, `Lexicon.query_by_weights`, `ScansionEngine.scan_lines`. | Mohammad Sameer — 2026-12-23 |
 
 ## Terminology
 

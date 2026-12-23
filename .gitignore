@@ -8,9 +8,6 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# uv
-uv.lock
-
 # Typecheck
 .pyright/
 

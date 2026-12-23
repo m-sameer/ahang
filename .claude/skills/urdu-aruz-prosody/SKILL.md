@@ -11,21 +11,22 @@ is `references/zihafat_table.md`; qafiya rules are `references/qafiya_rules.md`.
 
 ## Core vocabulary
 
-* **Bahr (بہر)** — one of the 15 classical meters (rimal, hazaj, kamil,
-  rajaz, mutaqārib, mutādārik, khafīf, wāfir, basīṭ, ṭawīl, munsariḥ,
-  munfasil, mūdīd, muzāriʿ, majthuth).
-* **Ark (عرک) / arkan-e-asli** — the feet. 8 original feet; 32 in the
-  legacy table (derivations via maṣḍūr / zihafat). See
+* **Bahr (بحر)** — a meter family. The legacy inventory uses 20: hazaj,
+  rajaz, ramal, mutaqārib, mutadārik, kāmil, wāfir, muḍāriʿ, mujtathth,
+  munsariḥ, muqtaḍab, sarīʿ, khafīf, ṭawīl, madīd, basīṭ, qarīb, jadīd,
+  mushākil, jamīl.
+* **Rukn (رکن), pl. arkān / arkan-e-asli** — the feet. 8 original feet;
+  32 in the legacy table (the rest derived via zihafat). See
   `references/zihafat_table.md` §3.
 * **Usul (أصول)** — the foot sequence of a bahr variant, classified by
-  count (muḍrib / musaddis / musamman / musabbāʿ) and by base foot
-  (sabab = two-consonant foot, watad = three-consonant foot).
+  feet per sher (murabbaʿ 4 / musaddas 6 / musamman 8). Feet are built
+  from sabab (two-letter) and watad (three-letter) units.
 * **Shatr (شطر)** — hemistich. In legacy patterns the `+` marks the shatr
   break (9 of the 130 regular meters).
 * **Zihafat / ʿilal (زحافات وعلل)** — licensed modifications of a base
-  meter: ḥadaf, rafʿ, kasf, maṭwī, maḥdhūf, maqfūḍ, marfūʿ, makhbūn,
-  maqbūḍ, ishtirāʿ/abtar, plus Urdu-specific taskīn-e-awsat, rubāʿī
-  akhram/akhrab, bahr-e-hindi, bahr-e-zamzama. See
+  meter: maḥdhūf, makhbūn, maṭwī, maqbūḍ, makfūf, mashkūl, maksūf,
+  maqṭūʿ, akhram, akhrab, ashtar, abtar, plus taskīn-e-awsat. Use the
+  definitions (with worked feet) in
   `references/zihafat_table.md` §2.
 * **Licenses (ruḥa)** — word-level accommodations: isqat-e-harf
   (elision of a letter), he-e-mukhtafi (hidden he), waw-e-ma'dula

@@ -13,7 +13,7 @@ This is a rewrite of the legacy `aruuz-nigar` engine (kept read-only at
 - `docs/LEGACY_SPEC.md` — full legacy behavior spec
 - `scripts/export_legacy_baseline.py` → `tests/golden/baseline.jsonl`
 - `scripts/eval_golden.py` — golden evaluation loop
-- `.opencode/skills/` — project skills (prosody domain, eval loop, conventions)
+- `.claude/skills/` — project skills (prosody domain, eval loop, conventions)
 
 Later phases add `data/` (YAML meters → deterministic trie/WFST), the rhyme
 engine, the read-only SQLite lexicon, and thin adapters (FastAPI/HTMX,

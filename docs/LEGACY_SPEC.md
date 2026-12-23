@@ -238,7 +238,8 @@ Counts: `NUM_METERS=130` (regular, ids 0..129), `NUM_RUBAI_METERS=12`,
 
 ### 4.2 Rubāʿī meters (12)
 
-All rubāʿī results report legacy id `-2`.
+All rubāʿī results report legacy id `-2` (shared with special meter
+`k=0` — caveat C-13).
 
 | idx | bahr (Urdu) | pattern |
 |---|---|---|
@@ -505,17 +506,28 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-12** — name→index ambiguity is structural (`meter_index` returns a
   list); the scorer treats a name as a hypothesis *set*. v2 inherits this
   via `legacy_id` + `slug`.
+* **C-13** — id `-2` is overloaded: every rubāʿī meter reports `-2`, and so
+  does special meter `k=0` (bahr-e-hindi, `-2 - 0`; see
+  `meter_matching.py:181,199`). The baseline contains both. Consumers must
+  not infer the category from `-2`; v2 keys on `slug` + `category`, and
+  golden entries for these meters must match by name, not
+  `expected_meter_id`.
+* **C-14** — legacy bug: `golden|12` (آہ کو چاہیے اک عمر اثر ہونے تک)
+  returns "No meter match found"; the correct bahr is رمل مثمن مخبون محذوف
+  مقطوع (`=-==/--==/--==/==`). v2 must match it.
 
 ## 14. Golden seed (12 canonical couplets)
 
 From `tests/canonical_sher_to_bahr_mapping_data.json` (seeded into
 `tests/golden/verified.jsonl`). Post-audit state (2026-12-23): entries
-`golden|0..15`, `golden|18..19`, `golden|22..23` are `verified`;
-`golden|16..17` (Kabir doha) is `legacy_quirk` (13+11 matra doha, not
-standard classical Urdu bahr-e-hindi); `golden|20..21` (which duplicated
-`golden|4..5`) were replaced with lines 1 and 4 of the classical Ghalib
-rubāʿī *shab-e zulf-o rukh-e araq-fishān* (nusakh `diwan-rubaiyat`),
-`status: "candidate"` pending bahr confirmation.
+`golden|0..15` and `golden|18..23` are `verified`; `golden|16..17` (Kabir
+doha) is `legacy_quirk` (13+11 matra doha, not standard classical Urdu
+bahr-e-hindi). `golden|1` is labelled per line as maḥdhūf *maqṭūʿ* (id 92);
+the table below carries the legacy file's couplet-level label.
+`golden|20..21` (which duplicated `golden|4..5`) were replaced with lines 1
+and 4 of the classical Ghalib rubāʿī *shab-e zulf-o rukh-e araq-fishān*
+(nusakh `diwan-rubaiyat`), bahr confirmed as hazaj musamman akhrab maqbūḍ
+abtar.
 
 | # | misra 1 | misra 2 | expected bahr |
 |---|---|---|---|

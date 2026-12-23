@@ -37,7 +37,7 @@ data/               declarative YAML + read-only SQLite (Phase 2)
 scripts/            operational tooling (baseline export, eval)
 tests/              pytest + tests/golden/ (JSONL, excluded from ruff)
 docs/               LEGACY_SPEC.md (behavioral contract of the legacy)
-.opencode/skills/   project skills (always keep in sync with reality)
+.claude/skills/     project skills (always keep in sync with reality)
 ```
 
 ## Core purity (enforced by tests/test_smoke.py)

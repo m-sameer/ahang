@@ -8,6 +8,8 @@ authors = [{ name = "Aruuz Team" }]
 dependencies = []
 
 [project.optional-dependencies]
+# Phase 2 (data): YAML meter declarations + schema validation at load (never in core)
+data = ["pydantic>=2", "pyyaml"]
 # Phase 3 (adapters): thin FastAPI/HTMX web layer + Typer CLI
 web = ["fastapi", "jinja2", "typer"]
 # Phase 4 (MCP): in-process FastMCP server (stdio + SSE)
