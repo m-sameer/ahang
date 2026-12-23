@@ -1,4 +1,4 @@
-"""Core contract of aruuz-nigar v2 (pure, stateless, frozen).
+"""Core contract of ahang (pure, stateless, frozen).
 
 This package must never import fastapi, fastmcp, typer, jinja2, sqlite3,
 or any other I/O or framework module.  Enforced by ``tests/test_smoke.py``.

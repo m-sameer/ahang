@@ -1,9 +1,9 @@
 ---
 name: python-hexagonal-uv
-description: Repository conventions for aruuz-nigar v2 — uv tooling (sync/run/lock), src layout, hexagonal boundaries, core-purity rules (no framework/IO imports), frozen-dataclass contracts, and the ruff/pyright/pytest gate configuration. Use when adding code to src/ or scripts/, touching pyproject.toml, or setting up the environment.
+description: Repository conventions for ahang — uv tooling (sync/run/lock), src layout, hexagonal boundaries, core-purity rules (no framework/IO imports), frozen-dataclass contracts, and the ruff/pyright/pytest gate configuration. Use when adding code to src/ or scripts/, touching pyproject.toml, or setting up the environment.
 ---
 
-# Python hexagonal + uv conventions (aruuz-nigar v2)
+# Python hexagonal + uv conventions (ahang)
 
 ## Tooling
 

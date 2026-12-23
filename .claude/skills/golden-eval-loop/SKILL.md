@@ -1,6 +1,6 @@
 ---
 name: golden-eval-loop
-description: The golden evaluation loop for aruuz-nigar v2 — exporting the legacy baseline, hand-auditing tests/golden/verified.jsonl, running scripts/eval_golden.py, and interpreting meter-accuracy / foot-alignment / ms-per-line regressions. Use when implementing or changing scansion behavior, when a milestone is about to be declared done, or when the user asks about baseline/golden metrics.
+description: The golden evaluation loop for ahang — exporting the legacy baseline, hand-auditing tests/golden/verified.jsonl, running scripts/eval_golden.py, and interpreting meter-accuracy / foot-alignment / ms-per-line regressions. Use when implementing or changing scansion behavior, when a milestone is about to be declared done, or when the user asks about baseline/golden metrics.
 ---
 
 # Golden evaluation loop

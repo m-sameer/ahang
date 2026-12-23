@@ -22,7 +22,7 @@ _INSTRUCTIONS = (
 
 
 def create_mcp(services: Services) -> FastMCP:
-    server: FastMCP = FastMCP("aruuz-nigar", instructions=_INSTRUCTIONS, mask_error_details=True)
+    server: FastMCP = FastMCP("ahang", instructions=_INSTRUCTIONS, mask_error_details=True)
     terms = services.terms
 
     @server.tool

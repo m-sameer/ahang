@@ -1,4 +1,4 @@
-"""Core protocols (ports) for aruuz-nigar v2.
+"""Core protocols (ports) for ahang.
 
 A *port* is a structural interface.  The core package defines these;
 concrete engines implement them in later phases (``aruuz.scansion``,

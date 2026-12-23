@@ -9,6 +9,71 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "ahang"
+version = "0.2.0"
+source = { editable = "." }
+
+[package.optional-dependencies]
+data = [
+    { name = "pydantic" },
+    { name = "pyyaml" },
+]
+mcp = [
+    { name = "fastapi" },
+    { name = "fastmcp" },
+    { name = "jinja2" },
+    { name = "pydantic" },
+    { name = "python-multipart" },
+    { name = "pyyaml" },
+    { name = "typer" },
+    { name = "uvicorn" },
+]
+web = [
+    { name = "fastapi" },
+    { name = "jinja2" },
+    { name = "pydantic" },
+    { name = "python-multipart" },
+    { name = "pyyaml" },
+    { name = "typer" },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "ahang", extra = ["mcp"] },
+    { name = "httpx2" },
+    { name = "pyright" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ahang", extras = ["data"], marker = "extra == 'web'" },
+    { name = "ahang", extras = ["web"], marker = "extra == 'mcp'" },
+    { name = "fastapi", marker = "extra == 'web'" },
+    { name = "fastmcp", marker = "extra == 'mcp'" },
+    { name = "jinja2", marker = "extra == 'web'" },
+    { name = "pydantic", marker = "extra == 'data'", specifier = ">=2" },
+    { name = "python-multipart", marker = "extra == 'web'" },
+    { name = "pyyaml", marker = "extra == 'data'" },
+    { name = "typer", marker = "extra == 'web'" },
+    { name = "uvicorn", marker = "extra == 'web'" },
+]
+provides-extras = ["data", "web", "mcp"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ahang", extras = ["mcp"] },
+    { name = "httpx2" },
+    { name = "pyright", specifier = ">=1.1.390" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "types-pyyaml" },
+]
+
+[[package]]
 name = "aiofile"
 version = "3.14.0"
 source = { registry = "https://pypi.org/simple" }
@@ -49,71 +114,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
-]
-
-[[package]]
-name = "aruuz-nigar"
-version = "0.2.0"
-source = { editable = "." }
-
-[package.optional-dependencies]
-data = [
-    { name = "pydantic" },
-    { name = "pyyaml" },
-]
-mcp = [
-    { name = "fastapi" },
-    { name = "fastmcp" },
-    { name = "jinja2" },
-    { name = "pydantic" },
-    { name = "python-multipart" },
-    { name = "pyyaml" },
-    { name = "typer" },
-    { name = "uvicorn" },
-]
-web = [
-    { name = "fastapi" },
-    { name = "jinja2" },
-    { name = "pydantic" },
-    { name = "python-multipart" },
-    { name = "pyyaml" },
-    { name = "typer" },
-    { name = "uvicorn" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "aruuz-nigar", extra = ["mcp"] },
-    { name = "httpx2" },
-    { name = "pyright" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "types-pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aruuz-nigar", extras = ["data"], marker = "extra == 'web'" },
-    { name = "aruuz-nigar", extras = ["web"], marker = "extra == 'mcp'" },
-    { name = "fastapi", marker = "extra == 'web'" },
-    { name = "fastmcp", marker = "extra == 'mcp'" },
-    { name = "jinja2", marker = "extra == 'web'" },
-    { name = "pydantic", marker = "extra == 'data'", specifier = ">=2" },
-    { name = "python-multipart", marker = "extra == 'web'" },
-    { name = "pyyaml", marker = "extra == 'data'" },
-    { name = "typer", marker = "extra == 'web'" },
-    { name = "uvicorn", marker = "extra == 'web'" },
-]
-provides-extras = ["data", "web", "mcp"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "aruuz-nigar", extras = ["mcp"] },
-    { name = "httpx2" },
-    { name = "pyright", specifier = ">=1.1.390" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "types-pyyaml" },
 ]
 
 [[package]]

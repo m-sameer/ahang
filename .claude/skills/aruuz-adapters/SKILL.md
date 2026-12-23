@@ -1,6 +1,6 @@
 ---
 name: aruuz-adapters
-description: Rules for the thin adapter layer of aruuz-nigar v2 — FastAPI + Jinja2/HTMX web app, FastMCP server (stdio or HTTP, in-process), and Typer CLI. Use when adding, changing, or reviewing any endpoint, route, MCP tool, or CLI command. Adapters contain no business logic; they wire composition roots and format output.
+description: Rules for the thin adapter layer of ahang — FastAPI + Jinja2/HTMX web app, FastMCP server (stdio or HTTP, in-process), and Typer CLI. Use when adding, changing, or reviewing any endpoint, route, MCP tool, or CLI command. Adapters contain no business logic; they wire composition roots and format output.
 ---
 
 # aruuz adapters (Phase 3/4)

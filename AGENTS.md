@@ -1,4 +1,4 @@
-# AGENTS.md — aruuz-nigar v2 (always-on rules)
+# AGENTS.md — ahang (always-on rules)
 
 ## Project identity
 
@@ -74,6 +74,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-23 | `tests/golden/pritchett.jsonl` added as the golden dataset and locked (SHA-256 `b4aa1d98…`). | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `tests/golden/qafiya.jsonl` (510 ghazals) locked (SHA-256 `5750c219…`). | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `QafiyaFaultKind` docstring: iqwa is the vowel on a mutaharrik rawi; another vowel before the ridf or qaid is sinad. Description only; members and values unchanged. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
+| 2026-12-24 | The project is renamed ahang: first docstring line of `models.py` and `protocols.py`. Description only. | Mohammad Sameer — 2026-12-24 |
 
 ## Terminology
 

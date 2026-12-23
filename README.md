@@ -1,4 +1,4 @@
-# aruuz-nigar v2
+# ahang
 
 Clean-sheet, production-grade Python 3.12+ hexagonal library and local server
 for classical Perso-Urdu prosody (**ilm-e-aruz**) and rhyme (**ilm-e-qafiya**).

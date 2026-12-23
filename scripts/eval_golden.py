@@ -321,7 +321,7 @@ def print_v2(report: dict[str, Any], legacy: dict[str, Any]) -> None:
     def beside(key: str) -> str:
         return f"   legacy {legacy[key]['ok']}/{legacy[key]['total']}" if key in legacy else ""
 
-    print("== aruuz-nigar v2 golden eval (engine: v2) ==")
+    print("== ahang golden eval (engine: v2) ==")
     line("meter accuracy (dominant):", report["meter_accuracy_dominant"],
          beside("meter_accuracy_dominant"))
     line("meter accuracy (candidate):", report["meter_accuracy_candidate"],
@@ -392,7 +392,7 @@ def main() -> None:
         if args.json:
             print(json.dumps({"error": msg}, ensure_ascii=False))
         else:
-            print(f"== aruuz-nigar v2 golden eval ==\n{msg}")
+            print(f"== ahang golden eval ==\n{msg}")
         raise SystemExit(1 if entries else 0)
 
     report = evaluate(baseline, entries)
@@ -401,7 +401,7 @@ def main() -> None:
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
-        print("== aruuz-nigar v2 golden eval ==")
+        print("== ahang golden eval ==")
         print(f"baseline rows: {report['baseline_rows']}")
         print(f"verified: {report['verified']}   pending candidates: {pending}")
         dom = report["meter_accuracy_dominant"]

@@ -1,5 +1,5 @@
 [project]
-name = "aruuz-nigar"
+name = "ahang"
 version = "0.2.0"
 description = "Classical Perso-Urdu prosody (ilm-e-aruz) and rhyme (ilm-e-qafiya) — clean-sheet v2"
 readme = "README.md"
@@ -12,7 +12,7 @@ dependencies = []
 data = ["pydantic>=2", "pyyaml"]
 # Phase 3 (adapters): thin FastAPI/HTMX web layer + Typer CLI
 web = [
-    "aruuz-nigar[data]",
+    "ahang[data]",
     "fastapi",
     "jinja2",
     "python-multipart",
@@ -20,14 +20,14 @@ web = [
     "uvicorn",
 ]
 # Phase 4 (MCP): in-process FastMCP server (stdio, or HTTP on this computer)
-mcp = ["aruuz-nigar[web]", "fastmcp"]
+mcp = ["ahang[web]", "fastmcp"]
 
 [project.scripts]
 aruuz = "aruuz.adapters.cli:main"
 
 [dependency-groups]
 dev = [
-    "aruuz-nigar[mcp]",
+    "ahang[mcp]",
     "httpx2",
     "pytest>=8",
     "ruff>=0.5",

@@ -1,4 +1,4 @@
-"""Immutable core models for aruuz-nigar v2.
+"""Immutable core models for ahang.
 
 These models are the *contract* of the project.  Every port and adapter
 communicates exclusively through the shapes defined here.

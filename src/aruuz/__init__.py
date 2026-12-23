@@ -1,4 +1,4 @@
-"""aruuz-nigar v2 — classical Perso-Urdu prosody and rhyme.
+"""ahang — classical Perso-Urdu prosody and rhyme.
 
 Hexagonal layout:
 

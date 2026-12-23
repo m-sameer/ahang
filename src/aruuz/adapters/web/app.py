@@ -85,7 +85,7 @@ def create_app(
             report.stop()
 
     # The interactive API docs load scripts from a CDN, so they stay off.
-    app = FastAPI(title="aruuz-nigar", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="ahang", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.mount("/static", StaticFiles(directory=_HERE / "static"), name="static")
     templates = Jinja2Templates(directory=_HERE / "templates")
