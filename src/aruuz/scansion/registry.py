@@ -3,7 +3,8 @@
 A *form* is one concrete weight sequence of a meter.  Most meters have one;
 mora-equivalent meters have one per choice of split longs.  Each form is
 accepted as declared, with an overlong final syllable (sakin-e-zaid), and,
-where it has a shatr break, with an overlong syllable at the break.
+where it has a shatr break, with an overlong syllable at the break.  The
+rubāʿī meters declare their overlong endings themselves.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from itertools import accumulate, product
 from pathlib import Path
 from types import MappingProxyType
 
-from aruuz.core import WEIGHT_LONG, WEIGHT_SHORT, Meter, ZihafStep
+from aruuz.core import WEIGHT_LONG, WEIGHT_SHORT, Meter, MeterCategory, ZihafStep
 
 from .meter_data import Foot, MeterData, MeterDataError, MeterDecl, Rukn, load_meter_data
 
@@ -30,6 +31,7 @@ class MeterForm:
     foot_breaks: tuple[int, ...]
     shatr_break: int | None
     legacy_ids: tuple[int, ...]
+    declares_overlong: bool = False  # overlong endings are meters of their own (rubāʿī)
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,7 @@ class Ending:
     overlong_shatr: bool
 
 
-@dataclass
+@dataclass(eq=False)
 class TrieNode:
     """A weight-sequence prefix; mutable only while compiling."""
 
@@ -73,7 +75,7 @@ class YamlMeterRegistry:
             for name in dict.fromkeys(r.name_urdu for r in refs):
                 by_name.setdefault(name, []).append(meter)
             for form in forms:
-                self._insert(form)
+                insert_form(self._tries.setdefault(form.shatr_break, TrieNode(0)), form)
         self._by_id = {k: tuple(v) for k, v in by_id.items()}
         self._by_name = {k: tuple(v) for k, v in by_name.items()}
 
@@ -154,19 +156,24 @@ class YamlMeterRegistry:
             for form in _mora_splits(self._data, decl, whole):
                 yield replace(form, legacy_ids=split)
 
-    def _insert(self, form: MeterForm) -> None:
-        shatr = form.shatr_break
-        root = self._tries.setdefault(shatr, TrieNode(0))
-        for at_shatr, at_end in product((False, True) if shatr else (False,), (False, True)):
-            sequence = list(form.weights)
-            if at_shatr and shatr:
-                sequence.insert(shatr, WEIGHT_SHORT)
-            if at_end:
-                sequence.append(WEIGHT_SHORT)
-            node = root
-            for weight in sequence:
-                node = node.children.setdefault(weight, TrieNode(node.depth + 1))
-            node.endings.append(Ending(form, overlong_final=at_end, overlong_shatr=at_shatr))
+
+def insert_form(root: TrieNode, form: MeterForm) -> None:
+    """Add a form and its overlong realizations under ``root``."""
+    shatr = form.shatr_break
+    at_ends = (False,) if form.declares_overlong else (False, True)
+    ends_overlong = form.declares_overlong and form.weights[-1] == WEIGHT_SHORT
+    for at_shatr, at_end in product((False, True) if shatr else (False,), at_ends):
+        sequence = list(form.weights)
+        if at_shatr and shatr:
+            sequence.insert(shatr, WEIGHT_SHORT)
+        if at_end:
+            sequence.append(WEIGHT_SHORT)
+        node = root
+        for weight in sequence:
+            node = node.children.setdefault(weight, TrieNode(node.depth + 1))
+        node.endings.append(
+            Ending(form, overlong_final=at_end or ends_overlong, overlong_shatr=at_shatr)
+        )
 
 
 def _form(data: MeterData, decl: MeterDecl, feet: tuple[Foot, ...]) -> MeterForm:
@@ -182,6 +189,7 @@ def _form(data: MeterData, decl: MeterDecl, feet: tuple[Foot, ...]) -> MeterForm
         foot_breaks=tuple(breaks),
         shatr_break=breaks[decl.shatr_after - 1] if decl.shatr_after else None,
         legacy_ids=(),
+        declares_overlong=decl.category is MeterCategory.RUBAI,
     )
 
 

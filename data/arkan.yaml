@@ -1,4 +1,4 @@
-# The 32 arkan (LEGACY_SPEC §3). `usul` marks the 8 arkan-e-asli and gives their
+# The 32 arkan (LEGACY_SPEC §3) and the two overlong rubāʿī endings. `usul` marks the 8 arkan-e-asli and gives their
 # sabab/watad structure; every other rukn is reached through zihafat.
 arkan:
   - slug: mafulun
@@ -137,3 +137,11 @@ arkan:
     urdu: مفاعِلَتان
     roman: mufāʿalatān
     syllables: [short, long, short, short, long, short]
+  - slug: faul
+    urdu: فَعول
+    roman: faʿūl
+    syllables: [short, long, short]
+  - slug: faa
+    urdu: فاع
+    roman: fāʿ
+    syllables: [long, short]

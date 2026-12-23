@@ -359,58 +359,32 @@ meters:
       - failatun
       - failatun
       - {rukn: failun, via: [hadhf]}
-  - slug: ramal_musamman_salim_makhbun_mahzuf
-    name_urdu: رمل مثمن سالم مخبون محذوف
-    name_roman: Ramal Musamman Sālim Makhbūn Maḥdhūf
+  - slug: ramal_musamman_makhbun_mahzuf
+    name_urdu: رمل مثمن مخبون محذوف / مقطوع
+    name_roman: Ramal Musamman Makhbūn Maḥdhūf / Maqṭūʿ
     category: regular
     bahr: ramal
     usage: 1
-    legacy:
-      - {id: 26, name_urdu: رمل مثمن سالم مخبون محذوف}
-    feet:
-      - failatun
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn, hadhf]}
-  - slug: ramal_musamman_salim_makhbun_mahzuf_2
-    name_urdu: رمل مثمن سالم مخبون محذوف
-    name_roman: Ramal Musamman Sālim Makhbūn Maḥdhūf
-    category: regular
-    bahr: ramal
-    usage: 1
-    legacy:
-      - {id: 27, name_urdu: رمل مثمن سالم مخبون محذوف}
-    feet:
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn, hadhf]}
-  - slug: ramal_musamman_makhbun_mahzuf_maqtu
-    name_urdu: رمل مثمن مخبون محذوف مقطوع
-    name_roman: Ramal Musamman Makhbūn Maḥdhūf Maqṭūʿ
-    category: regular
-    bahr: ramal
-    usage: 1
+    # User ruling 2026-12-23: the last long-long foot is mora-equivalent to
+    # short-short-long, as in khafif 90-93.
+    mora_equivalence: {feet: [4], split: first_long, renamed_as: [failun_makhbun]}
     legacy:
       - {id: 28, name_urdu: رمل مثمن مخبون محذوف مقطوع}
+      - {id: 26, name_urdu: رمل مثمن سالم مخبون محذوف, split: true}
     feet:
       - failatun
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: falun, via: [hadhf, qat]}
-  - slug: ramal_musamman_makhbun_mahzuf_maqtu_2
-    name_urdu: رمل مثمن مخبون محذوف مقطوع
-    name_roman: Ramal Musamman Makhbūn Maḥdhūf Maqṭūʿ
-    category: regular
-    bahr: ramal
-    usage: 1
-    legacy:
-      - {id: 29, name_urdu: رمل مثمن مخبون محذوف مقطوع}
-    feet:
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: falun, via: [hadhf, qat]}
+    variants:
+      - legacy:
+          - {id: 29, name_urdu: رمل مثمن مخبون محذوف مقطوع}
+          - {id: 27, name_urdu: رمل مثمن سالم مخبون محذوف, split: true}
+        feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [hadhf, qat]}
   - slug: ramal_musamman_mashkul
     name_urdu: رمل مثمن مشکول
     name_roman: Ramal Musamman Mashkūl
@@ -477,53 +451,29 @@ meters:
       - failatun
       - {rukn: failun, via: [hadhf]}
   - slug: ramal_musaddas_makhbun_mahzuf
-    name_urdu: رمل مسدس مخبون محذوف
-    name_roman: Ramal Musaddas Makhbūn Maḥdhūf
+    name_urdu: رمل مسدس مخبون محذوف / مسکن
+    name_roman: Ramal Musaddas Makhbūn Maḥdhūf / Musakkan
     category: regular
     bahr: ramal
     usage: 1
-    legacy:
-      - {id: 35, name_urdu: رمل مسدس مخبون محذوف}
-    feet:
-      - failatun
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn, hadhf]}
-  - slug: ramal_musaddas_makhbun_mahzuf_musakkan
-    name_urdu: رمل مسدس مخبون محذوف مسکن
-    name_roman: Ramal Musaddas Makhbūn Maḥdhūf Musakkan
-    category: regular
-    bahr: ramal
-    usage: 1
+    # User ruling 2026-12-23: the last long-long foot is mora-equivalent to
+    # short-short-long, as in khafif 90-93.
+    mora_equivalence: {feet: [3], split: first_long, renamed_as: [failun_makhbun]}
     legacy:
       - {id: 36, name_urdu: رمل مسدس مخبون محذوف مسکن}
+      - {id: 35, name_urdu: رمل مسدس مخبون محذوف, split: true}
     feet:
       - failatun
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: falun, via: [khabn, hadhf, taskin]}
-  - slug: ramal_musaddas_makhbun_mahzuf_2
-    name_urdu: رمل مسدس مخبون محذوف
-    name_roman: Ramal Musaddas Makhbūn Maḥdhūf
-    category: regular
-    bahr: ramal
-    usage: 1
-    legacy:
-      - {id: 37, name_urdu: رمل مسدس مخبون محذوف}
-    feet:
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn, hadhf]}
-  - slug: ramal_musaddas_makhbun_mahzuf_musakkan_2
-    name_urdu: رمل مسدس مخبون محذوف مسکن
-    name_roman: Ramal Musaddas Makhbūn Maḥdhūf Musakkan
-    category: regular
-    bahr: ramal
-    usage: 1
-    legacy:
-      - {id: 38, name_urdu: رمل مسدس مخبون محذوف مسکن}
-    feet:
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: falun, via: [khabn, hadhf, taskin]}
+    variants:
+      - legacy:
+          - {id: 38, name_urdu: رمل مسدس مخبون محذوف مسکن}
+          - {id: 37, name_urdu: رمل مسدس مخبون محذوف, split: true}
+        feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
   - slug: ramal_musaddas_makhbun
     name_urdu: رمل مسدس مخبون
     name_roman: Ramal Musaddas Makhbūn
@@ -962,57 +912,31 @@ meters:
       - {rukn: mafailun, via: [khabn]}
       - {rukn: mafulun, via: [khabn, taskin]}
   - slug: mujtathth_musamman_makhbun_mahzuf
-    name_urdu: مجتث مثمن مخبون محذوف
-    name_roman: Mujtathth Musamman Makhbūn Maḥdhūf
+    name_urdu: مجتث مثمن مخبون محذوف / مسکن
+    name_roman: Mujtathth Musamman Makhbūn Maḥdhūf / Musakkan
     category: regular
     bahr: mujtathth
     usage: 1
-    legacy:
-      - {id: 72, name_urdu: مجتث مثمن مخبون محذوف}
-    feet:
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn, hadhf]}
-  - slug: mujtathth_musamman_makhbun_mahzuf_2
-    name_urdu: مجتث مثمن مخبون محذوف
-    name_roman: Mujtathth Musamman Makhbūn Maḥdhūf
-    category: regular
-    bahr: mujtathth
-    usage: 1
-    legacy:
-      - {id: 73, name_urdu: مجتث مثمن مخبون محذوف}
-    feet:
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn, hadhf]}
-  - slug: mujtathth_musamman_makhbun_mahzuf_musakkan
-    name_urdu: مجتث مثمن مخبون محذوف مسکن
-    name_roman: Mujtathth Musamman Makhbūn Maḥdhūf Musakkan
-    category: regular
-    bahr: mujtathth
-    usage: 1
+    # User ruling 2026-12-23: the last long-long foot is mora-equivalent to
+    # short-short-long, as in khafif 90-93.
+    mora_equivalence: {feet: [4], split: first_long, renamed_as: [failun_makhbun]}
     legacy:
       - {id: 74, name_urdu: مجتث مثمن مخبون محذوف مسکن}
+      - {id: 72, name_urdu: مجتث مثمن مخبون محذوف, split: true}
     feet:
       - {rukn: mafailun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: mafailun, via: [khabn]}
       - {rukn: falun, via: [khabn, hadhf, taskin]}
-  - slug: mujtathth_musamman_makhbun_mahzuf_musakkan_2
-    name_urdu: مجتث مثمن مخبون محذوف مسکن
-    name_roman: Mujtathth Musamman Makhbūn Maḥdhūf Musakkan
-    category: regular
-    bahr: mujtathth
-    usage: 1
-    legacy:
-      - {id: 75, name_urdu: مجتث مثمن مخبون محذوف مسکن}
-    feet:
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: falun, via: [khabn, hadhf, taskin]}
+    variants:
+      - legacy:
+          - {id: 75, name_urdu: مجتث مثمن مخبون محذوف مسکن}
+          - {id: 73, name_urdu: مجتث مثمن مخبون محذوف, split: true}
+        feet:
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: mafulun, via: [khabn, taskin]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
   - slug: mujtathth_musaddas_makhbun
     name_urdu: مجتث مسدس مخبون
     name_roman: Mujtathth Musaddas Makhbūn
@@ -1294,13 +1218,17 @@ meters:
     category: regular
     bahr: madid
     usage: 1
+    # User ruling 2026-12-23: the last long-long foot is mora-equivalent to
+    # short-short-long, as in khafif 90-93.
+    mora_equivalence: {feet: [4], split: first_long, renamed_as: [failun_makhbun]}
     legacy:
-      - {id: 100, name_urdu: مدید مثمن مخبون}
+      - {id: 104, name_urdu: مدید مثمن مخبون}
+      - {id: 100, name_urdu: مدید مثمن مخبون, split: true}
     feet:
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: failun_makhbun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn]}
+      - {rukn: falun, via: [qat]}
   - slug: madid_musamman_makhbun_2
     name_urdu: مدید مثمن مخبون
     name_roman: Madīd Musamman Makhbūn
@@ -1340,19 +1268,6 @@ meters:
       - {rukn: failun_makhbun, via: [khabn]}
       - {rukn: mafulun, via: [khabn, taskin]}
       - {rukn: failun_makhbun, via: [khabn]}
-  - slug: madid_musamman_makhbun_5
-    name_urdu: مدید مثمن مخبون
-    name_roman: Madīd Musamman Makhbūn
-    category: regular
-    bahr: madid
-    usage: 1
-    legacy:
-      - {id: 104, name_urdu: مدید مثمن مخبون}
-    feet:
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: falun, via: [qat]}
   - slug: madid_musamman_salim_makhbun
     name_urdu: مدید مثمن سالم مخبون
     name_roman: Madīd Musamman Sālim Makhbūn
@@ -1786,6 +1701,152 @@ meters:
       - {rukn: mafulu, via: [kharb]}
       - {rukn: mafaeelu, via: [kaff]}
       - {rukn: faal, via: [jabb]}
+  # The other twelve of the classical 24: the same patterns with an overlong last
+  # syllable. Legacy accepted them, but under the names above.
+  - slug: rubai_akhrab_makfuf_ahtam
+    name_urdu: ہزج مثمّن اخرب مکفوف اہتم
+    name_roman: Hazaj Musamman Akhrab Makfūf Ahtam (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرب مکفوف مجبوب (رباعی)}
+    feet:
+      - {rukn: mafulu, via: [kharb]}
+      - {rukn: mafaeelu, via: [kaff]}
+      - {rukn: mafaeelu, via: [kaff]}
+      - {rukn: faul, via: [hatm]}
+  - slug: rubai_akhrab_makfuf_azall
+    name_urdu: ہزج مثمّن اخرب مکفوف ازل
+    name_roman: Hazaj Musamman Akhrab Makfūf Azall (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرب مکفوف ابتر (رباعی)}
+    feet:
+      - {rukn: mafulu, via: [kharb]}
+      - {rukn: mafaeelu, via: [kaff]}
+      - mafaeelun
+      - {rukn: faa, via: [zalal]}
+  - slug: rubai_akhrab_maqbuz_azall
+    name_urdu: ہزج مثمّن اخرب مقبوض ازل
+    name_roman: Hazaj Musamman Akhrab Maqbūz Azall (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرب مقبوض ابتر (رباعی)}
+    feet:
+      - {rukn: mafulu, via: [kharb]}
+      - {rukn: mafailun, via: [qabd]}
+      - mafaeelun
+      - {rukn: faa, via: [zalal]}
+  - slug: rubai_akhrab_maqbuz_makfuf_ahtam
+    name_urdu: ہزج مثمّن اخرب مقبوض مکفوف اہتم
+    name_roman: Hazaj Musamman Akhrab Maqbūz Makfūf Ahtam (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرب مقبوض مکفوف مجبوب (رباعی)}
+    feet:
+      - {rukn: mafulu, via: [kharb]}
+      - {rukn: mafailun, via: [qabd]}
+      - {rukn: mafaeelu, via: [kaff]}
+      - {rukn: faul, via: [hatm]}
+  - slug: rubai_akhram_ashtar_makfuf_ahtam
+    name_urdu: ہزج مثمّن اخرم اشتر مکفوف اہتم
+    name_roman: Hazaj Musamman Akhram Ashtar Makfūf Ahtam (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرم اشتر مکفوف مجبوب (رباعی)}
+    feet:
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: failun, via: [shatr]}
+      - {rukn: mafaeelu, via: [kaff]}
+      - {rukn: faul, via: [hatm]}
+  - slug: rubai_akhram_ashtar_azall
+    name_urdu: ہزج مثمّن اخرم اشتر ازل
+    name_roman: Hazaj Musamman Akhram Ashtar Azall (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرم اشتر ابتر (رباعی)}
+    feet:
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: failun, via: [shatr]}
+      - mafaeelun
+      - {rukn: faa, via: [zalal]}
+  - slug: rubai_akhrab_akhram_azall
+    name_urdu: ہزج مثمّن اخرب اخرم ازل
+    name_roman: Hazaj Musamman Akhrab Akhram Azall (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرب اخرم ابتر (رباعی)}
+    feet:
+      - {rukn: mafulu, via: [kharb]}
+      - mafaeelun
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: faa, via: [zalal]}
+  - slug: rubai_akhrab_ahtam
+    name_urdu: ہزج مثمّن اخرب اہتم
+    name_roman: Hazaj Musamman Akhrab Ahtam (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرب مجبوب (رباعی)}
+    feet:
+      - {rukn: mafulu, via: [kharb]}
+      - mafaeelun
+      - {rukn: mafulu, via: [kharb]}
+      - {rukn: faul, via: [hatm]}
+  - slug: rubai_akhram_akhrab_ahtam
+    name_urdu: ہزج مثمّن اخرم اخرب اہتم
+    name_roman: Hazaj Musamman Akhram Akhrab Ahtam (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرم اخرب مجبوب (رباعی)}
+    feet:
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: mafulu, via: [kharb]}
+      - {rukn: faul, via: [hatm]}
+  - slug: rubai_akhram_azall
+    name_urdu: ہزج مثمّن اخرم ازل
+    name_roman: Hazaj Musamman Akhram Azall (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرم ابتر (رباعی)}
+    feet:
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: faa, via: [zalal]}
+  - slug: rubai_akhram_akhrab_azall
+    name_urdu: ہزج مثمّن اخرم اخرب ازل
+    name_roman: Hazaj Musamman Akhram Akhrab Azall (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرم اخرب ابتر (رباعی)}
+    feet:
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: mafulu, via: [kharb]}
+      - mafaeelun
+      - {rukn: faa, via: [zalal]}
+  - slug: rubai_akhram_akhrab_makfuf_ahtam
+    name_urdu: ہزج مثمّن اخرم اخرب مکفوف اہتم
+    name_roman: Hazaj Musamman Akhram Akhrab Makfūf Ahtam (Rubāʿī)
+    category: rubai
+    bahr: hazaj
+    legacy:
+      - {id: -2, name_urdu: ہزج مثمّن اخرم اخرب مکفوف مجبوب (رباعی)}
+    feet:
+      - {rukn: mafulun, via: [kharm]}
+      - {rukn: mafulu, via: [kharb]}
+      - {rukn: mafaeelu, via: [kaff]}
+      - {rukn: faul, via: [hatm]}
   - slug: hindi_mutaqarib_musamman_mudaaf
     name_urdu: بحرِ ہندی/ متقارب مثمن مضاعف
     name_roman: Baḥr-e-Hindī / Mutaqārib Musamman Muḍāʿaf

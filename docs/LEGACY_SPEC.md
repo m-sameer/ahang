@@ -464,6 +464,7 @@ SQLite `aruuz_nigar.db` (path: `ARUUZ_DB_PATH` env, else next to
 | `mastertable` | 79,943 | ID, Word, Muarrab, Taqti, Language, isVaried, isPlural (blobs `\x00`) |
 | `exceptions` | 838 | id, Word, Taqti, Taqti2, Taqti3 |
 | `plurals` | 12,361 | ID, Word, Muarrab, Taqti (FK → mastertable.ID) |
+| `variations` | 3,206 | ID, Word, Muarrab, Taqti, Language (ID → mastertable.ID) |
 
 `WordLookup` mirrors the C# `findWord()`: normalized lookup, returns code
 + taqti; `kafiya_index.pkl` (pickled dict) is the legacy kafiya index —
@@ -514,7 +515,20 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   `expected_meter_id`.
 * **C-14** — legacy bug: `golden|12` (آہ کو چاہیے اک عمر اثر ہونے تک)
   returns "No meter match found"; the correct bahr is رمل مثمن مخبون محذوف
-  مقطوع (`=-==/--==/--==/==`). v2 must match it.
+  مقطوع (`=-==/--==/--==/==`). That scansion needs the final ye of چاہیے
+  short before alif (اک). **Ruling 2026-12-23: not legal in Perso-Urdu
+  prosody**, so v2 keeps the legacy restriction (`blocked_before_initials` in
+  `data/licenses.yaml`) and also finds no exact match. It reports the bahr as
+  the nearest one, with a single divergence on چاہیے.
+* **C-15** — legacy bug: the nasal-coda split detaches what follows the stop.
+  An izafat kasra left alone (بانگِ) was dropped, and an aspirate was cut in
+  two (آنکھ → آنک + ھ). v2 keeps both with their word.
+* **C-16** — input the legacy cleaner does not know: `ۀ` (U+06C0), `ﷲ`, curly
+  quotes, guillemets and the honorific mark U+0610. Legacy left them in the
+  word, which then got a wrong or an empty code. v2 normalizes or strips them.
+* **C-17** — some legacy matches rest on words whose code came out empty and
+  so were skipped. v2 always gives a word at least one syllable, so it does
+  not reproduce those matches.
 
 ## 14. Golden seed (12 canonical couplets)
 

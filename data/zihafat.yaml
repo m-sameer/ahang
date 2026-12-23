@@ -117,3 +117,13 @@ zihafat:
       failatun_makhbun: mafulun
       failun_makhbun: falun
       failatu_mashkul: mafulu
+  - slug: hatm
+    urdu: ہتم
+    description: hadhf and qasr together
+    effects:
+      mafaeelun: faul
+  - slug: zalal
+    urdu: زلل
+    description: kharm and hatm together
+    effects:
+      mafaeelun: faa

@@ -14,8 +14,13 @@ Metrics:
   * ms/line                    — mean / median / p95 engine time from the
                                  baseline (cold engine, per-line instance)
 
+With ``--engine v2`` the v2 engine scans the verified lines (and the baseline
+corpus, unless ``--no-corpus``) and is compared by meter slug, because the v2
+registry unifies meters that legacy listed under several names.
+
 Usage:
     uv run python scripts/eval_golden.py
+    uv run python scripts/eval_golden.py --engine v2
     uv run python scripts/eval_golden.py --json
     uv run python scripts/eval_golden.py --fail-under 0.9
 """
@@ -24,8 +29,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from pathlib import Path
 from typing import Any
+
+from aruuz.core import ScanResult, ScoringConfig
+from aruuz.scansion.compose import build_stack
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BASELINE = PROJECT_ROOT / "tests" / "golden" / "baseline.jsonl"
@@ -122,6 +131,132 @@ def evaluate(baseline: dict[str, dict[str, Any]], entries: list[dict[str, Any]])
     }
 
 
+def ratio(ok: int, total: int) -> dict[str, Any]:
+    return {"ok": ok, "total": total, "pct": pct(ok, total)}
+
+
+class V2Engine:
+    """The v2 stack plus the mapping from legacy names and ids to its slugs."""
+
+    def __init__(self) -> None:
+        self._stack = build_stack(PROJECT_ROOT / "data")
+        self._config = ScoringConfig()
+        self.times: list[float] = []  # ms per scanned line
+
+    def scan(self, raw: str) -> ScanResult:
+        start = time.perf_counter()
+        result = self._stack.engine.scan(raw, self._config)
+        self.times.append((time.perf_counter() - start) * 1000)
+        return result
+
+    def expected_slugs(self, entry: dict[str, Any]) -> set[str]:
+        registry = self._stack.registry
+        ident = entry.get("expected_meter_id")
+        if ident is not None:
+            return {m.slug for m in registry.by_legacy_id(ident)}
+        return self.slugs_of(entry["expected_meter"])
+
+    def slugs_of(self, legacy_name: str) -> set[str]:
+        return {m.slug for m in self._stack.registry.by_legacy_name(legacy_name)}
+
+    def urdu_feet(self, feet: tuple[str, ...]) -> list[str]:
+        return [self._stack.registry.rukn_names[f] for f in feet]
+
+
+def evaluate_v2(
+    engine: V2Engine, entries: list[dict[str, Any]], corpus: list[dict[str, Any]]
+) -> dict[str, Any]:
+    dom_ok = cand_ok = feet_ok = feet_total = 0
+    misses: list[dict[str, Any]] = []
+    for entry in entries:
+        result = engine.scan(entry["raw"])
+        expected = engine.expected_slugs(entry)
+        dominant = result.dominant
+        if dominant is not None and dominant.meter.slug in expected:
+            dom_ok += 1
+        else:
+            misses.append(
+                {
+                    "key": entry["key"],
+                    "expected": sorted(expected),
+                    "got": dominant.meter.slug if dominant else None,
+                    "nearest": [c.meter.slug for c in result.candidates],
+                }
+            )
+        cand_ok += any(not c.divergences and c.meter.slug in expected for c in result.candidates)
+        wanted = (entry.get("expected_feet") or "").split()
+        got = engine.urdu_feet(dominant.feet_found) if dominant else []
+        feet_total += len(wanted)
+        feet_ok += sum(a == b for a, b in zip(wanted, got, strict=False))
+
+    v2_matched = legacy_matched = same = among = both = 0
+    for row in corpus:
+        result = engine.scan(row["raw"])
+        v2_matched += result.dominant is not None
+        legacy = engine.slugs_of(row["dominant"] or "")
+        if not legacy:
+            continue
+        legacy_matched += 1
+        both += result.dominant is not None
+        same += result.dominant is not None and result.dominant.meter.slug in legacy
+        among += any(not c.divergences and c.meter.slug in legacy for c in result.candidates)
+
+    times = sorted(engine.times)
+    return {
+        "verified": len(entries),
+        "meter_accuracy_dominant": ratio(dom_ok, len(entries)),
+        "meter_accuracy_candidate": ratio(cand_ok, len(entries)),
+        "foot_alignment": ratio(feet_ok, feet_total),
+        "misses": misses,
+        "corpus": {
+            "lines": len(corpus),
+            "v2_matched": ratio(v2_matched, len(corpus)),
+            "legacy_matched": ratio(legacy_matched, len(corpus)),
+            "matched_by_both": ratio(both, legacy_matched),
+            "same_dominant": ratio(same, legacy_matched),
+            "legacy_among_exact": ratio(among, legacy_matched),
+        },
+        "ms_per_line": {
+            "mean": round(sum(times) / len(times), 2) if times else 0.0,
+            "median": round(times[len(times) // 2], 2) if times else 0.0,
+            "p95": round(p95(times), 2),
+        },
+    }
+
+
+def print_v2(report: dict[str, Any], legacy: dict[str, Any]) -> None:
+    def line(label: str, value: dict[str, Any], note: str = "") -> None:
+        print(f"{label:<34}{value['ok']}/{value['total']} ({value['pct']:.1f}%){note}")
+
+    def beside(key: str) -> str:
+        return f"   legacy {legacy[key]['ok']}/{legacy[key]['total']}" if key in legacy else ""
+
+    print("== aruuz-nigar v2 golden eval (engine: v2) ==")
+    line("meter accuracy (dominant):", report["meter_accuracy_dominant"],
+         beside("meter_accuracy_dominant"))
+    line("meter accuracy (candidate):", report["meter_accuracy_candidate"],
+         beside("meter_accuracy_candidate"))
+    if "foot_alignment" in legacy:
+        fa = legacy["foot_alignment"]
+        note = f"   legacy {fa['positions_ok']}/{fa['positions_total']}"
+        line("foot alignment:", report["foot_alignment"], note)
+    for miss in report["misses"]:
+        print(f"  miss {miss['key']}: expected {'/'.join(miss['expected'])}, got {miss['got']};"
+              f" candidates {', '.join(miss['nearest']) or 'none'}")
+    corpus = report["corpus"]
+    if corpus["lines"]:
+        line("corpus lines matched:", corpus["v2_matched"],
+             f"   legacy {corpus['legacy_matched']['ok']}")
+        print("of the lines legacy matched:")
+        line("  v2 matches too:", corpus["matched_by_both"])
+        line("  same dominant meter:", corpus["same_dominant"])
+        line("  legacy meter among top-K:", corpus["legacy_among_exact"])
+    for label, ms in (("v2", report["ms_per_line"]), ("legacy", legacy.get("ms_per_line"))):
+        if ms:
+            print(f"{'ms/line (' + label + '):':<34}"
+                  f"mean {ms['mean']} | median {ms['median']} | p95 {ms['p95']}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Evaluate the v2 golden set.")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
@@ -131,6 +266,10 @@ def main() -> None:
         default=0.0,
         help="exit 1 if dominant meter accuracy is below this (0..1)",
     )
+    ap.add_argument("--engine", choices=("legacy", "v2"), default="legacy")
+    ap.add_argument(
+        "--no-corpus", action="store_true", help="v2 only: skip the baseline corpus"
+    )
     args = ap.parse_args()
 
     verified = load_jsonl(VERIFIED)
@@ -138,6 +277,17 @@ def main() -> None:
     pending = len(verified) - len(entries)
     baseline_rows = load_jsonl(BASELINE)
     baseline = {str(r["key"]): r for r in baseline_rows if "key" in r}
+
+    if args.engine == "v2":
+        corpus = [] if args.no_corpus else baseline_rows
+        v2 = evaluate_v2(V2Engine(), entries, corpus)
+        if args.json:
+            print(json.dumps(v2, ensure_ascii=False, indent=2))
+        else:
+            print_v2(v2, evaluate(baseline, entries) if baseline else {})
+        if entries and v2["meter_accuracy_dominant"]["pct"] / 100.0 < args.fail_under:
+            raise SystemExit(1)
+        return
 
     if not baseline:
         msg = "baseline.jsonl missing/empty — run scripts/export_legacy_baseline.py first"

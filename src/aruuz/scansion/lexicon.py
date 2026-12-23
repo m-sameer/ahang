@@ -1,0 +1,206 @@
+"""Lexicon port over a read-only SQLite file, and the builder for that file.
+
+The legacy database stores syllabified spellings; the builder compiles them
+to weights once, so a lookup at run time is a single indexed read.
+"""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+import unicodedata
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT, LexiconEntry, legacy_glyph_to_weight
+
+from .letters import ALIF, ALIF_MADD, strip_marks
+from .syllables import Weights, parse_letters, weigh_dictionary_word
+
+_SCHEMA = """
+CREATE TABLE words (
+    id INTEGER PRIMARY KEY,
+    surface TEXT NOT NULL UNIQUE,
+    muarrab TEXT NOT NULL,
+    language TEXT NOT NULL,
+    is_plural INTEGER NOT NULL,
+    is_varied INTEGER NOT NULL
+);
+CREATE TABLE readings (
+    word_id INTEGER NOT NULL REFERENCES words (id),
+    rank INTEGER NOT NULL,
+    weights TEXT NOT NULL,
+    PRIMARY KEY (word_id, rank)
+) WITHOUT ROWID;
+CREATE INDEX readings_by_weights ON readings (weights, word_id);
+"""
+
+
+class SqliteLexicon:
+    """Read-only lookups; safe to share, holds no per-request state."""
+
+    def __init__(self, path: Path) -> None:
+        if not path.is_file():
+            raise FileNotFoundError(f"lexicon not found: {path} (run scripts/build_lexicon.py)")
+        uri = f"{path.resolve().as_uri()}?mode=ro&immutable=1"
+        self._db = sqlite3.connect(uri, uri=True, check_same_thread=False)
+        patterns = self._db.execute("SELECT DISTINCT weights FROM readings")
+        self._patterns = tuple(p for (p,) in patterns)
+
+    def lookup(self, surface: str) -> LexiconEntry | None:
+        found = self._fetch("w.surface = ?", (strip_marks(surface),))
+        return next(found, None)
+
+    def query_by_weights(self, weights: Sequence[int]) -> tuple[LexiconEntry, ...]:
+        wanted = [p for p in self._patterns if _compatible(_decode(p), weights)]
+        marks = ",".join("?" * len(wanted))
+        where = f"w.id IN (SELECT word_id FROM readings WHERE weights IN ({marks}))"
+        return tuple(self._fetch(where, wanted))
+
+    def _fetch(self, where: str, args: Sequence[str]) -> Iterator[LexiconEntry]:
+        rows = self._db.execute(
+            "SELECT w.surface, w.muarrab, w.language, w.is_plural, w.is_varied,"
+            " (SELECT group_concat(weights) FROM"
+            "   (SELECT weights FROM readings WHERE word_id = w.id ORDER BY rank))"
+            f" FROM words w WHERE {where} ORDER BY w.id",
+            args,
+        )
+        for surface, muarrab, language, plural, varied, readings in rows:
+            yield LexiconEntry(
+                surface=surface,
+                muarrab=muarrab,
+                readings=tuple(_decode(r) for r in readings.split(",")),
+                language=language,
+                is_plural=bool(plural),
+                is_varied=bool(varied),
+            )
+
+
+def _encode(weights: Weights) -> str:
+    return "".join(map(str, weights))
+
+
+def _decode(text: str) -> Weights:
+    return tuple(map(int, text))
+
+
+def _compatible(a: Sequence[int], b: Sequence[int]) -> bool:
+    return len(a) == len(b) and all(
+        x == y or WEIGHT_FLEX in (x, y) for x, y in zip(a, b, strict=True)
+    )
+
+
+# ---------------------------------------------------------------------------
+# Building
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class _Draft:
+    muarrab: str = ""
+    language: str = ""
+    is_plural: bool = False
+    is_varied: bool = False
+    readings: dict[Weights, None] = field(default_factory=dict)  # ordered set
+
+    def add(self, readings: Iterable[Weights]) -> None:
+        self.readings.update(dict.fromkeys(r for r in readings if r))
+
+
+def build_lexicon(source: Path, target: Path) -> int:
+    """Compile the legacy database at ``source`` into ``target``.
+
+    Precedence follows the legacy lookup: exceptions, then the main table
+    (with its numbered homographs and recorded variations), then plurals,
+    then variations.  Returns the number of words written.
+    """
+    legacy = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        drafts = _read_legacy(legacy)
+    finally:
+        legacy.close()
+
+    target.unlink(missing_ok=True)
+    db = sqlite3.connect(target)
+    try:
+        db.executescript(_SCHEMA)
+        for ident, surface in enumerate(sorted(drafts), 1):
+            d = drafts[surface]
+            db.execute(
+                "INSERT INTO words VALUES (?,?,?,?,?,?)",
+                (ident, surface, d.muarrab, d.language, d.is_plural, d.is_varied),
+            )
+            db.executemany(
+                "INSERT INTO readings VALUES (?,?,?)",
+                [(ident, rank, _encode(r)) for rank, r in enumerate(d.readings)],
+            )
+        db.commit()
+        db.execute("VACUUM")
+    finally:
+        db.close()
+    return len(drafts)
+
+
+def _read_legacy(db: sqlite3.Connection) -> dict[str, _Draft]:
+    main: dict[str, _Draft] = {}
+    plurals: dict[str, _Draft] = {}
+    variations: dict[str, _Draft] = {}
+    varied_ids: dict[int, _Draft] = {}
+
+    def collect(
+        table: dict[str, _Draft], word: str, muarrab: str, taqti: str, language: str
+    ) -> _Draft:
+        surface = strip_marks(re.sub(r"\s+\d+$", "", word)).strip()
+        draft = table.setdefault(surface, _Draft())
+        draft.muarrab = draft.muarrab or (muarrab or "").strip()
+        draft.language = draft.language or (language or "").strip()
+        draft.add([weigh_dictionary_word(surface, taqti or "", (language or "").strip())])
+        return draft
+
+    columns = "ID, Word, Muarrab, Taqti"
+    for ident, *row, varied, plural in db.execute(
+        f"SELECT {columns}, Language, isVaried, isPlural FROM mastertable ORDER BY ID"
+    ):
+        draft = collect(main, *row)
+        draft.is_plural |= plural == b"\x01"
+        if varied == b"\x01":
+            draft.is_varied = True
+            varied_ids[ident] = draft
+    for _, *row in db.execute(f"SELECT {columns}, '' FROM plurals ORDER BY ID, Word"):
+        collect(plurals, *row).is_plural = True
+    for ident, *row in db.execute(f"SELECT {columns}, Language FROM variations ORDER BY ID, Word"):
+        weights = collect(variations, *row).readings
+        if ident in varied_ids:
+            varied_ids[ident].add(weights)
+
+    exceptions: dict[str, _Draft] = {}
+    for word, *codes in db.execute(
+        "SELECT Word, Taqti, Taqti2, Taqti3 FROM exceptions ORDER BY id"
+    ):
+        draft = exceptions.setdefault(strip_marks(word).strip(), _Draft())
+        draft.add(_from_glyphs(c) for c in codes if c)
+        if (known := main.get(strip_marks(word).strip())) is not None:
+            draft.muarrab, draft.language = known.muarrab, known.language
+
+    for surface, draft in main.items():
+        _add_final_alif_reading(surface, draft)
+    merged = {**variations, **plurals, **main, **exceptions}
+    return {s: d for s, d in merged.items() if s and d.readings}
+
+
+def _from_glyphs(code: str) -> Weights:
+    # two hand-typed rows carry a capital X and a stray combining madd
+    glyphs = (g for g in code.lower() if not g.isspace() and not unicodedata.combining(g))
+    return tuple(legacy_glyph_to_weight(g) for g in glyphs)
+
+
+def _add_final_alif_reading(surface: str, draft: _Draft) -> None:
+    """Three-letter words in alif can always be read short-long (آ: long-long)."""
+    letters = [c for c, _ in parse_letters(surface)]
+    if len(letters) != 3 or letters[-1] != ALIF:
+        return
+    opening = WEIGHT_LONG if letters[0] == ALIF_MADD else WEIGHT_SHORT
+    first = next(iter(draft.readings), ())
+    if first not in ((opening, WEIGHT_LONG), (opening, WEIGHT_FLEX)):
+        draft.add([(opening, WEIGHT_LONG)])

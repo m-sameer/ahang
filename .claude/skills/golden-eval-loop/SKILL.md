@@ -19,6 +19,9 @@ uv run python scripts/export_legacy_baseline.py --resume
 uv run python scripts/eval_golden.py
 uv run python scripts/eval_golden.py --json      # machine-readable
 uv run python scripts/eval_golden.py --fail-under 0.9
+
+# 3. Evaluate the v2 engine (scans live, ~20 s; --no-corpus for golden only).
+uv run python scripts/eval_golden.py --engine v2
 ```
 
 ## Files & invariants
@@ -48,6 +51,10 @@ uv run python scripts/eval_golden.py --fail-under 0.9
   foot positions where the dominant candidate's feet agree position-wise.
 * **ms/line** — mean / median / p95 of the baseline `ms` field
   (cold-engine, per-line fresh instance; treat as a relative signal).
+
+With `--engine v2`, meters are compared by **slug**: v2 unifies meters that
+legacy listed under several names. The corpus figures measure agreement with
+legacy, not correctness.
 
 ## Rules of thumb
 

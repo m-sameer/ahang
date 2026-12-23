@@ -54,7 +54,7 @@ allowed-confusables = ["ا", "ہ", "ھ", "ه", "۔", "،", "٫", "‘", "’", "
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
 include = ["src", "scripts", "tests"]
-extraPaths = ["src"]
+extraPaths = ["src", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

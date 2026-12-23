@@ -1,0 +1,38 @@
+# Licenses the engine may apply to a line (LEGACY_SPEC §8).
+# `optional: true` offers an extra reading; otherwise the license is part of how
+# the words are pronounced together and always applies.
+licenses:
+  - kind: al-prefix-absorption
+    urdu: ال کا ادغام
+    description: The lam of the article closes a preceding word that ends in zabar or pesh.
+  - kind: izafat
+    urdu: اضافت
+    description: The izafat kasra turns the final consonant into a new, flexible syllable.
+  - kind: waw-e-atf
+    urdu: واوِ عطف
+    description: A conjunctive waw is read as the final vowel of the word before it.
+  - kind: word-grafting
+    urdu: وصالِ الف
+    description: A final consonant is carried over to a following word that begins with alif.
+    optional: true
+    initial_letters: [ا, آ]
+  - kind: final-vowel-weakening
+    urdu: اسقاطِ حرفِ علت
+    description: A final long vowel may be shortened.
+    optional: true
+    final_letters: [ے, ی, و]
+    # Auxiliaries keep the vowel before them long (legacy blocklist, C-7).
+    blocked_before: [ہے, ہوں, تھا, تھی, تھے]
+    # User ruling 2026-12-23: not legal before a word that begins with alif.
+    blocked_before_initials: [ا, آ]
+  - kind: nasal-coda-split
+    urdu: نون غنہ کے بعد تقسیم
+    description: A word is cut after a stop that closes a nasalized syllable.
+  - kind: isqat-e-harf
+    urdu: اسقاطِ حرف
+    description: A flexible word-final vowel is scanned short.
+    final_letters: [ا, ی, ے, و, ؤ]
+  - kind: he-e-mukhtafi
+    urdu: ہائے مختفی
+    description: A flexible word-final he is scanned short.
+    final_letters: [ہ]

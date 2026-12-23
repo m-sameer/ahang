@@ -14,10 +14,17 @@ from .letters import DIACRITICS, VOWELS
 
 _STRIPPED: Final = frozenset(
     ",\"*'-۔،?!ؔ؟‘()؛;\u200b\u200c\u200d\ufeff.ؒ؎=ؑؓ\ufdfd\ufdfa:’"
+    "“”«»\u0610"  # not stripped by the legacy engine (C-16)
 )
 _NASALS: Final = frozenset("نں")
 _STOPS: Final = frozenset("کگتدپبچج")
 _DO_CHASHMI_HE: Final = "ھ"
+_VARIANTS: Final = (
+    ("ا\u0653", "آ"),
+    ("\u06c2", "ہ\u0654"),
+    ("\u06c0", "ہ\u0654"),
+    ("ﷲ", "للہ"),
+)
 
 _Chars = list[tuple[str, int]]  # (character, index into the raw line)
 
@@ -28,20 +35,21 @@ def _split_nasal_coda(word: _Chars) -> list[_Chars]:
     for i in range(1, len(text) - 2):
         if text[i] not in _NASALS or text[i + 1] not in _STOPS or text[i - 1] not in VOWELS:
             continue
-        if all(c in DIACRITICS for c in text[i + 2 :]):
-            continue  # only an izafat mark follows; keep it on its word (C-15)
-        opens_next_syllable = text[i + 2] in VOWELS or (
-            text[i + 2] == _DO_CHASHMI_HE and i + 3 < len(text) and text[i + 3] in VOWELS
-        )
-        if not opens_next_syllable:
-            return [word[: i + 2], word[i + 2 :]]
+        cut = i + 3 if text[i + 2] == _DO_CHASHMI_HE else i + 2  # an aspirate is one consonant
+        rest = text[cut:]
+        if all(c in DIACRITICS for c in rest):
+            continue  # nothing, or only an izafat mark, follows (C-15)
+        if rest[0] not in VOWELS:  # otherwise the stop opens the next syllable
+            return [word[:cut], word[cut:]]
     return [word]
 
 
 def _canonical(text: str) -> str:
     if text.endswith("ئ"):
         text = text[:-1] + "ی\u0654"
-    return text.replace("ا\u0653", "آ").replace("\u06c2", "ہ\u0654")
+    for variant, canonical in _VARIANTS:
+        text = text.replace(variant, canonical)
+    return text
 
 
 class UrduNormalizer:
