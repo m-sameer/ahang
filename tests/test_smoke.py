@@ -211,6 +211,7 @@ def test_scoring_config_defaults() -> None:
     assert set(cfg.license_penalties) == set(m.LicenseKind)
     assert all(v == 0.0 for v in cfg.license_penalties.values())
     assert cfg.max_edit_distance == 8  # legacy error_param
+    assert cfg.poem_regular_share == 0.75
 
 
 def test_scan_result_exposes_lineage() -> None:

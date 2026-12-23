@@ -7,6 +7,6 @@
   <h1>{{ title }}</h1>
   <p class="note">پریچٹ کے مطابق بحر: {% for each in expected %}<a href="/buhur/{{ each.slug }}">{{ each.name_urdu }}</a>{% if not loop.last %}، {% endif %}{% endfor %}</p>
   <p class="note">انجن کے مطابق:</p>
-  {{ m.poem(lines, meter, false) }}
+  {{ m.poem(lines, meter, false, {}, restored) }}
 </div>
 {% endblock %}

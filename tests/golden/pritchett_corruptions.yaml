@@ -1,0 +1,80 @@
+# Lines of pritchett.jsonl whose text is wrong, with the line as it should read
+# (approved by the user, 2026-12-24).  The set itself is locked and stays as it
+# is: these lines are scanned as they stand and count as they come out.  The
+# site shows the restored line beside them.
+corruptions:
+
+  - line: 'ghalib|071.10.1'
+    text: اسدلٰہ خاں تمام ہوا
+    restored: اسد اللہ خاں تمام ہوا
+    note: badly encoded اللہ
+
+  - line: 'ghalib|114.07.1'
+    text: ہمارے شعر ہیں اب صرف دلگی کے اسد
+    restored: ہمارے شعر ہیں اب صرف دل لگی کے اسد
+    note: a ل is missing
+
+  - line: 'ghalib|129.07x.2'
+    text: دردِ جدائیِ اسدلٰہ خاں نہ پوچھ
+    restored: دردِ جدائیِ اسد اللہ خاں نہ پوچھ
+    note: badly encoded اللہ
+
+  - line: 'ghalib|158.09.1'
+    text: مارا زمانے نے اسدلٰہ خاں تمہیں
+    restored: مارا زمانے نے اسد اللہ خاں تمہیں
+    note: badly encoded اللہ
+
+  - line: 'mir|0066.02.2'
+    text: ایسا مطبوع مکاں کوئ بنایا نہ گیا
+    restored: ایسا مطبوع مکاں کوئی بنایا نہ گیا
+    note: the last letters are broken
+
+  - line: 'mir|0281.01.2'
+    text: گئے گذرے خضرِ علیہ اس سلام
+    restored: گئے گذرے خضرِ علیہ السلام
+    note: the article typed as اس
+
+  - line: 'mir|0428.02.2'
+    text: گھر کو آتش دی مہبت نے جلا کیا کیا کچھ
+    restored: گھر کو آتش دی محبت نے جلا کیا کیا کچھ
+    note: ہ typed for ح
+
+  - line: 'mir|0670.01.2'
+    text: شکرِ خدا کہ ہقِ محبت ادا ہوا
+    restored: شکرِ خدا کہ حقِ محبت ادا ہوا
+    note: ہ typed for ح
+
+  - line: 'mir|0730.01.1'
+    text: با القوہ ٹک دکھائیے چشمِ پر آب کا
+    restored: بالقوہ ٹک دکھائیے چشمِ پر آب کا
+    note: one word cut in two
+
+  - line: 'mir|0736.01.1'
+    text: کوئی فقر یہ اے کاش کے دعا کرتا
+    restored: کوئی فقیر یہ اے کاش کے دعا کرتا
+    note: a ی is missing
+
+  - line: 'mir|0853.06.2'
+    text: بہ حمد الٰہ کھلا عقدِ انامل
+    restored: بحمد اللہ کھلا عقدِ انامل
+    note: badly encoded اللہ
+
+  - line: 'mir|0951.01.2'
+    text: سر ہمارے ہیں گوے میداں کی
+    restored: سر ہمارے ہیں گوئے میداں کی
+    note: the hamza is missing
+
+  - line: 'mir|1328.04.1'
+    text: ظاہر میں خوورشید ہوا وہ نور میں اپنے پنہاں ہے
+    restored: ظاہر میں خورشید ہوا وہ نور میں اپنے پنہاں ہے
+    note: a و too many
+
+  - line: 'mir|1810.01.1'
+    text: آیا ہے ثیب سر پہ گیا ہے شباب اب
+    restored: آیا ہے شیب سر پہ گیا ہے شباب اب
+    note: ث typed for ش
+
+  - line: 'mir|1853x.03.1'
+    text: تب تھے سپاہ اب ہیں جوگی آہ جوانی یوں کاٹی
+    restored: تب تھے سپاہی اب ہیں جوگی آہ جوانی یوں کاٹی
+    note: a ی is missing

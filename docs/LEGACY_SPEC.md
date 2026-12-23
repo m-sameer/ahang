@@ -612,6 +612,12 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   اخرب) has a break after its second foot, where an uncounted short may stand;
   the legacy table marks none. (e) Where a line fits both the 30- and the
   32-beat Hindi meter, the 30-beat one wins (`usage: 0` on id -4).
+* **C-33** — rulings of the user, 2026-12-24. اے can be short (mir 313: یہ احتیاج
+  تجھی تک اے یار لایا ہوں). Offered to every line, that finds wrong meters, so it
+  is accepted like an unwritten izafat (C-31): only where a line fits no meter,
+  and only to reach the meter of its poem. A classical meter that fits three
+  quarters of a poem's scanned lines (`ScoringConfig.poem_regular_share`) leads
+  it, even if بحرِ ہندی or بحرِ زمزمہ fits more of them.
 
 ## 14. Golden seed (12 canonical couplets)
 

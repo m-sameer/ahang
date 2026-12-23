@@ -90,6 +90,19 @@
     </ul>
   </section>
   {% endif %}
+
+  {% if corrupt %}
+  <section>
+    <h2>متن کی غلطیاں</h2>
+    <p class="note">ان {{ corrupt | length | urdu }} مصرعوں کا متن بگڑا ہوا ہے۔ گنتی میں یہ جوں کے توں شامل ہیں۔</p>
+    <ul class="poems compared">
+      {% for each in corrupt %}
+      <li><a href="{{ base }}/{{ each.poet }}/{{ each.ghazal }}#misra-{{ each.number }}">{{ each.text }}</a>
+        <span class="of">درست: {{ each.restored }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   {% endif %}
 </div>
 {% endblock %}

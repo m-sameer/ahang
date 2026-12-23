@@ -255,7 +255,12 @@ def serve(
         legacy = load_legacy(golden / "baseline.jsonl", corpus)
         verified = check_verified(golden, services)
         cases = load_qafiya_cases(golden / "qafiya.jsonl", golden / "qafiya_baseline.jsonl")
-        pritchett = load_golden(golden / "pritchett.jsonl", services, golden / "baseline.jsonl")
+        pritchett = load_golden(
+            golden / "pritchett.jsonl",
+            services,
+            golden / "baseline.jsonl",
+            golden / "pritchett_corruptions.yaml",
+        )
     except (OSError, ValueError, KeyError) as error:
         _fail(f"cannot read the corpus or the golden data: {error!r}")
     typer.echo(f"http://127.0.0.1:{port}")

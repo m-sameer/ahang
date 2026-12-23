@@ -386,233 +386,233 @@ corrections:
   - {word: نشور, weights: ["-=-"], status: approved}
   - {word: حاجات, weights: ["==-"], status: approved}
 
-  # --- from the triage of the Pritchett set, 2026-12-24: for review
+  # --- from the triage of the Pritchett set, approved by the user 2026-12-24
 
   # -- wrong weights in the dictionary
 
   # غافل نہ رہ کہ قافلہ اک بار جائے گا
-  - {word: قافلہ, marks: [قافِلَہ], weights: ["=-x"], status: proposed}
+  - {word: قافلہ, marks: [قافِلَہ], weights: ["=-x"], status: approved}
 
   # جنوں معاملہ بیدل فقیرِ مسکیں ہے
-  - {word: معاملہ, marks: [مُعامَلَہ], weights: ["-=-x"], status: proposed}
+  - {word: معاملہ, marks: [مُعامَلَہ], weights: ["-=-x"], status: approved}
 
   # آتش کا ایسا لائحہ کب ہے زباں دراز
-  - {word: لائحہ, marks: [لائِحَہ], weights: ["=-x"], status: proposed}
+  - {word: لائحہ, marks: [لائِحَہ], weights: ["=-x"], status: approved}
 
   # یار مستغنی ہے اس کو مری پروا کیا ہو
-  - {word: مستغنی, marks: [مُسْتَغْنی], weights: ["==x"], status: proposed}
+  - {word: مستغنی, marks: [مُسْتَغْنی], weights: ["==x"], status: approved}
 
   # بالِ تدرو جلوۂ موجِ شراب ہے
-  - {word: تدرو, marks: [تَدَرْو], weights: ["-=-"], status: proposed}
+  - {word: تدرو, marks: [تَدَرْو], weights: ["-=-"], status: approved}
 
   # ہووے پیوندِ زمیں یہ رفتنی
-  - {word: پیوند, marks: [پَیوَنْد], weights: ["==-"], status: proposed}
+  - {word: پیوند, marks: [پَیوَنْد], weights: ["==-"], status: approved}
 
   # ہے جہانِ تنگ سے جانا بعینہ اس طرح
-  - {word: بعینہ, marks: [بِعَینِہ], weights: ["-=="], status: proposed}
+  - {word: بعینہ, marks: [بِعَینِہ], weights: ["-=="], status: approved}
 
   # اب دشتِ عشق میں ہیں بتنگ آئے جان سے
-  - {word: بتنگ, marks: [بَتَنْگ], weights: ["-=-"], status: proposed}
+  - {word: بتنگ, marks: [بَتَنْگ], weights: ["-=-"], status: approved}
 
   # جدھر دیکھا تدھر تیرا ہی رو تھا
-  - {word: تدھر, marks: [تِدَھر], weights: ["-="], status: proposed}
+  - {word: تدھر, marks: [تِدَھر], weights: ["-="], status: approved}
 
   # ہمارے عندیے میں تو ہے وہ خبیث پلیت
-  - {word: عندیے, marks: [عِنْدِیے], weights: ["=-x"], status: proposed}
+  - {word: عندیے, marks: [عِنْدِیے], weights: ["=-x"], status: approved}
 
   # درویشوں سے تو ان نے ضدیں نکالیاں ہیں
-  - {word: ضدیں, marks: [ضِدّیں], weights: ["=x"], status: proposed}
+  - {word: ضدیں, marks: [ضِدّیں], weights: ["=x"], status: approved}
 
   # اب یار دوپہر کو کھڑا ٹک جو یاں رہا
-  - {word: دوپہر, marks: [دوپَہَر, دوپَہْر], weights: ["=-=", "==-"], status: proposed}
+  - {word: دوپہر, marks: [دوپَہَر, دوپَہْر], weights: ["=-=", "==-"], status: approved}
 
   # غم کھنچا رائیگاں دریغ دریغ
-  - {word: رائیگاں, marks: [رائیگاں], weights: ["=-="], status: proposed}
+  - {word: رائیگاں, marks: [رائیگاں], weights: ["=-="], status: approved}
 
   # ہے موزن جو بڑا مرغِ مصلی اس کی
-  - {word: مصلی, marks: [مُصَلّی], weights: ["-=x"], status: proposed}
+  - {word: مصلی, marks: [مُصَلّی], weights: ["-=x"], status: approved}
 
   # مستعدوں پر سخن ہے آج کل
-  - {word: مستعدوں, marks: [مُسْتَعِدّوں], weights: ["=-=x"], status: proposed}
+  - {word: مستعدوں, marks: [مُسْتَعِدّوں], weights: ["=-=x"], status: approved}
 
   # ہاں اہلِ طلب کون سنے طعنۂ نایافت
-  - {word: نایافت, marks: [نایافْت], weights: ["==-"], status: proposed}
+  - {word: نایافت, marks: [نایافْت], weights: ["==-"], status: approved}
 
   # -- a second word or pronunciation is missing; the present one stays first
 
   # جیسے اندوہِ محرم عشق کب تک دل ملے
-  - {word: محرم, marks: [مَحْرَم, مُحَرَّم], weights: ["==", "-=="], status: proposed}
+  - {word: محرم, marks: [مَحْرَم, مُحَرَّم], weights: ["==", "-=="], status: approved}
 
   # دیکھ اس کو ہنستے سب کے دم سے گئے اکھڑ کر
-  - {word: اکھڑ, marks: [اَکھَّڑ, اُکھَڑ], weights: ["==", "-="], status: proposed}
+  - {word: اکھڑ, marks: [اَکھَّڑ, اُکھَڑ], weights: ["==", "-="], status: approved}
 
   # جوں کشف خصم چھپا زیرِ سپر پانی میں
-  - {word: کشف, marks: [کَشْف, کَشَف], weights: ["=-", "-="], status: proposed}
+  - {word: کشف, marks: [کَشْف, کَشَف], weights: ["=-", "-="], status: approved}
 
   # تم کھینچ کھینچ مجھ کو اس پلے پر نہ لاؤ
-  - {word: پلے, marks: [پِلے, پَلّے], weights: ["-x", "=x"], status: proposed}
+  - {word: پلے, marks: [پِلے, پَلّے], weights: ["-x", "=x"], status: approved}
 
   # اس زمانے میں گئی ہے برکت غم سے بھی
-  - {word: برکت, marks: [بِرَکْت, بَرَکَت], weights: ["==", "--="], status: proposed}
+  - {word: برکت, marks: [بِرَکْت, بَرَکَت], weights: ["==", "--="], status: approved}
 
   # اسد بہارِ تماشائے گلستانِ حیات
-  - {word: گلستان, weights: ["-==-", "=-=-"], status: proposed}
+  - {word: گلستان, weights: ["-==-", "=-=-"], status: approved}
 
   # ہو رہا ہے جہان میں اندھیر
-  - {word: اندھیر, weights: ["-=-", "==-"], status: proposed}
+  - {word: اندھیر, weights: ["-=-", "==-"], status: approved}
 
   # ہوئے ہیں سوکھ کے عاشق طنبورے کے سے تار
-  - {word: طنبورے, weights: ["==x", "-=x"], status: proposed}
+  - {word: طنبورے, weights: ["==x", "-=x"], status: approved}
 
   # کس طرح کاٹے کوئی شبہائے تارِ برش کال
-  - {word: برش, marks: [بَرَش, بَرْش], weights: ["==", "=-"], status: proposed}
+  - {word: برش, marks: [بَرَش, بَرْش], weights: ["==", "=-"], status: approved}
 
   # مانندِ طیرِ نو پر اٹھے جہاں گئے ہم
-  - {word: اٹھے, marks: [اُٹھے, اُٹّھے], weights: ["-x", "=x"], status: proposed}
+  - {word: اٹھے, marks: [اُٹھے, اُٹّھے], weights: ["-x", "=x"], status: approved}
 
   # ہے تیوری چڑھی ہوئی اندر نقاب کے
-  - {word: تیوری, weights: ["=x", "=-x"], status: proposed}
+  - {word: تیوری, weights: ["=x", "=-x"], status: approved}
 
   # چاہت میں خوب رویوں کی کیا جانے کیا نہ ہو
-  - {word: رویوں, weights: ["-=x", "=x"], status: proposed}
+  - {word: رویوں, weights: ["-=x", "=x"], status: approved}
 
   # یاں دکانیں ہیں کئی چاک گریبانوں کی
-  - {word: دکانیں, weights: ["==x", "-=x"], status: proposed}
+  - {word: دکانیں, weights: ["==x", "-=x"], status: approved}
 
   # -- ruling D: vassaal is another word than visaal
 
   # کسب نہیں ہے پارہ دوزی میں کوئی وصال نہیں
-  - {word: وصال, marks: [وِصال, وَصّال], weights: ["-=-", "==-"], status: proposed}
+  - {word: وصال, marks: [وِصال, وَصّال], weights: ["-=-", "==-"], status: approved}
 
   # -- not in the dictionary, and guessed wrong from the spelling
 
   # سنا ہے واقعہ جن نے اسے تأسف تھا
-  - {word: تأسف, weights: ["-=="], status: proposed}
+  - {word: تأسف, weights: ["-=="], status: approved}
 
   # یک جہاں زانو تأمل در قفائے خندہ ہے
-  - {word: تأمل, weights: ["-=="], status: proposed}
+  - {word: تأمل, weights: ["-=="], status: approved}
 
   # تیرا رخِ مخطط قرآن ہے ہمارا
-  - {word: مخطط, marks: [مُخَطَّط], weights: ["-=="], status: proposed}
+  - {word: مخطط, marks: [مُخَطَّط], weights: ["-=="], status: approved}
 
   # کیا ظلم کیا تعدی کیا جور کیا جفائیں
-  - {word: تعدی, marks: [تَعَدّی], weights: ["-=x"], status: proposed}
+  - {word: تعدی, marks: [تَعَدّی], weights: ["-=x"], status: approved}
 
   # جب جنوں سے ہمیں توسل تھا
-  - {word: توسل, marks: [تَوَسُّل], weights: ["-=="], status: proposed}
+  - {word: توسل, marks: [تَوَسُّل], weights: ["-=="], status: approved}
 
   # یہ توہم کا کار خانہ ہے
-  - {word: توہم, marks: [تَوَہُّم], weights: ["-=="], status: proposed}
+  - {word: توہم, marks: [تَوَہُّم], weights: ["-=="], status: approved}
 
   # ہے موزن جو بڑا مرغِ مصلی اس کی
-  - {word: موزن, weights: ["-=="], status: proposed}
+  - {word: موزن, weights: ["-=="], status: approved}
 
   # خیریت ہے میر صاحب دل سلامت چاہیے
-  - {word: خیریت, marks: [خَیرِیَت], weights: ["=-="], status: proposed}
+  - {word: خیریت, marks: [خَیرِیَت], weights: ["=-="], status: approved}
 
   # تب آناً فآناً سماں اور ہے
-  - {word: فآناً, weights: ["-=="], status: proposed}
+  - {word: فآناً, weights: ["-=="], status: approved}
 
   # تو گلے ملتا نہیں ہم سے تو کیسی خرمی
-  - {word: خرمی, marks: [خُرَّمی], weights: ["=-x"], status: proposed}
+  - {word: خرمی, marks: [خُرَّمی], weights: ["=-x"], status: approved}
 
   # یادِ ایامے کہ اپنے روز و شب کی جائے باش
-  - {word: ایامے, marks: [اَیّامے], weights: ["==x"], status: proposed}
+  - {word: ایامے, marks: [اَیّامے], weights: ["==x"], status: approved}
 
   # وہ اک گلدستہ ہے ہم بے خودوں کے طاقِ نسیاں کا
-  - {word: خودوں, weights: ["-x"], status: proposed}
+  - {word: خودوں, weights: ["-x"], status: approved}
 
   # ہم بے خودانِ محفلِ تصویر اب گئے
-  - {word: خودان, weights: ["-=-"], status: proposed}
+  - {word: خودان, weights: ["-=-"], status: approved}
 
   # ہم تو اے ہم نفساں دیر خبر دار ہوئے
-  - {word: نفساں, marks: [نَفَساں], weights: ["--="], status: proposed}
+  - {word: نفساں, marks: [نَفَساں], weights: ["--="], status: approved}
 
   # دھوپ میں جلتی ہیں غربت وطنوں کی لاشیں
-  - {word: وطنوں, marks: [وَطَنوں], weights: ["--x"], status: proposed}
+  - {word: وطنوں, marks: [وَطَنوں], weights: ["--x"], status: approved}
 
   # خاکِ حسرت زدگاں پر تو گذر بے وسواس
-  - {word: زدگاں, marks: [زَدَگاں], weights: ["--="], status: proposed}
+  - {word: زدگاں, marks: [زَدَگاں], weights: ["--="], status: approved}
 
   # کہیو ہم صحرا نوردوں کا تمامی حالِ زار
-  - {word: نوردوں, marks: [نَوَرْدوں], weights: ["-=x"], status: proposed}
+  - {word: نوردوں, marks: [نَوَرْدوں], weights: ["-=x"], status: approved}
 
   # غنچہ تا شگفتنہا برگِ عافیت معلوم
-  - {word: شگفتنہا, weights: ["-==x"], status: proposed}
+  - {word: شگفتنہا, weights: ["-==x"], status: approved}
 
   # دل فردِ جمع و خرجِ زبانہائے لال ہے
-  - {word: زبانہائے, weights: ["-==x"], status: proposed}
+  - {word: زبانہائے, weights: ["-==x"], status: approved}
 
   # خان مانہا پائمالِ شوخیِ دعویٰ اسد
-  - {word: مانہا, weights: ["=x"], status: proposed}
+  - {word: مانہا, weights: ["=x"], status: approved}
 
   # طرز آفرینِ نکتہ سرائیِ طبع ہے
-  - {word: سرائی, weights: ["-=x"], status: proposed}
+  - {word: سرائی, weights: ["-=x"], status: approved}
 
   # تنگیِ جامہ ظلم ہے اے باعثِ حیات
-  - {word: تنگی, marks: [تَنْگی], weights: ["=x"], status: proposed}
+  - {word: تنگی, marks: [تَنْگی], weights: ["=x"], status: approved}
 
   # ہم وے ہیں خوں گرفتہ ظالم جنہوں نے تیری
-  - {word: جنہوں, weights: ["-x"], status: proposed}
+  - {word: جنہوں, weights: ["-x"], status: approved}
 
   # گو میر جہاں میں کنہوں نے تجھ کو نہ جانا
-  - {word: کنہوں, weights: ["-x"], status: proposed}
+  - {word: کنہوں, weights: ["-x"], status: approved}
 
   # ہم فراموش ہوؤں کو بھی کبھو یاد کرو
-  - {word: ہوؤں, weights: ["-x"], status: proposed}
+  - {word: ہوؤں, weights: ["-x"], status: approved}
 
   # پچھتائے ہم نہایت سینے کے چاک سی کر
-  - {word: پچھتائے, weights: ["==x"], status: proposed}
+  - {word: پچھتائے, weights: ["==x"], status: approved}
 
   # تدبیر کوئی بتاوے جو آپ کو سنبھالیں
-  - {word: سنبھالیں, weights: ["-=x"], status: proposed}
+  - {word: سنبھالیں, weights: ["-=x"], status: approved}
 
   # ایک سناہٹا گذر جا ہے
-  - {word: سناہٹا, weights: ["==x"], status: proposed}
+  - {word: سناہٹا, weights: ["==x"], status: approved}
 
   # سناہٹے میں جان کے ہوش و حواس و دم نہ تھا
-  - {word: سناہٹے, weights: ["==x"], status: proposed}
+  - {word: سناہٹے, weights: ["==x"], status: approved}
 
   # بڑی کلول ٹلی ہے جان پر سے
-  - {word: کلول, marks: [کَلْوَل], weights: ["=="], status: proposed}
+  - {word: کلول, marks: [کَلْوَل], weights: ["=="], status: approved}
 
   # ہے عشق میں صبر ناگنوارا
-  - {word: ناگنوارا, weights: ["=-=x"], status: proposed}
+  - {word: ناگنوارا, weights: ["=-=x"], status: approved}
 
   # میں جو گدایانہ چلایا در پر اس کے نصفِ شب
-  - {word: چلایا, marks: [چِلّایا], weights: ["==x"], status: proposed}
+  - {word: چلایا, marks: [چِلّایا], weights: ["==x"], status: approved}
 
   # رات پیاسا تھا میرے لوہو کا
-  - {word: پیاسا, weights: ["=x"], status: proposed}
+  - {word: پیاسا, weights: ["=x"], status: approved}
 
   # بھر دی ہیں آبِ چشم سے راتوں کو کیاریاں
-  - {word: کیاریاں, weights: ["=-="], status: proposed}
+  - {word: کیاریاں, weights: ["=-="], status: approved}
 
   # میان سے نکلی ہی پڑتی تھی تمہاری تلوار
-  - {word: میان, weights: ["-=-", "=-"], status: proposed}
+  - {word: میان, weights: ["-=-", "=-"], status: approved}
 
   # کرکریں ہیں لجوں لطموں کے دڑیڑے سب کے گوش
-  - {word: لجوں, marks: [لَجّوں], weights: ["=x"], status: proposed}
+  - {word: لجوں, marks: [لَجّوں], weights: ["=x"], status: approved}
 
   # ہم مارتے پھرے ہیں یوں ہی ٹپے ٹوئیے
-  - {word: ٹپے, marks: [ٹَپے, ٹَپّے], weights: ["-x", "=x"], status: proposed}
+  - {word: ٹپے, marks: [ٹَپے, ٹَپّے], weights: ["-x", "=x"], status: approved}
 
   # سو چتے آتے ہیں جی میں پگڑی پر گل رکھے سے
-  - {word: چتے, marks: [چِتے, چِتّے], weights: ["-x", "=x"], status: proposed}
+  - {word: چتے, marks: [چِتے, چِتّے], weights: ["-x", "=x"], status: approved}
 
   # کیوں کہ جیئیں یا رب حیرت ہے بے مزہ ایسے نامحظوظ
-  - {word: جیئیں, weights: ["-x", "=x"], status: proposed}
+  - {word: جیئیں, weights: ["-x", "=x"], status: approved}
 
   # کیا کیا اپنے لوہو پییں گے دم میں مریں گے دم میں جییں گے
-  - {word: پییں, weights: ["-x", "=x"], status: proposed}
+  - {word: پییں, weights: ["-x", "=x"], status: approved}
 
   # -- ruling C: the last reading is the contraction "paunch"; delete it if it is not real
 
   # کہیں پہنچو بھی مجھ بے پا و سر تک
-  - {word: پہنچو, weights: ["-=x", "-=-x", "=="], status: proposed}
+  - {word: پہنچو, weights: ["-=x", "-=-x", "=="], status: approved}
 
   # یا رب اپنے خط کو ہم پہنچائیں کیا
-  - {word: پہنچائیں, weights: ["-==x", "==x"], status: proposed}
+  - {word: پہنچائیں, weights: ["-==x", "==x"], status: approved}
 
   # پہنچایا ہے آدم تئیں واعظ کے نسب کو
-  - {word: پہنچایا, weights: ["-==x", "==x"], status: proposed}
+  - {word: پہنچایا, weights: ["-==x", "==x"], status: approved}

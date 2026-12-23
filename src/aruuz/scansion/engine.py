@@ -15,7 +15,7 @@ from aruuz.core import (
     WordScanner,
 )
 
-from .matcher import TrieMeterMatcher
+from .matcher import FREE_COUNT, TrieMeterMatcher
 
 
 class UrduScansionEngine:
@@ -46,12 +46,12 @@ class UrduScansionEngine:
         ranked = [
             self._matcher.rank(line, r, config) for line, r in zip(lines, readings, strict=True)
         ]
-        bahr = _poem_dominant(ranked)
+        bahr = _poem_dominant(ranked, config)
         if bahr is not None:
             for i, candidates in enumerate(ranked):
                 if any(map(_is_exact, candidates)):
                     continue
-                found = self._matcher.with_unwritten_izafat(lines[i], readings[i], bahr, config)
+                found = self._matcher.within_meter(lines[i], readings[i], bahr, config)
                 if found is not None:
                     ranked[i] = [found, *candidates]
         return tuple(
@@ -64,15 +64,27 @@ def _is_exact(candidate: MeterCandidate) -> bool:
     return not candidate.divergences
 
 
-def _poem_dominant(ranked: Sequence[Sequence[MeterCandidate]]) -> str | None:
-    """The meter that fits most lines; ties go to the better-ranked one."""
+def _poem_dominant(
+    ranked: Sequence[Sequence[MeterCandidate]], config: ScoringConfig
+) -> str | None:
+    """The meter that fits most lines; ties go to the better-ranked one.
+
+    A free-count meter fits nearly anything, so it leads only if no classical
+    one fits the share of the scanned lines that the config asks for.
+    """
     fits: dict[str, int] = defaultdict(int)
     ranks: dict[str, int] = defaultdict(int)
+    free: set[str] = set()
+    scanned = sum(any(map(_is_exact, candidates)) for candidates in ranked)
     for candidates in ranked:
         for candidate in filter(_is_exact, candidates):
             fits[candidate.meter.slug] += 1
             ranks[candidate.meter.slug] += candidate.rank
-    return min(fits, key=lambda slug: (-fits[slug], ranks[slug]), default=None)
+            if candidate.meter.category in FREE_COUNT:
+                free.add(candidate.meter.slug)
+    enough = config.poem_regular_share * scanned
+    classical = [slug for slug, n in fits.items() if slug not in free and n >= enough]
+    return min(classical or fits, key=lambda slug: (-fits[slug], ranks[slug]), default=None)
 
 
 def _lead_with(bahr: str | None, candidates: Sequence[MeterCandidate]) -> list[MeterCandidate]:

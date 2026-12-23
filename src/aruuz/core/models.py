@@ -552,3 +552,6 @@ class ScoringConfig:
     # Idiomatic tie-break priors, keyed strictly by ASCII ``Meter.slug``.
     # Empty by default (see caveat C-8); set explicitly to enable.
     meter_priors: Mapping[str, float] = field(default_factory=_default_meter_priors)
+    # A classical meter that fits at least this share of a poem's scanned lines
+    # is the poem's meter, even if a free-count one (hindi, zamzama) fits more.
+    poem_regular_share: float = 0.75

@@ -3,12 +3,21 @@ hamza syllable at the end of a line."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
-from aruuz.core import LicenseKind, ScanResult, ScoringConfig
+from aruuz.core import (
+    LicenseKind,
+    Meter,
+    MeterCandidate,
+    MeterCategory,
+    ScanResult,
+    ScoringConfig,
+)
 from aruuz.scansion.compose import ScansionStack, build_stack
+from aruuz.scansion.engine import _poem_dominant  # pyright: ignore[reportPrivateUsage]
 from aruuz.scansion.licenses import Option, load_license_rules, word_options
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -123,3 +132,45 @@ def test_the_thirty_beat_hindi_meter_comes_first(stack: ScansionStack) -> None:
     for result in stack.engine.scan_lines(poem, CONFIG):
         assert result.dominant is not None
         assert result.dominant.meter.slug == "hindi_mutaqarib_musamman_mudaaf"
+
+
+AI = "یہ احتیاج تجھی تک اے یار لایا ہوں"  # tu-jhii ta-kai yaar
+MUJTASS = "mujtathth_musamman_makhbun_mahzuf"
+
+
+def test_ai_is_short_only_to_reach_the_meter_of_its_poem(stack: ScansionStack) -> None:
+    golden = Path(__file__).resolve().parents[1] / "golden" / "pritchett.jsonl"
+    rows = map(json.loads, golden.read_text(encoding="utf-8").splitlines())
+    poem = [row["raw"] for row in rows if row["key"].startswith("mir|0313.")]
+    assert AI in poem
+    assert stack.engine.scan(AI, CONFIG).dominant is None
+    result = stack.engine.scan_lines(poem, CONFIG)[poem.index(AI)]
+    assert result.dominant is not None
+    assert result.dominant.meter.slug == MUJTASS
+    (used,) = [u for u in result.dominant.licenses if u.word_index == 4]
+    assert used.kind is LicenseKind.FINAL_VOWEL_WEAKENING
+
+
+def _poem(slug: str, category: MeterCategory, fits: int, of: int) -> list[list[MeterCandidate]]:
+    """``of`` lines that all fit zamzama, of which ``fits`` also fit another meter."""
+
+    def candidate(slug: str, category: MeterCategory, rank: int) -> MeterCandidate:
+        meter = Meter(slug, slug, slug, ("a",), (2,), (1,), category)
+        return MeterCandidate(meter, rank, 1.0, ("a",), 1, 1)
+
+    free = candidate("zamzama", MeterCategory.ZAMZAMA, 1)
+    return [[free, candidate(slug, category, 2)] if n < fits else [free] for n in range(of)]
+
+
+@pytest.mark.parametrize(("fits", "expected"), [(4, "hazaj"), (3, "hazaj"), (2, "zamzama")])
+def test_a_classical_meter_leads_a_poem_that_mostly_fits_it(fits: int, expected: str) -> None:
+    ranked = _poem("hazaj", MeterCategory.REGULAR, fits, 4)
+    assert _poem_dominant(ranked, ScoringConfig()) == expected
+
+
+def test_the_share_is_a_setting() -> None:
+    ranked = _poem("hazaj", MeterCategory.REGULAR, 3, 4)
+    assert _poem_dominant(ranked, ScoringConfig(poem_regular_share=0.9)) == "zamzama"
+    # one free-count meter has no such claim over another
+    ranked = _poem("hindi", MeterCategory.HINDI, 3, 4)
+    assert _poem_dominant(ranked, ScoringConfig()) == "zamzama"

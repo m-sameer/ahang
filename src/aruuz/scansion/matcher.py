@@ -25,7 +25,7 @@ from aruuz.core import (
     WordReading,
 )
 
-from .licenses import LicenseRules, Option, shortened_final, with_unwritten_izafat, word_options
+from .licenses import LicenseRules, Option, rare_options, shortened_final, word_options
 from .nearest import NearestMeters
 from .registry import MeterForm, TrieNode, YamlMeterRegistry
 
@@ -37,6 +37,9 @@ _SPECIFICITY: Final = {
     MeterCategory.HINDI: 2,
     MeterCategory.ZAMZAMA: 3,
 }
+
+# Meters that count beats instead of fixing a pattern.
+FREE_COUNT: Final = frozenset({MeterCategory.HINDI, MeterCategory.ZAMZAMA})
 
 # penalties, alternative readings, optional licenses, and longer words whose
 # final vowel is scanned short
@@ -122,24 +125,24 @@ class TrieMeterMatcher:
             for rank, match in enumerate(sorted(matches, key=key), 1)
         ]
 
-    def with_unwritten_izafat(
+    def within_meter(
         self,
         line: NormalizedLine,
         readings: tuple[WordReading, ...],
         slug: str,
         config: ScoringConfig,
     ) -> MeterCandidate | None:
-        """The line in the meter ``slug``, if one izafat the printer left out
-        brings it there.  Only for a meter that is known otherwise: tried against
-        every meter, such an izafat finds a wrong one as often as the right one.
-        A meter of free count fits too much for the izafat to mean anything."""
-        category = self._registry.by_slug(slug).category
-        if category in (MeterCategory.HINDI, MeterCategory.ZAMZAMA):
+        """The line in the meter ``slug``, if one izafat the printer left out, or
+        one other rare reading, brings it there.  Only for a meter that is known
+        otherwise: tried against every meter, such a reading finds a wrong one as
+        often as the right one.  A meter of free count fits too much for it to
+        mean anything."""
+        if self._registry.by_slug(slug).category in FREE_COUNT:
             return None
         options = word_options(line, readings, self._rules)
         found = [
             match
-            for changed in with_unwritten_izafat(line, readings, options, self._rules)
+            for changed in rare_options(line, readings, options, self._rules)
             for match in self._exact(line, changed, config)
             if match.form.slug == slug
         ]

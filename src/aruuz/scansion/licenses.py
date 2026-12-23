@@ -71,6 +71,7 @@ class LicenseDecl(BaseModel):
     blocked_before: frozenset[str] = frozenset()
     words: frozenset[str] = frozenset()  # the only words it applies to
     never: frozenset[str] = frozenset()  # words it does not apply to
+    rarely: frozenset[str] = frozenset()  # words it applies to only within a known meter
     glides: frozenset[str] = frozenset()  # words in y or w that count as a consonant
     article: ArticleRules | None = None
 
@@ -259,7 +260,32 @@ def _has_izafat(surface: str) -> bool:
     return surface[-1:] in IZAFAT_MARKS or ZER in final_marks(surface)
 
 
-def with_unwritten_izafat(
+def rare_options(
+    line: NormalizedLine,
+    readings: tuple[WordReading, ...],
+    options: Sequence[tuple[Option, ...]],
+    rules: LicenseRules,
+) -> Iterator[tuple[tuple[Option, ...], ...]]:
+    """The options again, each time with one word read as it rarely is: with an
+    izafat that is not written, or with a short vowel that is nearly always long
+    (اے)."""
+    yield from _with_unwritten_izafat(line, readings, options, rules)
+    rule = rules.get(LicenseKind.FINAL_VOWEL_WEAKENING)
+    if rule is None:
+        return
+    for i, word in enumerate(line.words):
+        if strip_marks(word.surface) not in rule.rarely:
+            continue
+        used = LicenseUsed(rule.kind, i, _last_letter(word))
+        short = tuple(
+            _with(o, (*o.weights[:-1], S), used, optional=True)
+            for o in options[i]
+            if o.weights[-1:] == (L,)
+        )
+        yield (*options[:i], short, *options[i + 1 :])
+
+
+def _with_unwritten_izafat(
     line: NormalizedLine,
     readings: tuple[WordReading, ...],
     options: Sequence[tuple[Option, ...]],

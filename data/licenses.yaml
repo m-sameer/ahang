@@ -69,6 +69,8 @@ licenses:
     # Auxiliaries keep the vowel before them long (legacy blocklist, C-7).
     blocked_before: [ہے, ہوں, تھا, تھی, تھے]
     never: [گو, رو, مے, طے, اے, پے, ضو]  # these are always long
+    # but this one may be short where the meter of the poem asks for it (C-33)
+    rarely: [اے]
     # The next word's first letter does not matter: legacy refused this before
     # alif, which left golden|12 (چاہیے اک) without a meter (C-14).
   - kind: ishba

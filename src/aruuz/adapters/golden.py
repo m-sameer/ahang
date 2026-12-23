@@ -13,6 +13,10 @@ from enum import StrEnum
 from itertools import groupby
 from pathlib import Path
 from threading import Event, Thread
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict
 
 from aruuz.core import Meter
 
@@ -36,6 +40,7 @@ class GoldenLine:
     expected: tuple[Meter, ...]
     in_baseline: bool = False  # legacy read exactly this text
     legacy: tuple[Meter, ...] = ()  # and this is what it said
+    restored: str | None = None  # as it should read, where the text is wrong
 
 
 @dataclass(frozen=True)
@@ -80,11 +85,44 @@ class GoldenFigures:
         return self.outcomes[Outcome.RIGHT]
 
 
+class _Corruption(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    line: str  # key in the set
+    text: str
+    restored: str
+    note: str
+
+
+class _Corruptions(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    corruptions: tuple[_Corruption, ...]
+
+
+def _restored(path: Path | None, rows: Sequence[dict[str, Any]]) -> dict[str, str]:
+    """Key and right text of each line that is known to be wrong."""
+    if path is None or not rows or not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    known = _Corruptions.model_validate(data).corruptions
+    texts = {row["key"]: row["raw"] for row in rows}
+    for each in known:
+        if texts.get(each.line) != each.text:
+            raise ValueError(f"{path.name}: {each.line} does not read {each.text!r}")
+    return {each.line: each.restored for each in known}
+
+
 def load_golden(
-    path: Path, services: Services, baseline: Path | None = None
+    path: Path,
+    services: Services,
+    baseline: Path | None = None,
+    corruptions: Path | None = None,
 ) -> tuple[GoldenLine, ...]:
-    """The set in its own order; no lines if the file is missing."""
+    """The set in its own order; no lines if the file is missing.  ``corruptions``
+    lists lines whose text is wrong: they are marked, not changed."""
     rows = list(read_rows(path))
+    restored = _restored(corruptions, rows)
     wanted = {row["raw"] for row in rows}
     legacy = {
         row["raw"]: chosen_meters(row, services)
@@ -107,7 +145,14 @@ def load_golden(
             raise ValueError(f"{row['key']}: no meter is called {row['expected_meter']!r}")
         lines.append(
             GoldenLine(
-                poet, ghazal, counts[place], text, expected, text in legacy, legacy.get(text, ())
+                poet,
+                ghazal,
+                counts[place],
+                text,
+                expected,
+                text in legacy,
+                legacy.get(text, ()),
+                restored.get(row["key"]),
             )
         )
     return tuple(lines)

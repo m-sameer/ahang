@@ -126,3 +126,63 @@ def test_unknown_parts_are_not_found(site: TestClient, path: str) -> None:
 def test_without_the_dataset_there_is_no_page(client: TestClient) -> None:
     assert client.get(PAGE).status_code == 404
     assert PAGE not in client.get("/kalam/tajziya").text
+
+
+# --- lines whose text is known to be wrong
+
+
+def _corrupt(folder: Path, text: str) -> tuple[Path, Path]:
+    golden, notes = folder / "pritchett.jsonl", folder / "pritchett_corruptions.yaml"
+    golden.write_text("\n".join(json.dumps(r) for r in ROWS), encoding="utf-8")
+    notes.write_text(
+        "corruptions:\n"
+        f"  - {{line: 'ghalib|001.01.2', text: {text}, restored: {NAQSH}, note: a typo}}\n",
+        encoding="utf-8",
+    )
+    return golden, notes
+
+
+def test_a_corrupt_line_is_marked_and_still_counts_as_wrong(
+    services: Services, corpus: Corpus, tmp_path: Path
+) -> None:
+    golden, notes = _corrupt(tmp_path, NEAR_MISS)
+    marked = load_golden(golden, services, corruptions=notes)
+    assert [x.restored for x in marked] == [None, NAQSH, None, None]
+    assert marked[1].text == NEAR_MISS  # what is scanned stays as it was
+    records = [r for ghazal in score(services, marked) for r in ghazal]
+    assert records[1].outcome is Outcome.NONE
+
+    app = create_app(services, corpus, golden=marked)
+    with TestClient(app, base_url=LOCAL) as client:
+        html = ""
+        for _ in range(100):
+            html = client.get(PAGE).text
+            if "data-ready" in html:
+                break
+            time.sleep(0.05)
+        assert "متن کی غلطیاں" in html and NAQSH in html
+        assert NAQSH in client.get(f"{PAGE}/ghalib/001").text
+        assert "متن کی غلطیاں" not in client.get(f"{PAGE}?shair=mir").text
+
+
+def test_a_note_on_a_text_that_is_not_there_is_an_error(
+    services: Services, tmp_path: Path
+) -> None:
+    golden, notes = _corrupt(tmp_path, KAUN)
+    with pytest.raises(ValueError, match="001"):
+        load_golden(golden, services, corruptions=notes)
+
+
+def test_every_shipped_correction_scans_in_the_meter_of_its_ghazal(services: Services) -> None:
+    folder = Path(__file__).resolve().parents[1] / "golden"
+    shipped = load_golden(
+        folder / "pritchett.jsonl", services, corruptions=folder / "pritchett_corruptions.yaml"
+    )
+    restored = [x for x in shipped if x.restored]
+    assert len(restored) == 15
+    for line in restored:
+        ghazal = [x for x in shipped if (x.poet, x.ghazal) == (line.poet, line.ghazal)]
+        texts = [x.restored or x.text for x in ghazal]
+        scanned = services.engine.scan_lines(texts, services.config)[line.number - 1]
+        assert scanned.dominant is not None, line.restored
+        assert scanned.dominant.meter in line.expected, line.restored

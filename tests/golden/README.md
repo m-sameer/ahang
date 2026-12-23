@@ -40,6 +40,9 @@
   generated from her transliteration, and where a meter has several forms the
   form was chosen by scansion; `note` says so.
 
+* `pritchett_corruptions.yaml` — lines of the Pritchett set whose text is wrong,
+  with the right text (approved by the user). They are scanned and counted as they
+  stand; the site shows the correction beside them.
 * `qafiya.jsonl` — **locked** like the Pritchett set; test set for the rhyme engine, built by
   `scripts/build_qafiya_set.py`: the rhyming lines of 510 ghazals of Ghalib and
   Mir, with `radif`, `qafiyas` and `vowels` (the short vowel before the last

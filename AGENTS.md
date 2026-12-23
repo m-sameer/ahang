@@ -75,6 +75,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-23 | `tests/golden/qafiya.jsonl` (510 ghazals) locked (SHA-256 `5750c219…`). | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `QafiyaFaultKind` docstring: iqwa is the vowel on a mutaharrik rawi; another vowel before the ridf or qaid is sinad. Description only; members and values unchanged. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-24 | The project is renamed ahang: first docstring line of `models.py` and `protocols.py`. Description only. | Mohammad Sameer — 2026-12-24 |
+| 2026-12-24 | `ScoringConfig.poem_regular_share` added (default 0.75): the share of a poem's lines a classical meter must fit to lead it over a free-count one. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-24 |
 
 ## Terminology
 
@@ -105,6 +106,8 @@ Classical terminology is the source of truth:
   2026-12-23): 10,498 lines of Ghalib and Mir with the meter Frances
   Pritchett gives each ghazal. Never edit or regenerate it without the
   user's say-so; the edit hook blocks it and a test pins its SHA-256.
+  Lines whose text is wrong are listed with the right text in
+  `pritchett_corruptions.yaml`; they are still scanned and counted as they stand.
 * `tests/golden/qafiya.jsonl` — **LOCKED** (user, 2026-12-23): radif, qafiya word and vowel of 510 ghazals,
   **machine-generated** by `scripts/build_qafiya_set.py` from the
   transliteration in `pritchett.jsonl`; `qafiya_baseline.jsonl` is the

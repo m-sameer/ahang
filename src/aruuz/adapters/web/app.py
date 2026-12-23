@@ -449,7 +449,10 @@ def _add_golden(
             if records is None
             else summarise([r for r in records if shair is None or r.line.poet == shair])
         )
-        return page(request, "golden.html", found=found, poet=shair, poets=poets)
+        corrupt = [x for x in lines if x.restored and shair in (None, x.poet)]
+        return page(
+            request, "golden.html", found=found, poet=shair, poets=poets, corrupt=corrupt
+        )
 
     @app.get(_GOLDEN + "/misre")
     def golden_lines(
@@ -508,4 +511,5 @@ def _add_golden(
             expected=list(dict.fromkeys(x.expected[0] for x in ghazal)),
             lines=poem_view(scanned, services.terms),
             meter=scanned.meter,
+            restored={x.number: x.restored for x in ghazal if x.restored},
         )
