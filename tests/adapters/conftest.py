@@ -21,6 +21,7 @@ AAH = "آہ کو چاہیے اک عمر اثر ہونے تک"
 KAUN = "کون جیتا ہے تری زلف کے سر ہونے تک"
 NAQSH = "نقش فریادی ہے کس کی شوخیٔ تحریر کا"
 NEAR_MISS = "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم"
+RESTORED = "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم نکلے"
 
 
 def _row(poem: str | None, title: str | None, text: str, source: str) -> dict[str, object]:
@@ -55,7 +56,13 @@ def corpus(tmp_path_factory: pytest.TempPathFactory) -> Corpus:
     ]
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
     (folder / "kulliyat-e-ghalib.jsonl").write_text(text, encoding="utf-8")
-    return load_corpus(folder)
+    notes = folder / "corruptions.yaml"
+    notes.write_text(
+        "corruptions:\n"
+        f"  - {{book: ghalib, poem: p-1, text: {NEAR_MISS}, restored: {RESTORED}, note: cut}}\n",
+        encoding="utf-8",
+    )
+    return load_corpus(folder, notes)
 
 
 @pytest.fixture(scope="session")

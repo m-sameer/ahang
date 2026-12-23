@@ -12,7 +12,7 @@ from aruuz.adapters.bootstrap import Services
 from aruuz.adapters.corpus import Corpus
 from aruuz.adapters.web.app import create_app
 
-from .conftest import AAH, KAUN, LOCAL, NEAR_MISS
+from .conftest import AAH, KAUN, LOCAL, NEAR_MISS, RESTORED
 
 SLUG = "ramal_musamman_makhbun_mahzuf"
 PAGES = [
@@ -137,3 +137,9 @@ def test_without_a_corpus_the_page_says_how_to_get_it(services: Services) -> Non
         response = client.get("/kalam")
         assert response.status_code == 200
         assert "scripts/fetch_corpus.py" in response.text
+
+
+def test_a_corrupt_line_is_shown_with_the_line_restored(client: TestClient) -> None:
+    html = client.get("/kalam/ghalib/p-1").text
+    assert f"درست مصرع: {RESTORED}" in html
+    assert html.count("درست مصرع") == 1

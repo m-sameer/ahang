@@ -8,6 +8,7 @@
 | `licenses.yaml` | the licenses the engine applies, with their conditions |
 | `aruuz_nigar.db` | read-only SQLite lexicon with precompiled weights |
 | `corrections.yaml` | corrections to the dictionary, for review; approved rows go into the lexicon when it is rebuilt |
+| `corruptions.yaml` | corpus lines whose digitized text is wrong, with the line restored |
 
 `corpus/` (not in git) holds the poems of Ghalib and Iqbal for the corpus
 pages, from github.com/m-sameer/nusakh (CC0 1.0):

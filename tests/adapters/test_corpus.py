@@ -47,3 +47,34 @@ def test_the_real_corpus_is_read_whole() -> None:
         assert all(p.title.strip() and p.heading.strip() for p in book.poems)
         headings = [heading for heading, _ in book.sections()]
         assert len(headings) == len(set(headings)), headings
+
+
+def test_a_known_corruption_is_tied_to_its_line(tmp_path: Path) -> None:
+    row = {
+        "poem_id": "p", "poem_title": "t", "section": "s", "section_head": "s",
+        "diwan_head": None, "genre": None, "source": "a/b.html",
+    }
+    lines = [KAUN, "خراب مصرع"]
+    (tmp_path / "kulliyat-e-iqbal.jsonl").write_text(
+        "\n".join(json.dumps(row | {"text": text}) for text in lines), encoding="utf-8"
+    )
+    notes = tmp_path / "corruptions.yaml"
+    notes.write_text(
+        "corruptions:\n"
+        "  - {book: iqbal, poem: p, text: خراب مصرع, restored: درست مصرع, note: a swap}\n"
+        "  - {book: iqbal, poem: p, text: mended upstream, restored: x, note: gone}\n",
+        encoding="utf-8",
+    )
+    [poem] = load_corpus(tmp_path, notes).books[0].poems
+    assert poem.lines == tuple(lines)  # the text itself is not touched
+    assert poem.restored == {2: "درست مصرع"}
+
+
+@pytest.mark.skipif(not REAL.is_dir(), reason="run scripts/fetch_corpus.py first")
+def test_the_known_corruptions_are_in_the_real_corpus() -> None:
+    [ghalib, _] = load_corpus(REAL, DATA / "corruptions.yaml").books
+    found = {p.id: list(p.restored.values()) for p in ghalib.poems if p.restored}
+    assert found == {
+        "z1-gh-010": ["نباتاتِ زمیں سے ان کو کیا نسبت؟ معاذ اللّٰہ"],
+        "z4-qadir-nama": ["اک غزل تم اور پڑھ لو، والسّلام!"],
+    }

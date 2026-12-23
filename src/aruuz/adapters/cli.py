@@ -248,7 +248,7 @@ def serve(
 
     services = _services(ctx)
     try:
-        corpus = load_corpus(corpus_dir or ctx.obj / "corpus")
+        corpus = load_corpus(corpus_dir or ctx.obj / "corpus", ctx.obj / "corruptions.yaml")
         golden = golden_dir or default_data_dir().parent / "tests" / "golden"
         legacy = load_legacy(golden / "baseline.jsonl", corpus)
         verified = check_verified(golden, services)

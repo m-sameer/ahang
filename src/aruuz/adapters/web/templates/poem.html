@@ -6,7 +6,7 @@
 <div class="sheet">
   <p class="up"><a href="/kalam/{{ book.slug }}">{{ book.title }}</a>، {{ poem.heading }}</p>
   <h1>{{ poem.title }}</h1>
-  {{ m.poem(lines, meter, false, legacy) }}
+  {{ m.poem(lines, meter, false, legacy, poem.restored) }}
   {% if qafiya %}
   <section>
     <h2>قافیہ اور ردیف</h2>

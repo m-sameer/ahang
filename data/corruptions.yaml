@@ -1,0 +1,19 @@
+# Lines of the corpus whose digitized text is wrong, with the line as the poet
+# wrote it (rulings of the user, 2026-12-23).  They are not to be made to scan;
+# the poem's page shows the restored line.  A row applies only while the corpus
+# still has exactly this text.
+corruptions:
+
+  # two words changed places: کیا ان کو for ان کو کیا; hazaj musamman salim
+  - book: ghalib
+    poem: z1-gh-010
+    text: نباتاتِ زمیں سے کیا ان کو نسبت؟ معاذ اللّٰہ
+    restored: نباتاتِ زمیں سے ان کو کیا نسبت؟ معاذ اللّٰہ
+    note: کیا stands two words too early
+
+  # Qadir-nama; ramal musaddas mahzuf
+  - book: ghalib
+    poem: z4-qadir-nama
+    text: اک غزل اور پڑھ لو، والسّلام!
+    restored: اک غزل تم اور پڑھ لو، والسّلام!
+    note: the word تم is missing

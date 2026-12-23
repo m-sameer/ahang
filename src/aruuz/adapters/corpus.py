@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass, field, replace
 from itertools import groupby
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
+
+import yaml
+from pydantic import BaseModel, ConfigDict
 
 from .bootstrap import Form
 
@@ -41,6 +44,8 @@ class Poem:
     heading: str  # the part of the book it stands in
     lines: tuple[str, ...]
     form: Form | None = None  # None: which lines rhyme is not known
+    # Lines known to be misprinted, by number from 1, as the poet wrote them.
+    restored: Mapping[int, str] = field(default_factory=dict[int, str])
 
 
 @dataclass(frozen=True)
@@ -66,8 +71,29 @@ class Corpus:
         return next((b for b in self.books if b.slug == slug), None)
 
 
-def load_corpus(folder: Path) -> Corpus:
-    """Read whichever books are in ``folder``; none is fine."""
+class _Corruption(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    book: str
+    poem: str
+    text: str
+    restored: str
+    note: str
+
+
+class _Corruptions(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    corruptions: tuple[_Corruption, ...]
+
+
+def load_corpus(folder: Path, corruptions: Path | None = None) -> Corpus:
+    """Read whichever books are in ``folder``; none is fine.  ``corruptions``
+    lists lines whose text is known to be wrong."""
+    known: tuple[_Corruption, ...] = ()
+    if corruptions is not None:
+        data = yaml.safe_load(corruptions.read_text(encoding="utf-8"))
+        known = _Corruptions.model_validate(data).corruptions
     books = []
     for slug, title in BOOKS.items():
         path = folder / f"kulliyat-e-{slug}.jsonl"
@@ -75,10 +101,19 @@ def load_corpus(folder: Path) -> Corpus:
             with path.open(encoding="utf-8") as lines:
                 rows = [json.loads(line) for line in lines if line.strip()]
             try:
-                books.append(Book(slug, title, tuple(_poems(rows))))
+                poems = tuple(_marked(p, slug, known) for p in _poems(rows))
+                books.append(Book(slug, title, poems))
             except (KeyError, TypeError) as error:
                 raise ValueError(f"{path.name} is not in the expected format: {error!r}") from error
     return Corpus(tuple(books))
+
+
+def _marked(poem: Poem, book: str, known: Iterable[_Corruption]) -> Poem:
+    mine = {c.text: c.restored for c in known if (c.book, c.poem) == (book, poem.id)}
+    if not mine:
+        return poem
+    lines = enumerate(poem.lines, 1)
+    return replace(poem, restored={n: mine[text] for n, text in lines if text in mine})
 
 
 def _poems(rows: Iterable[dict[str, Any]]) -> Iterator[Poem]:

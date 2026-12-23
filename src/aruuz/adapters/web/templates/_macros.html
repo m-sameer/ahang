@@ -44,7 +44,7 @@
 {% endif %}
 {% endmacro %}
 
-{% macro poem(lines, meter, open, legacy={}) %}
+{% macro poem(lines, meter, open, legacy={}, restored={}) %}
 {% if meter %}
 <div class="bahr">
   <h2><a href="/buhur/{{ meter.slug }}">{{ meter.name_urdu }}</a></h2>
@@ -62,6 +62,7 @@
         <p class="misra">{% for text, marked in line.pieces %}{% if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}</p>
         {% if not line.meter %}<span class="flag">بحر نہیں ملی</span>{% elif not line.follows %}<span class="flag soft">بحر مختلف ہے</span>{% endif %}
       </summary>
+      {% if restored[line.number] %}<p class="note">اس مصرعے کا متن بگڑا ہوا ہے۔ درست مصرع: {{ restored[line.number] }}</p>{% endif %}
       {{ details(line, meter) }}
       {% if legacy[line.number] %}<p class="note">پرانے انجن کے مطابق: {{ legacy[line.number] }}</p>{% endif %}
     </details>
