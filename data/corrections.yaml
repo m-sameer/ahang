@@ -289,3 +289,22 @@ corrections:
 
   # not in the dictionary; 6/12 lines break, e.g. تھی عشق کی وہ ابتدا جو موج سی اٹھی کبھو
   - {word: اٹھی, marks: [اُٹھی, اُٹّھی], status: approved}
+
+  # --- medial noon-e-ghunna (user ruling 2026-12-23): ن٘ is not counted
+
+  - {word: گنوار, marks: [گَن٘وار], status: approved}
+  - {word: سنگار, marks: [سِن٘گار], status: approved}
+  - {word: سنوارا, marks: [سَن٘وارا], status: approved}
+  - {word: سنوارے, marks: [سَن٘وارے], status: approved}
+  - {word: سنواری, marks: [سَن٘واری], status: approved}
+  - {word: سنبھلنا, marks: [سَن٘بھَلْنا], status: approved}
+  - {word: پھنسنا, marks: [پھَن٘سْنا], status: approved}
+  - {word: انگار, marks: [اَنْگار], status: approved}
+  - {word: انکھڑیاں, marks: [اَن٘کھْڑِیاں], status: approved}
+  - {word: انکھڑیوں, marks: [اَن٘کھْڑِیوں], status: approved}
+  - {word: کنواں, marks: [کُن٘واں], status: approved}
+  - {word: کنویں, marks: [کُن٘ویں], status: approved}
+  - {word: سنبھالا, marks: [سَن٘بھالا], status: approved}
+  - {word: دھندلا, marks: [دھُن٘دْلا], status: approved}
+  - {word: منڈا, marks: [مُن٘ڈا], status: approved}
+  - {word: مندی, marks: [مَنْدی, مُن٘دی], status: approved}

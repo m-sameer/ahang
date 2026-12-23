@@ -14,6 +14,7 @@ from aruuz.scansion.lexicon import SqliteLexicon, build_lexicon, word_weights
 from aruuz.scansion.meter_data import MeterDataError
 
 ROOT = Path(__file__).resolve().parents[2]
+SHIPPED = ROOT / "data" / "aruuz_nigar.db"
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 
@@ -148,14 +149,51 @@ def test_build_is_deterministic(source: Path, tmp_path: Path) -> None:
 
 
 def test_shipped_lexicon() -> None:
-    lexicon = SqliteLexicon(ROOT / "data" / "aruuz_nigar.db")
+    lexicon = SqliteLexicon(SHIPPED)
     entry = lexicon.lookup("خواہش")
     assert entry is not None and entry.readings
     assert len(lexicon.query_by_weights(w("=-=="))) > 100
 
 
+@pytest.mark.parametrize(
+    ("words", "code"),
+    [
+        ("گنوار سنوار سنگار", "-=-"),
+        ("سنوارا سنوارے سنواری سنبھلنا", "-=x"),
+        ("سنوارنا", "-=-x"),
+        ("بھنور کنول سنبھل", "-="),
+        ("ہنسی ہنسا پھنسا پھنسی", "-x"),
+        ("ہنسنا پھنسنا دھندلا", "=x"),
+        ("کنواں کنویں منڈا", "-x"),
+        ("انکھڑیاں انکھڑیوں", "=-x"),
+        ("سنبھالا", "-=x"),
+    ],
+)
+def test_shipped_words_with_a_medial_ghunna(words: str, code: str) -> None:
+    lexicon = SqliteLexicon(SHIPPED)
+    for word in words.split():
+        entry = lexicon.lookup(word)
+        assert entry is not None, word
+        assert entry.readings == (w(code),), word
+
+
+def test_shipped_menh_is_first_of_all_one_long() -> None:
+    entry = SqliteLexicon(SHIPPED).lookup("مینہ")
+    assert entry is not None
+    assert entry.readings[0] == w("=")
+
+
+def test_shipped_words_with_a_full_noon_have_no_short_opening() -> None:
+    lexicon = SqliteLexicon(SHIPPED)
+    words = "انوار تنویر عنوان انگار ہنگامہ سنگین انسان منسوب سنبل منبر"
+    for word in words.split():
+        entry = lexicon.lookup(word)
+        assert entry is not None, word
+        assert all(r[0] == w("=")[0] for r in entry.readings), word
+
+
 def test_threads_can_share_one_lexicon() -> None:
-    lexicon = SqliteLexicon(Path(__file__).resolve().parents[2] / "data" / "aruuz_nigar.db")
+    lexicon = SqliteLexicon(SHIPPED)
     words = ["کو", "عمر", "اثر", "تک", "کون", "زلف", "نقش", "تصویر"]
     expected = [lexicon.lookup(w) for w in words]
     assert None not in expected

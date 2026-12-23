@@ -572,6 +572,12 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-26** — a waw that carries the izafat itself is a consonant (user ruling
   2026-12-23): پرتوِ is par-ta-ve, `=-x`. A long waw takes ئے instead; legacy's
   `==x` stays as an alternative.
+* **C-27** — a medial noon-e-ghunna after a short vowel is not counted: سنوار is
+  `-=-` (user ruling 2026-12-23). The spelling does not show it (انوار is
+  `==-`), so the lexicon decides, with ن٘ in `corrections.yaml`. A word that is
+  not in the lexicon keeps the counted reading first and gets the other as an
+  alternative (license `nun-e-ghunna`), only after an opening consonant other
+  than alif and before a stop, a sibilant or a consonantal waw.
 
 ## 14. Golden seed (12 canonical couplets)
 

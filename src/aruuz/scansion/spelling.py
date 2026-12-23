@@ -19,6 +19,7 @@ from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT
 from .letters import (
     ALIF,
     ALIF_MADD,
+    GHUNNA_MARK,
     HE,
     JAZM,
     NOON,
@@ -37,6 +38,8 @@ _HAMZA: Final = "ء"
 _GLIDES: Final = frozenset("ویے")
 _LONG_VOWELS: Final = frozenset("اویے")
 _NO_MARKS: Final[frozenset[str]] = frozenset()
+# After a short vowel, a noon before one of these may be only a nasal sound.
+_AFTER_GHUNNA: Final = frozenset("وکگسبپجچدڈتٹ")
 
 
 class _Kind(Enum):
@@ -92,9 +95,28 @@ def spelling_readings(word: str) -> tuple[Weights, ...]:
     the vowel and is not counted (کھینچے is =x).  The spelling does not show
     the exceptions (خانگی), so the counted reading stays as an alternative.
     """
-    letters = parse_letters(word)
+    letters = _counted(word)
     nasal = [x for i, x in enumerate(letters) if not _is_nasal(letters, i)]
     return tuple(dict.fromkeys(w for ls in (nasal, letters) for w in _readings(_sounds(ls)) if w))
+
+
+def medial_ghunna(word: str) -> tuple[Weights, int] | None:
+    """The reading in which a noon after the opening short vowel only nasalizes
+    it (سنواریں is -=x), with the index of that noon in ``word``.
+
+    Indic words do this and the spelling does not show it (سنوار, but انوار),
+    so it is no more than an alternative for a word that is not in the lexicon.
+    """
+    letters = parse_letters(word)
+    if len(letters) < 4 or letters[0][0] in (ALIF, ALIF_MADD):
+        return None
+    noon, marks = letters[1]
+    if noon != NOON or marks or letters[2][0] not in _AFTER_GHUNNA:
+        return None
+    if letters[2][0] == "و" and not any(x in _LONG_VOWELS for x, _ in letters[3:5]):
+        return None  # the waw is a vowel itself (ہنوز)
+    readings = _readings(_sounds([letters[0], *letters[2:]]))
+    return (readings[0], word.index(NOON, 1)) if readings[0] else None
 
 
 def marked_weights(word: str) -> Weights:
@@ -102,7 +124,7 @@ def marked_weights(word: str) -> Weights:
     weights: list[int] = []
     cluster: list[_Sound] = []
     after_vowel = False
-    letters = parse_letters(word)
+    letters = _counted(word)
     sounds = _sounds([x for i, x in enumerate(letters) if not _is_nasal(letters, i)])
     for i, sound in enumerate(sounds):
         if sound.kind is _Kind.CONSONANT:
@@ -114,6 +136,11 @@ def marked_weights(word: str) -> Weights:
         weights.append(X if i == len(sounds) - 1 else L)
         cluster, after_vowel = [], True
     return (*weights, *_cut_by_marks(cluster, after_vowel))
+
+
+def _counted(word: str) -> tuple[Letter, ...]:
+    """Letters of a word without any noon that is marked as ghunna."""
+    return tuple(x for x in parse_letters(word) if GHUNNA_MARK not in x[1])
 
 
 def _close(weights: list[int]) -> None:

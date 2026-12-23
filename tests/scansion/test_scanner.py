@@ -9,6 +9,7 @@ import pytest
 from aruuz.core import LexiconEntry, ReadingSource, WordReading, WordScanner
 from aruuz.scansion.normalizer import UrduNormalizer
 from aruuz.scansion.scanner import UrduWordScanner
+from aruuz.scansion.spelling import medial_ghunna
 
 
 class FakeLexicon:
@@ -98,3 +99,35 @@ def test_ye_with_hamza_after_a_known_word_is_its_izafat() -> None:
     (r,) = read("پہلوئے", FakeLexicon(پہلو=((2, 0),)))
     assert r.weights == (2, 2, 0)
     assert r.alternatives[0] == (2, 1, 0)
+
+
+@pytest.mark.parametrize(
+    ("word", "regular", "ghunna"),
+    [
+        ("سنواریں", (2, 2, 0), (1, 2, 0)),  # sa;N-vaa-re;N
+        ("گنوایا", (2, 2, 0), (1, 2, 0)),  # ga;N-vaa-yaa
+        ("بھنوروں", (1, 2, 0), (2, 0)),  # bha;Nv-ro;N
+        ("پھنستا", (1, 2, 0), (2, 0)),  # pha;Ns-taa
+    ],
+)
+def test_an_unknown_word_may_nasalize_its_first_short_vowel(
+    word: str, regular: tuple[int, ...], ghunna: tuple[int, ...]
+) -> None:
+    (r,) = read(word, FakeLexicon())
+    assert r.weights == regular
+    assert ghunna in r.alternatives
+
+
+@pytest.mark.parametrize("word", ["انگار", "انوار", "انسان", "منانا", "کنارہ", "جنت", "ہنوز"])
+def test_no_medial_ghunna_after_alif_or_before_other_letters(word: str) -> None:
+    assert medial_ghunna(word) is None
+
+
+def test_a_known_word_keeps_exactly_its_readings() -> None:
+    (r,) = read("سنبل", FakeLexicon(سنبل=((2, 2),)))
+    assert (r.weights, r.alternatives) == ((2, 2), ())
+
+
+def test_a_marked_ghunna_is_never_counted() -> None:
+    (r,) = read("گَن٘وار", FakeLexicon())
+    assert (r.weights, r.alternatives) == ((1, 2, 1), ())

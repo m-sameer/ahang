@@ -12,6 +12,7 @@ HE: Final = "ہ"
 DO_CHASHMI_HE: Final = "ھ"
 PESH: Final = "\u064f"
 HAMZA_ABOVE: Final = "\u0654"
+GHUNNA_MARK: Final = "\u0658"  # on a noon that only nasalizes: ن٘
 
 SHORT_VOWEL_MARKS: Final = frozenset({ZER, ZABAR, PESH})
 IZAFAT_MARKS: Final = frozenset({ZER, HAMZA_ABOVE, "\u06c2"})

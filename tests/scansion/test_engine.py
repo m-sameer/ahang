@@ -252,3 +252,31 @@ def test_word_weights_of_a_near_miss_agree_with_its_divergences(stack: ScansionS
             if d.kind is not DivergenceKind.MISSING_SYLLABLE:
                 weight, word = line[d.position]
                 assert (word, weight) == (d.word_index, d.actual or weight)
+
+
+# --- medial noon-e-ghunna ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("raw", "slug"),
+    [
+        ("آگ بھڑکی مینہ اگر دم بھر کھلا", "ramal_musaddas_mahzuf"),
+        ("اس موج کے ماتم میں روتی ہے بھنور کی آنکھ", "hazaj_musamman_akhrab_salim"),
+        ("ہمارے اشک تری عاقبت سنوار چلے", "mujtathth_musamman_makhbun_mahzuf"),
+        ("شہری سے کر سکے ہے کہیں بھی گنوار بات", "mudari_musamman_akhrab_makfuf_mahzuf"),
+        ("ہے جوانی خود جوانی کا سنگار", "ramal_musaddas_mahzuf"),
+    ],
+)
+def test_lines_that_need_a_weightless_noon(stack: ScansionStack, raw: str, slug: str) -> None:
+    dominant = scan(stack, raw).dominant
+    assert dominant is not None
+    assert dominant.meter.slug == slug
+
+
+def test_a_nasalized_unknown_word_names_its_license(stack: ScansionStack) -> None:
+    raw = "ہمارے اشک تری عاقبت سنواریں گے"
+    dominant = scan(stack, raw).dominant
+    assert dominant is not None
+    (used,) = [u for u in dominant.licenses if u.kind is LicenseKind.NUN_E_GHUNNA]
+    assert raw[used.span.start : used.span.end] == "ن"
+    assert raw.split()[used.word_index] == "سنواریں"

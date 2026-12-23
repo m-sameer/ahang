@@ -39,6 +39,7 @@ from .letters import (
     strip_weightless,
 )
 from .meter_data import MeterDataError, load_yaml
+from .spelling import medial_ghunna
 from .syllables import Weights
 
 S: Final = WEIGHT_SHORT
@@ -100,6 +101,10 @@ def word_options(
         [Option(w, is_alternative=n > 0) for n, w in enumerate((r.weights, *r.alternatives))]
         for r in readings
     ]
+    if LicenseKind.NUN_E_GHUNNA in rules:
+        for i, reading in enumerate(readings):
+            if reading.source is not ReadingSource.LEXICON:
+                options[i] = _nasalized(words[i], i, options[i])
     in_lexicon = [r.source is ReadingSource.LEXICON for r in readings]
 
     # The order is the legacy one (LEGACY_SPEC §8): later rules see the result
@@ -154,6 +159,22 @@ def _opens_syllable(weights: Weights) -> Weights:
     if not weights:
         return weights
     return (*weights[:-1], X) if weights[-1] == S else (*weights[:-1], S, X)
+
+
+def _nasalized(word: WordToken, i: int, options: list[Option]) -> list[Option]:
+    """Names the license behind the alternative that drops a medial noon."""
+    nasal = medial_ghunna(word.surface)
+    if nasal is None:
+        return options
+    weights, at = nasal
+    span = word.span
+    if len(word.surface) == span.length:  # nothing was cleaned away, so the index holds
+        span = CharSpan(span.start + at, span.start + at + 1)
+    used = LicenseUsed(LicenseKind.NUN_E_GHUNNA, i, span)
+    return [
+        _with(o, o.weights, used) if o.is_alternative and o.weights == weights else o
+        for o in options
+    ]
 
 
 def _absorb_article(words: tuple[WordToken, ...], options: list[list[Option]], i: int) -> None:

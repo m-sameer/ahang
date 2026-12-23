@@ -15,7 +15,7 @@ from aruuz.core import (
 )
 
 from .letters import ALIF, strip_marks
-from .spelling import spelling_readings
+from .spelling import medial_ghunna, spelling_readings
 from .syllables import Weights, parse_letters
 
 # A long unknown word may be two known ones written together.  Counted over the
@@ -41,6 +41,9 @@ class UrduWordScanner:
         if izafat:
             return _reading(index, izafat, ReadingSource.HEURISTIC)
         spelled = spelling_readings(surface)
+        nasal = medial_ghunna(surface)
+        if nasal:
+            spelled = tuple(dict.fromkeys((*spelled, nasal[0])))
         joined, sure = _split(strip_marks(surface), lexicon)
         if joined and sure:
             # The cut is a guess, so the plain spelling stays available.

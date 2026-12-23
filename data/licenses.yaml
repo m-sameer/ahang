@@ -2,6 +2,11 @@
 # `optional: true` offers an extra reading; otherwise the license is part of how
 # the words are pronounced together and always applies.
 licenses:
+  - kind: nun-e-ghunna
+    urdu: نونِ غنہ
+    description: >-
+      In a word that is not in the lexicon, a noon after the opening short vowel
+      only nasalizes it and is not counted.
   - kind: al-prefix-absorption
     urdu: ال کا ادغام
     description: The lam of the article closes a preceding word that ends in zabar or pesh.
