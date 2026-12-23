@@ -516,10 +516,12 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-14** — legacy bug: `golden|12` (آہ کو چاہیے اک عمر اثر ہونے تک)
   returns "No meter match found"; the correct bahr is رمل مثمن مخبون محذوف
   مقطوع (`=-==/--==/--==/==`). That scansion needs the final ye of چاہیے
-  short before alif (اک). **Ruling 2026-12-23: not legal in Perso-Urdu
-  prosody**, so v2 keeps the legacy restriction (`blocked_before_initials` in
-  `data/licenses.yaml`) and also finds no exact match. It reports the bahr as
-  the nearest one, with a single divergence on چاہیے.
+  short before alif (اک), which legacy refuses. The restriction has no basis:
+  Pritchett's *Urdu Meter: A Practical Handbook* §2.2 calls a word-final
+  consonant + ye "almost always flexible", with no condition on the next
+  word, and her site gives this ghazal the meter `=-==/--==/--==/==` (G5).
+  v2 allows the shortening before any word except the auxiliaries of C-7
+  (user ruling 2026-12-23) and matches the line.
 * **C-15** — legacy bug: the nasal-coda split detaches what follows the stop.
   An izafat kasra left alone (بانگِ) was dropped, and an aspirate was cut in
   two (آنکھ → آنک + ھ). v2 keeps both with their word.
@@ -529,6 +531,17 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-17** — some legacy matches rest on words whose code came out empty and
   so were skipped. v2 always gives a word at least one syllable, so it does
   not reproduce those matches.
+* **C-18** — two mistakes in the regular meter table, corrected in v2 (user
+  ruling 2026-12-23). Id 96 (طویل مثمن سالم) has three feet, `-===/-==/-===`;
+  v2 restores the missing first فعولن: `-==/-===/-==/-===`. Id 123 is named
+  ہزج مربع محذوف but its feet `=-==/=-=` are ramal; v2 names it رمل مربع محذوف.
+  v2 also adds three meters from Pritchett's handbook that legacy lacks:
+  متدارک مثمن سالم مضاعف, متدارک مثمن مقطوع محذوف and متقارب مسدس مقبوض اثلم
+  مضاعف (now متدارک مثمن احذّ for the second). They have no legacy id.
+* **C-19** — names corrected after the user's zihafat review (2026-12-23);
+  legacy names still resolve. Id 55 مخلع → مرفوع (رفع on فاعلن), ids 94–95
+  محجوف → مجحوف (from جحف), id 119 محذوف → مجبوب (it ends in فَعَل). The foot
+  legacy spells فِعْل (`=-`) is فَعْلُ in v2.
 
 ## 14. Golden seed (12 canonical couplets)
 

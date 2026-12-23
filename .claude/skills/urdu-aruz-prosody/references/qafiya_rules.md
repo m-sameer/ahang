@@ -36,9 +36,6 @@ Defined by the rawi's vowel (user ruling 2026-12-23), not by the radif:
 * **muqayyad (مقید)** — the rawi is sakin (carries no vowel).
 * **mutlaq (مطلق)** — the rawi is mutaharrik (carries a vowel).
 
-The docstring of `KafiyaKind` in the locked `core/models.py` still describes
-the radif; it is to be corrected, with a lock-table row, before Phase 4.
-
 ## 3. Uyūb-e-qafiya (inter-couplet faults)
 
 A fault is **not** a letter slot — it is a divergence *between

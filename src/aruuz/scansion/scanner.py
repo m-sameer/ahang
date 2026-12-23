@@ -13,7 +13,7 @@ from aruuz.core import (
 )
 
 from .letters import strip_marks
-from .syllables import Weights, parse_letters, weigh_word
+from .syllables import Weights, parse_letters, spelling_readings
 
 # The spelling rules look at five letters; a longer unknown word is more
 # likely two known ones written together.
@@ -31,16 +31,16 @@ class UrduWordScanner:
         entry = lexicon.lookup(surface)
         if entry is not None:
             return _reading(index, entry.readings, ReadingSource.LEXICON)
+        spelled = spelling_readings(surface)
         if len(parse_letters(surface)) > _RULE_REACH:
             joined = _split(strip_marks(surface), lexicon)
             if joined:
                 # The cut is a guess, so the plain spelling stays available.
-                readings = tuple(dict.fromkeys((*joined, weigh_word(surface))))
+                readings = tuple(dict.fromkeys((*joined, *spelled)))
                 return _reading(index, readings, ReadingSource.COMPOUND_SPLIT)
         # Digits and Latin carry no Urdu weight; one flexible syllable keeps
         # the word visible without deciding anything about it.
-        weights = weigh_word(surface) or (WEIGHT_FLEX,)
-        return _reading(index, (weights,), ReadingSource.HEURISTIC)
+        return _reading(index, spelled or ((WEIGHT_FLEX,),), ReadingSource.HEURISTIC)
 
 
 def _reading(index: int, readings: tuple[Weights, ...], source: ReadingSource) -> WordReading:

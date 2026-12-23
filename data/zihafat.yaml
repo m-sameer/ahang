@@ -34,7 +34,10 @@ zihafat:
       failatun: failatu_mashkul
   - slug: kasf
     urdu: کسف
-    description: 7th letter (mutaharrik) dropped
+    description: >-
+      final mutaharrik (تُ) of watad-e-mafruq dropped (only on مفعولاتُ and its
+      matwi/makhbun forms)
+    base: mafulatu
     effects:
       mafulatu: mafulun
       failatu: failun
@@ -47,16 +50,20 @@ zihafat:
       failatun: failun
       faulun: faal
       failatun_makhbun: failun_makhbun
-      mafulun: falun
   - slug: qat
     urdu: قطع
     description: final watad-e-majmu loses its sakin; the letter before becomes sakin
     effects:
       mustafilun: mafulun
       failun: falun
-  - slug: khal
-    urdu: خلع
-    description: khabn and qat together
+  - slug: hadhadh
+    urdu: حذذ
+    description: final watad-e-majmu dropped
+    effects:
+      failun: fa
+  - slug: raf
+    urdu: رفع
+    description: opening sabab-e-khafif dropped
     effects:
       failun: faal
   - slug: qatf
@@ -66,7 +73,7 @@ zihafat:
       mufaalatun: faulun
   - slug: nahr
     urdu: نحر
-    description: only one sabab of mafulatu remains
+    description: both opening sababs and final mutaharrik (تُ) of mafulatu dropped, leaving لا
     effects:
       mafulatu: fa
   - slug: jahf
@@ -117,9 +124,18 @@ zihafat:
       failatun_makhbun: mafulun
       failun_makhbun: falun
       failatu_mashkul: mafulu
+  - slug: qasr
+    urdu: قصر
+    description: >-
+      sakin of final sabab-e-khafif dropped; preceding letter made sakin
+      (line-final overlong)
+    effects:
+      mafaeelun: mafaeel
+      faulun: faul
+      failatun: failat
   - slug: hatm
     urdu: ہتم
-    description: hadhf and qasr together
+    description: hadhf and qasr together (line-final overlong)
     effects:
       mafaeelun: faul
   - slug: zalal

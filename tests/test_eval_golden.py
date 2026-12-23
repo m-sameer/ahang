@@ -32,8 +32,8 @@ def test_v2_report_counts_the_verified_lines(
     entries = [e for e in golden if e["status"] == "verified"]
     report = eval_golden.evaluate_v2(v2, entries, [])
     dominant = report["meter_accuracy_dominant"]
-    assert (dominant["ok"], dominant["total"]) == (21, 22)
-    assert [m["key"] for m in report["misses"]] == ["golden|12"]
+    assert (dominant["ok"], dominant["total"]) == (22, 22)
+    assert report["misses"] == []
 
 
 def test_agreement_with_legacy_is_measured_on_matched_lines(
@@ -49,11 +49,11 @@ def test_agreement_with_legacy_is_measured_on_matched_lines(
 def test_fail_under_applies_to_v2() -> None:
     run = subprocess.run(
         [sys.executable, "scripts/eval_golden.py", "--engine", "v2", "--no-corpus",
-         "--fail-under", "0.99"],
+         "--fail-under", "1.01"],
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=False,
     )
     assert run.returncode == 1, run.stderr
-    assert "golden|12" in run.stdout
+    assert "22/22" in run.stdout

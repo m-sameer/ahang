@@ -62,10 +62,9 @@ def test_license_transformations(
     assert codes(rules, text, *readings) == expected
 
 
-def test_weakening_is_refused_before_an_alif(rules: LicenseRules) -> None:
-    # User ruling 2026-12-23: not legal in Perso-Urdu prosody.
-    assert codes(rules, "چاہیے اک", "=-=", "=")[0] == {"=-="}
-    assert codes(rules, "ہونے آج", "==", "=-")[0] == {"=="}
+def test_weakening_is_allowed_before_an_alif(rules: LicenseRules) -> None:
+    # Legacy refuses this, which is why golden|12 finds no meter there (C-14).
+    assert codes(rules, "چاہیے اک", "=-=", "=")[0] == {"=-=", "=-x"}
 
 
 def test_options_record_licenses_with_raw_spans(rules: LicenseRules) -> None:

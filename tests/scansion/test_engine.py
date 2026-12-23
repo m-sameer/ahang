@@ -26,10 +26,7 @@ KHAFIF = "khafif_musaddas_makhbun_mahzuf"
 AAH = "آہ کو چاہیے اک عمر اثر ہونے تک"
 KAUN = "کون جیتا ہے تری زلف کے سر ہونے تک"
 RAMAL = "ramal_musamman_makhbun_mahzuf"
-
-# Verified lines that a later ruling puts out of reach: the final ye of چاہیے
-# would have to be short before alif, which the user ruled illegal (C-14).
-RULED_OUT = {"golden|12"}
+NEAR_MISS = "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم"  # the last word is missing
 
 
 @pytest.fixture(scope="module")
@@ -58,7 +55,7 @@ def test_every_verified_line_gets_its_meter_and_feet(
 ) -> None:
     wrong: list[str] = []
     for entry in golden:
-        if entry["status"] != "verified" or entry["key"] in RULED_OUT:
+        if entry["status"] != "verified":
             continue
         dominant = scan(stack, entry["raw"]).dominant
         expected = {m.slug for m in stack.registry.by_legacy_name(entry["expected_meter"])}
@@ -72,13 +69,12 @@ def test_every_verified_line_gets_its_meter_and_feet(
     assert not wrong
 
 
-def test_ruled_out_line_has_no_meter_but_shows_where_it_breaks(stack: ScansionStack) -> None:
-    result = scan(stack, AAH)
-    assert result.dominant is None
-    nearest = result.candidates[0]
-    assert nearest.meter.slug == RAMAL
-    (divergence,) = nearest.divergences
-    assert result.line.words[divergence.word_index].surface == "چاہیے"
+def test_legacy_miss_is_fixed_by_a_named_license(stack: ScansionStack) -> None:
+    result = scan(stack, AAH)  # C-14
+    assert result.dominant is not None and result.dominant.meter.slug == RAMAL
+    weakened = [u for u in result.licenses if u.kind is LicenseKind.FINAL_VOWEL_WEAKENING]
+    assert [result.line.raw[u.span.start : u.span.end] for u in weakened] == ["ے"]
+    assert result.line.words[weakened[0].word_index].surface == "چاہیے"
 
 
 def test_khafif_reports_the_feet_actually_found(stack: ScansionStack) -> None:
@@ -149,8 +145,7 @@ def test_license_penalties_lower_the_score(stack: ScansionStack) -> None:
 
 
 def test_near_miss_has_no_dominant_but_explains_itself(stack: ScansionStack) -> None:
-    # the last word is missing from a hazaj musamman salim line
-    result = scan(stack, "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم")
+    result = scan(stack, NEAR_MISS)
     assert result.dominant is None
     assert result.candidates
     best = result.candidates[0]
@@ -165,12 +160,12 @@ def test_near_miss_has_no_dominant_but_explains_itself(stack: ScansionStack) -> 
 
 
 def test_near_misses_are_ranked_by_score(stack: ScansionStack) -> None:
-    scores = [c.score for c in scan(stack, AAH, replace(CONFIG, top_k=10)).candidates]
+    scores = [c.score for c in scan(stack, NEAR_MISS, replace(CONFIG, top_k=10)).candidates]
     assert scores == sorted(scores, reverse=True)
 
 
 def test_edit_distance_limit_is_respected(stack: ScansionStack) -> None:
-    raw = "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم"
+    raw = NEAR_MISS
     assert scan(stack, raw, replace(CONFIG, max_edit_distance=0)).candidates == ()
 
 
@@ -201,7 +196,7 @@ def test_poem_resolves_an_ambiguous_line(stack: ScansionStack) -> None:
 
 
 def test_poem_keeps_lines_that_do_not_fit(stack: ScansionStack) -> None:
-    together = stack.engine.scan_lines([KAUN, AAH, ""], CONFIG)
+    together = stack.engine.scan_lines([KAUN, NEAR_MISS, ""], CONFIG)
     assert [r.dominant is not None for r in together] == [True, False, False]
 
 

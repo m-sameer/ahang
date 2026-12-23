@@ -57,8 +57,7 @@ class LicenseDecl(BaseModel):
     optional: bool = False
     initial_letters: frozenset[str] = frozenset()
     final_letters: frozenset[str] = frozenset()
-    blocked_before: frozenset[str] = frozenset()  # whole words
-    blocked_before_initials: frozenset[str] = frozenset()  # first letters
+    blocked_before: frozenset[str] = frozenset()
 
 
 class _LicensesFile(BaseModel):
@@ -237,8 +236,7 @@ def _weakened(
     bare = strip_marks(words[i].surface)
     if rule is None or bare[-1:] not in rule.final_letters:
         return []
-    following = words[i + 1].surface
-    if following in rule.blocked_before or following[:1] in rule.blocked_before_initials:
+    if words[i + 1].surface in rule.blocked_before:
         return []
     used = LicenseUsed(rule.kind, i, _last_letter(words[i]))
     return [

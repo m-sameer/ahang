@@ -129,45 +129,32 @@ meters:
       - {rukn: mafaeelu, via: [kaff]}
       - {rukn: mafaeelu, via: [kaff]}
       - {rukn: faulun, via: [hadhf]}
-  - slug: hazaj_musamman_akhrab_makfuf_mahzuf_2
-    name_urdu: ہزج مثمن اخرب مکفوف محذوف
-    name_roman: Hazaj Musamman Akhrab Makfūf Maḥdhūf
-    category: regular
-    bahr: hazaj
-    usage: 0
-    legacy:
-      - {id: 8, name_urdu: ہزج مثمن اخرب مکفوف محذوف}
-    feet:
-      - {rukn: mafulun, via: [kharm]}
-      - {rukn: mafulu, via: [kharb]}
-      - {rukn: mafaeelu, via: [kaff]}
-      - {rukn: faulun, via: [hadhf]}
-  - slug: hazaj_musamman_akhrab_makfuf_mahzuf_3
-    name_urdu: ہزج مثمن اخرب مکفوف محذوف
-    name_roman: Hazaj Musamman Akhrab Makfūf Maḥdhūf
-    category: regular
-    bahr: hazaj
-    usage: 0
-    legacy:
-      - {id: 9, name_urdu: ہزج مثمن اخرب مکفوف محذوف}
-    feet:
-      - {rukn: mafulu, via: [kharb]}
-      - mafaeelun
-      - {rukn: mafulu, via: [kharb]}
-      - {rukn: faulun, via: [hadhf]}
-  - slug: hazaj_musamman_akhrab_makfuf_mahzuf_4
-    name_urdu: ہزج مثمن اخرب مکفوف محذوف
-    name_roman: Hazaj Musamman Akhrab Makfūf Maḥdhūf
-    category: regular
-    bahr: hazaj
-    usage: 0
-    legacy:
-      - {id: 10, name_urdu: ہزج مثمن اخرب مکفوف محذوف}
-    feet:
-      - {rukn: mafulu, via: [kharb]}
-      - {rukn: mafaeelu, via: [kaff]}
-      - mafaeelun
-      - {rukn: falun, via: [hadhf, thalm]}
+    # User ruling 2026-12-23: the mid-line taskin variants belong to this meter.
+    variants:
+      - legacy:
+          - {id: 8, name_urdu: ہزج مثمن اخرب مکفوف محذوف}
+        taskin_across: [1]  # مفعولُ مفاعیلُ -> مفعولن مفعولُ
+        feet:
+          - mafulun
+          - mafulu
+          - {rukn: mafaeelu, via: [kaff]}
+          - {rukn: faulun, via: [hadhf]}
+      - legacy:
+          - {id: 9, name_urdu: ہزج مثمن اخرب مکفوف محذوف}
+        taskin_across: [2]  # مفاعیلُ مفاعیلُ -> مفاعیلن مفعولُ
+        feet:
+          - {rukn: mafulu, via: [kharb]}
+          - mafaeelun
+          - mafulu
+          - {rukn: faulun, via: [hadhf]}
+      - legacy:
+          - {id: 10, name_urdu: ہزج مثمن اخرب مکفوف محذوف}
+        taskin_across: [3]  # مفاعیلُ فعولن -> مفاعیلن فعلن
+        feet:
+          - {rukn: mafulu, via: [kharb]}
+          - {rukn: mafaeelu, via: [kaff]}
+          - mafaeelun
+          - falun
   - slug: hazaj_musaddas_salim
     name_urdu: ہزج مسدس سالم
     name_roman: Hazaj Musaddas Sālim
@@ -193,8 +180,8 @@ meters:
       - mafaeelun
       - {rukn: faulun, via: [hadhf]}
   - slug: hazaj_musaddas_akhrab_maqbuz_mahzuf
-    name_urdu: ہزج مسدس اخرب مقبوض محذوف
-    name_roman: Hazaj Musaddas Akhrab Maqbūz Maḥdhūf
+    name_urdu: ہزج مسدس اخرب مقبوض محذوف / اخرم اشتر محذوف
+    name_roman: Hazaj Musaddas Akhrab Maqbūz Maḥdhūf / Akhram Ashtar Maḥdhūf
     category: regular
     bahr: hazaj
     usage: 1
@@ -204,18 +191,14 @@ meters:
       - {rukn: mafulu, via: [kharb]}
       - {rukn: mafailun, via: [qabd]}
       - {rukn: faulun, via: [hadhf]}
-  - slug: hazaj_musaddas_akhram_ashtar_mahzuf
-    name_urdu: ہزج مسدس اخرم اشتر محذوف
-    name_roman: Hazaj Musaddas Akhram Ashtar Maḥdhūf
-    category: regular
-    bahr: hazaj
-    usage: 1
-    legacy:
-      - {id: 14, name_urdu: ہزج مسدس اخرم اشتر محذوف}
-    feet:
-      - {rukn: mafulun, via: [kharm]}
-      - {rukn: failun, via: [shatr]}
-      - {rukn: faulun, via: [hadhf]}
+    # User ruling 2026-12-23: the mid-line taskin variants belong to this meter.
+    variants:
+      - legacy:
+          - {id: 14, name_urdu: ہزج مسدس اخرم اشتر محذوف}
+        feet:
+          - {rukn: mafulun, via: [kharm]}
+          - {rukn: failun, via: [shatr]}
+          - {rukn: faulun, via: [hadhf]}
   - slug: hazaj_murabba_ashtar_maqbuz_mudaaf
     name_urdu: ہزج مربع اشتر مقبوض مضاعف
     name_roman: Hazaj Murabbaʿ Ashtar Maqbūz Muḍāʿaf
@@ -613,6 +596,19 @@ meters:
       - faulun
       - faulun
       - {rukn: faal, via: [hadhf]}
+  - slug: mutaqarib_musaddas_maqbuz_aslam_mudaaf  # not in legacy; Pritchett, Urdu Meter 6.1
+    name_urdu: متقارب مسدس مقبوض اثلم مضاعف
+    name_roman: Mutaqārib Musaddas Maqbūz Athlam Muḍāʿaf
+    category: regular
+    bahr: mutaqarib
+    usage: 0  # loses ties to commonly attested meters
+    feet:
+      - {rukn: faulu, via: [qabd]}
+      - {rukn: falun, via: [thalm]}
+      - {rukn: faulu, via: [qabd]}
+      - {rukn: falun, via: [thalm]}
+      - {rukn: faulu, via: [qabd]}
+      - {rukn: falun, via: [thalm]}
   - slug: mutaqarib_murabba_athlam_salim_mudaaf
     name_urdu: متقارب مربع اثلم سالم مضاعف
     name_roman: Mutaqārib Murabbaʿ Athlam Sālim Muḍāʿaf
@@ -639,6 +635,32 @@ meters:
       - failun
       - failun
       - failun
+  - slug: mutadarik_musamman_salim_mudaaf  # not in legacy; Pritchett, Urdu Meter 6.1
+    name_urdu: متدارک مثمن سالم مضاعف
+    name_roman: Mutadārik Musamman Sālim Muḍāʿaf
+    category: regular
+    bahr: mutadarik
+    usage: 0  # loses ties to commonly attested meters
+    feet:
+      - failun
+      - failun
+      - failun
+      - failun
+      - failun
+      - failun
+      - failun
+      - failun
+  - slug: mutadarik_musamman_ahadhdh  # not in legacy; Pritchett, Urdu Meter 6.1 #13
+    name_urdu: متدارک مثمن احذّ
+    name_roman: Mutadārik Musamman Aḥadhdh
+    category: regular
+    bahr: mutadarik
+    usage: 0  # loses ties to commonly attested meters
+    feet:
+      - failun
+      - failun
+      - failun
+      - {rukn: fa, via: [hadhadh]}
   - slug: mutadarik_musamman_makhbun
     name_urdu: متدارک مثمن مخبون
     name_roman: Mutadārik Musamman Makhbūn
@@ -694,9 +716,9 @@ meters:
       - failun
       - failun
       - failun
-  - slug: mutadarik_murabba_makhla_mudaaf
-    name_urdu: متدارک مربع مخلع مضاعف
-    name_roman: Mutadārik Murabbaʿ Makhlaʿ Muḍāʿaf
+  - slug: mutadarik_murabba_marfu_mudaaf
+    name_urdu: متدارک مربع مرفوع مضاعف
+    name_roman: Mutadārik Murabbaʿ Marfūʿ Muḍāʿaf
     category: regular
     bahr: mutadarik
     usage: 1
@@ -704,9 +726,9 @@ meters:
       - {id: 55, name_urdu: متدارک مربع مخلع مضاعف}
     feet:
       - failun
-      - {rukn: faal, via: [khal]}
+      - {rukn: faal, via: [raf]}
       - failun
-      - {rukn: faal, via: [khal]}
+      - {rukn: faal, via: [raf]}
   - slug: kamil_musamman_salim
     name_urdu: کامل مثمن سالم
     name_roman: Kāmil Musamman Sālim
@@ -809,8 +831,8 @@ meters:
       - {rukn: mafulu, via: [kharb]}
       - failatun
   - slug: mudari_musamman_akhrab_makfuf_mahzuf
-    name_urdu: مضارع مثمن اخرب مکفوف محذوف
-    name_roman: Muḍāriʿ Musamman Akhrab Makfūf Maḥdhūf
+    name_urdu: مضارع مثمن اخرب مکفوف محذوف / اخرب محذوف
+    name_roman: Muḍāriʿ Musamman Akhrab Makfūf Maḥdhūf / Akhrab Maḥdhūf
     category: regular
     bahr: mudari
     usage: 1
@@ -821,19 +843,16 @@ meters:
       - {rukn: failatu, via: [kaff]}
       - {rukn: mafaeelu, via: [kaff]}
       - {rukn: failun, via: [hadhf]}
-  - slug: mudari_musamman_akhrab_mahzuf
-    name_urdu: مضارع مثمن اخرب محذوف
-    name_roman: Muḍāriʿ Musamman Akhrab Maḥdhūf
-    category: regular
-    bahr: mudari
-    usage: 1
-    legacy:
-      - {id: 65, name_urdu: مضارع مثمن اخرب محذوف}
-    feet:
-      - {rukn: mafulu, via: [kharb]}
-      - failatun
-      - {rukn: mafulu, via: [kharb]}
-      - {rukn: failun, via: [hadhf]}
+    # User ruling 2026-12-23: the mid-line taskin variants belong to this meter.
+    variants:
+      - legacy:
+          - {id: 65, name_urdu: مضارع مثمن اخرب محذوف}
+        taskin_across: [2]  # فاعلاتُ مفاعیلُ -> فاعلاتن مفعولُ
+        feet:
+          - {rukn: mafulu, via: [kharb]}
+          - failatun
+          - mafulu
+          - {rukn: failun, via: [hadhf]}
   - slug: mudari_musaddas_akhrab_makfuf
     name_urdu: مضارع مسدس اخرب مکفوف
     name_roman: Muḍāriʿ Musaddas Akhrab Makfūf
@@ -872,45 +891,29 @@ meters:
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: mafailun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
-  - slug: mujtathth_musamman_makhbun_2
-    name_urdu: مجتث مثمن مخبون
-    name_roman: Mujtathth Musamman Makhbūn
-    category: regular
-    bahr: mujtathth
-    usage: 1
-    legacy:
-      - {id: 69, name_urdu: مجتث مثمن مخبون}
-    feet:
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-  - slug: mujtathth_musamman_makhbun_3
-    name_urdu: مجتث مثمن مخبون
-    name_roman: Mujtathth Musamman Makhbūn
-    category: regular
-    bahr: mujtathth
-    usage: 1
-    legacy:
-      - {id: 70, name_urdu: مجتث مثمن مخبون}
-    feet:
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
-  - slug: mujtathth_musamman_makhbun_4
-    name_urdu: مجتث مثمن مخبون
-    name_roman: Mujtathth Musamman Makhbūn
-    category: regular
-    bahr: mujtathth
-    usage: 1
-    legacy:
-      - {id: 71, name_urdu: مجتث مثمن مخبون}
-    feet:
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
+    # User ruling 2026-12-23: the mid-line taskin variants belong to this meter.
+    variants:
+      - legacy:
+          - {id: 69, name_urdu: مجتث مثمن مخبون}
+        feet:
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: mafulun, via: [khabn, taskin]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+      - legacy:
+          - {id: 70, name_urdu: مجتث مثمن مخبون}
+        feet:
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: mafulun, via: [khabn, taskin]}
+      - legacy:
+          - {id: 71, name_urdu: مجتث مثمن مخبون}
+        feet:
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: mafulun, via: [khabn, taskin]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: mafulun, via: [khabn, taskin]}
   - slug: mujtathth_musamman_makhbun_mahzuf
     name_urdu: مجتث مثمن مخبون محذوف / مسکن
     name_roman: Mujtathth Musamman Makhbūn Maḥdhūf / Musakkan
@@ -949,18 +952,14 @@ meters:
       - {rukn: mafailun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: mafailun, via: [khabn]}
-  - slug: mujtathth_musaddas_makhbun_2
-    name_urdu: مجتث مسدس مخبون
-    name_roman: Mujtathth Musaddas Makhbūn
-    category: regular
-    bahr: mujtathth
-    usage: 1
-    legacy:
-      - {id: 77, name_urdu: مجتث مسدس مخبون}
-    feet:
-      - {rukn: mafailun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
-      - {rukn: mafailun, via: [khabn]}
+    # User ruling 2026-12-23: the mid-line taskin variants belong to this meter.
+    variants:
+      - legacy:
+          - {id: 77, name_urdu: مجتث مسدس مخبون}
+        feet:
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: mafulun, via: [khabn, taskin]}
+          - {rukn: mafailun, via: [khabn]}
   - slug: munsarih_musamman_salim
     name_urdu: منسرح مثمن سالم
     name_roman: Munsariḥ Musamman Sālim
@@ -1136,9 +1135,9 @@ meters:
           - {rukn: failatun_makhbun, via: [khabn]}
           - {rukn: mafailun, via: [khabn]}
           - {rukn: falun, via: [hadhf, qat]}
-  - slug: khafif_musaddas_salim_makhbun_mahjuf
-    name_urdu: خفیف مسدس سالم مخبون محجوف
-    name_roman: Khafīf Musaddas Sālim Makhbūn Maḥjūf
+  - slug: khafif_musaddas_salim_makhbun_majhuf
+    name_urdu: خفیف مسدس سالم مخبون مجحوف
+    name_roman: Khafīf Musaddas Sālim Makhbūn Majḥūf
     category: regular
     bahr: khafif
     usage: 0
@@ -1148,9 +1147,9 @@ meters:
       - failatun
       - {rukn: mafailun, via: [khabn]}
       - {rukn: fa, via: [jahf]}
-  - slug: khafif_musaddas_makhbun_mahjuf
-    name_urdu: خفیف مسدس مخبون محجوف
-    name_roman: Khafīf Musaddas Makhbūn Maḥjūf
+  - slug: khafif_musaddas_makhbun_majhuf
+    name_urdu: خفیف مسدس مخبون مجحوف
+    name_roman: Khafīf Musaddas Makhbūn Majḥūf
     category: regular
     bahr: khafif
     usage: 1
@@ -1168,8 +1167,8 @@ meters:
     usage: 0
     legacy:
       - {id: 96, name_urdu: طویل مثمن سالم}
-    lineage_disputed: feet do not derive from the named bahr; awaiting adjudication
-    feet:
+    feet:  # legacy lacks the first faulun (C-18)
+      - faulun
       - mafaeelun
       - faulun
       - mafaeelun
@@ -1228,46 +1227,30 @@ meters:
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: failun_makhbun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: falun, via: [qat]}
-  - slug: madid_musamman_makhbun_2
-    name_urdu: مدید مثمن مخبون
-    name_roman: Madīd Musamman Makhbūn
-    category: regular
-    bahr: madid
-    usage: 1
-    legacy:
-      - {id: 101, name_urdu: مدید مثمن مخبون}
-    feet:
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: falun, via: [qat]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn]}
-  - slug: madid_musamman_makhbun_3
-    name_urdu: مدید مثمن مخبون
-    name_roman: Madīd Musamman Makhbūn
-    category: regular
-    bahr: madid
-    usage: 1
-    legacy:
-      - {id: 102, name_urdu: مدید مثمن مخبون}
-    feet:
-      - {rukn: mafulun, via: [khabn, taskin]}
-      - {rukn: failun_makhbun, via: [khabn]}
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn]}
-  - slug: madid_musamman_makhbun_4
-    name_urdu: مدید مثمن مخبون
-    name_roman: Madīd Musamman Makhbūn
-    category: regular
-    bahr: madid
-    usage: 1
-    legacy:
-      - {id: 103, name_urdu: مدید مثمن مخبون}
-    feet:
-      - {rukn: failatun_makhbun, via: [khabn]}
-      - {rukn: failun_makhbun, via: [khabn]}
-      - {rukn: mafulun, via: [khabn, taskin]}
-      - {rukn: failun_makhbun, via: [khabn]}
+      - {rukn: falun, via: [khabn, taskin]}
+    # User ruling 2026-12-23: the mid-line taskin variants belong to this meter.
+    variants:
+      - legacy:
+          - {id: 101, name_urdu: مدید مثمن مخبون}
+        feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, taskin]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failun_makhbun, via: [khabn]}
+      - legacy:
+          - {id: 102, name_urdu: مدید مثمن مخبون}
+        feet:
+          - {rukn: mafulun, via: [khabn, taskin]}
+          - {rukn: failun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failun_makhbun, via: [khabn]}
+      - legacy:
+          - {id: 103, name_urdu: مدید مثمن مخبون}
+        feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failun_makhbun, via: [khabn]}
+          - {rukn: mafulun, via: [khabn, taskin]}
+          - {rukn: failun_makhbun, via: [khabn]}
   - slug: madid_musamman_salim_makhbun
     name_urdu: مدید مثمن سالم مخبون
     name_roman: Madīd Musamman Sālim Makhbūn
@@ -1437,9 +1420,9 @@ meters:
     feet:
       - {rukn: mafailun, via: [qabd]}
       - {rukn: mafailun, via: [qabd]}
-  - slug: hazaj_musamman_maqbuz_mahzuf
-    name_urdu: ہزج مثمن مقبوض محذوف
-    name_roman: Hazaj Musamman Maqbūz Maḥdhūf
+  - slug: hazaj_musamman_maqbuz_majbub
+    name_urdu: ہزج مثمن مقبوض مجبوب
+    name_roman: Hazaj Musamman Maqbūz Majbūb
     category: regular
     bahr: hazaj
     usage: 1
@@ -1473,18 +1456,17 @@ meters:
     feet:
       - failatun
       - failatun
-  - slug: hazaj_murabba_mahzuf_2
-    name_urdu: ہزج مربع محذوف
-    name_roman: Hazaj Murabbaʿ Maḥdhūf
+  - slug: ramal_murabba_mahzuf  # legacy calls it hazaj (C-18)
+    name_urdu: رمل مربع محذوف
+    name_roman: Ramal Murabbaʿ Maḥdhūf
     category: regular
-    bahr: hazaj
+    bahr: ramal
     usage: 0
     legacy:
       - {id: 123, name_urdu: ہزج مربع محذوف}
-    lineage_disputed: feet do not derive from the named bahr; awaiting adjudication
     feet:
       - failatun
-      - failun
+      - {rukn: failun, via: [hadhf]}
   - slug: mutaqarib_murabba_salim
     name_urdu: متقارب مربع سالم
     name_roman: Mutaqārib Murabbaʿ Sālim
@@ -1919,6 +1901,7 @@ meters:
     legacy:
       - {id: -9, name_urdu: بحرِ ہندی/ متقارب مربع محذوف}
     feet: [falun, falun]
+  # Each foot may be long-long or, unsplit by taskin, short-short-long.
   - slug: zamzama_mutadarik_musamman_mudaaf
     name_urdu: بحرِ زمزمہ/ متدارک مثمن مضاعف
     name_roman: Baḥr-e-Zamzama / Mutadārik Musamman Muḍāʿaf
@@ -1927,7 +1910,15 @@ meters:
     mora_equivalence: {feet: all, split: first_long, renamed_as: [falun, failun_makhbun]}
     legacy:
       - {id: -10, name_urdu: بحرِ زمزمہ/ متدارک مثمن مضاعف}
-    feet: [falun, falun, falun, falun, falun, falun, falun, falun]
+    feet:
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
   - slug: zamzama_mutadarik_musaddas_mudaaf
     name_urdu: بحرِ زمزمہ/ متدارک مسدس مضاعف
     name_roman: Baḥr-e-Zamzama / Mutadārik Musaddas Muḍāʿaf
@@ -1936,7 +1927,13 @@ meters:
     mora_equivalence: {feet: all, split: first_long, renamed_as: [falun, failun_makhbun]}
     legacy:
       - {id: -11, name_urdu: بحرِ زمزمہ/ متدارک مسدس مضاعف}
-    feet: [falun, falun, falun, falun, falun, falun]
+    feet:
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
   - slug: zamzama_mutadarik_murabba_mudaaf
     name_urdu: بحرِ زمزمہ/ متدارک مربع مضاعف
     name_roman: Baḥr-e-Zamzama / Mutadārik Murabbaʿ Muḍāʿaf
@@ -1945,4 +1942,8 @@ meters:
     mora_equivalence: {feet: all, split: first_long, renamed_as: [falun, failun_makhbun]}
     legacy:
       - {id: -12, name_urdu: بحرِ زمزمہ/ متدارک مربع مضاعف}
-    feet: [falun, falun, falun, falun]
+    feet:
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}
+      - {rukn: falun, via: [khabn, taskin]}

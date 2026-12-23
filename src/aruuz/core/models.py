@@ -374,10 +374,10 @@ class ScanResult:
 
 
 class KafiyaKind(StrEnum):
-    """Classical kinds of qafiya.
+    """Classical kinds of qafiya, defined by the rawi's vowel (not by the radif).
 
-    * MUQAYYAD (مقید) — with a radif after the rhyme.
-    * MUTLAQ (مطلق) — without a radif (the qafiya word ends the line).
+    * MUQAYYAD (مقید) — the rawi is sakin (carries no vowel).
+    * MUTLAQ (مطلق) — the rawi is mutaharrik (carries a vowel).
     """
 
     MUQAYYAD = "muqayyad"

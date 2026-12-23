@@ -63,6 +63,7 @@ as of 2026-12-23 (Phase 1). Any change requires:
 |---|---|---|
 | 2026-12-23 | Initial lock: models.py, protocols.py, ScoringConfig | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | Phase 1 audit fixes (per user feedback): qafiya anatomy = the 9 huruf-e-qafiya + radif, rawi = harf-e-rawi (a letter, not a word); `ita`/`sinad` moved out of anatomy into `QafiyaFaultKind`/`QafiyaFault` on `KafiyaResult.faults`; `KafiyaKind` → MUQAYYAD/MUTLAQ; `KafiyaResult.rawis` → `qafiyas`. `MeterCandidate.licenses` per-candidate (`ScanResult.licenses` now a property). `LicenseKind`: `ARAF_ATAF` → `WAW_E_ATF`, + `ISHBA`, `TASHDID`. `WordReading.alternatives` validated. `Meter.legacy_id` optional + `mora_equivalence` hook. `ScoringConfig.meter_priors` empty by default, slug-keyed (C-8). Protocols: `by_legacy_id` → `tuple[Meter, ...]`, `KafiyaMatcher.analyze(Sequence[NormalizedLine])`, `Lexicon.query_by_weights`, `ScansionEngine.scan_lines`. | Mohammad Sameer — 2026-12-23 |
+| 2026-12-23 | `KafiyaKind` docstring: muqayyad / mutlaq defined by the rawi's vowel (sakin / mutaharrik), not by the radif. Description only; members and values unchanged. | Mohammad Sameer — 2026-12-23 |
 
 ## Terminology
 

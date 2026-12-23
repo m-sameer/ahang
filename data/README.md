@@ -2,7 +2,7 @@
 
 | file | contents |
 |---|---|
-| `arkan.yaml` | 34 feet: the 32 legacy arkan (8 of them arkan-e-asli) and the two overlong rubāʿī endings |
+| `arkan.yaml` | 36 feet: the 32 legacy arkan (8 of them arkan-e-asli) and four line-final overlong feet |
 | `zihafat.yaml` | the zihafat, as rewrites from one rukn to another |
 | `buhur.yaml` | the buhur and every meter: its feet, the zihafat that derive them, and the legacy ids and names it covers |
 | `licenses.yaml` | the licenses the engine applies, with their conditions |

@@ -65,3 +65,24 @@ def test_one_reading_per_word_in_order() -> None:
 @pytest.mark.parametrize("text", ["123", "abc ھ"])
 def test_text_without_urdu_weight_still_yields_a_reading(text: str) -> None:
     assert all(r.weights for r in read(text, FakeLexicon()))
+
+
+@pytest.mark.parametrize(
+    ("word", "nasal"),
+    [("کھینچے", (2, 0)), ("کھینچا", (2, 0)), ("پھانسی", (2, 0)), ("سانس", (2, 1))],
+)
+def test_noon_after_a_long_vowel_is_not_counted(word: str, nasal: tuple[int, ...]) -> None:
+    (r,) = read(word, FakeLexicon())
+    assert len(r.weights) == len(nasal)
+    assert all(a == b or 0 in (a, b) for a, b in zip(r.weights, nasal, strict=True))
+
+
+def test_a_noon_that_may_be_a_full_consonant_stays_as_an_alternative() -> None:
+    (r,) = read("خانگی", FakeLexicon())  # khaa-na-gii, not a nasalized khaa;N-gii
+    assert r.alternatives == ((2, 1, 2),)
+
+
+@pytest.mark.parametrize("word", ["رنگت", "جوانی", "کھینَچے"])
+def test_other_noons_are_counted(word: str) -> None:
+    (r,) = read(word, FakeLexicon())
+    assert (r.weights, r.alternatives) == (weigh_word(word), ())

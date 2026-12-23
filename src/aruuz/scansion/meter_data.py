@@ -55,6 +55,7 @@ class Zihaf(_Strict):
     urdu: str
     description: str
     effects: dict[Slug, Slug]
+    base: Slug | None = None  # applies only to feet derived from this rukn
 
 
 class Bahr(_Strict):
@@ -97,7 +98,14 @@ class _Feet(_Strict):
 
 
 class Variant(_Feet):
-    """An alternative foot sequence of the same meter."""
+    """An alternative foot sequence of the same meter.
+
+    ``taskin_across: [n]`` derives feet n and n+1 from the main sequence by
+    taskin-e-awsat over the foot boundary: the short that ends foot n and the
+    short that opens foot n+1 become one long, which stays in foot n.
+    """
+
+    taskin_across: tuple[int, ...] = ()
 
 
 class MeterDecl(_Feet):
@@ -109,7 +117,6 @@ class MeterDecl(_Feet):
     usage: Literal[0, 1] = 1
     shatr_after: int | None = None
     mora_equivalence: MoraEquivalence | None = None
-    lineage_disputed: str = ""
     variants: tuple[Variant, ...] = ()
 
 
@@ -202,18 +209,20 @@ def _check_meter(data: MeterData, meter: MeterDecl) -> None:
         _known(data.arkan, name, where)
 
     cycle = data.buhur[meter.bahr].cycle
-    # The special meters count longs instead of deriving feet from the bahr.
-    derives = meter.category in (MeterCategory.REGULAR, MeterCategory.RUBAI)
-    for feet in (meter.feet, *(v.feet for v in meter.variants)):
+    # The hindi meters count morae; their feet only name the result.
+    derives = meter.category is not MeterCategory.HINDI
+    parts = [(meter.feet, frozenset[int]())]
+    parts += [(v.feet, _check_taskin_across(data, meter, v, where)) for v in meter.variants]
+    for feet, already_derived in parts:
         for i, foot in enumerate(feet):
             _known(data.arkan, foot.rukn, where)
-            if not derives or meter.lineage_disputed:
+            if not derives or i in already_derived:
                 continue
             current = base = cycle[i % len(cycle)]
             for name in foot.via:
                 _known(data.zihafat, name, where)
                 effects = data.zihafat[name].effects
-                if current not in effects:
+                if current not in effects or data.zihafat[name].base not in (None, base):
                     raise MeterDataError(f"{where}: {name} does not apply to {current}")
                 current = effects[current]
             if current != foot.rukn:
@@ -221,3 +230,25 @@ def _check_meter(data: MeterData, meter: MeterDecl) -> None:
                     f"{where}: foot {i + 1} is {foot.rukn}, but zihafat {list(foot.via)} "
                     f"turn {base} into {current}"
                 )
+
+
+def _check_taskin_across(
+    data: MeterData, meter: MeterDecl, variant: Variant, where: str
+) -> frozenset[int]:
+    """Indices of the feet that ``taskin_across`` accounts for."""
+    derived: set[int] = set()
+    for number in variant.taskin_across:
+        pair = slice(number - 1, number + 1)
+        for foot in (*meter.feet[pair], *variant.feet[pair]):
+            _known(data.arkan, foot.rukn, where)
+        main = [data.arkan[f.rukn].weights for f in meter.feet[pair]]
+        ours = [data.arkan[f.rukn].weights for f in variant.feet[pair]]
+        if (
+            len(main) != 2
+            or main[0][-1] != WEIGHT_SHORT
+            or main[1][0] != WEIGHT_SHORT
+            or ours != [(*main[0][:-1], WEIGHT_LONG), main[1][1:]]
+        ):
+            raise MeterDataError(f"{where}: taskin_across {number} does not give these feet")
+        derived |= {number - 1, number}
+    return frozenset(derived)

@@ -23,8 +23,8 @@ licenses:
     final_letters: [ے, ی, و]
     # Auxiliaries keep the vowel before them long (legacy blocklist, C-7).
     blocked_before: [ہے, ہوں, تھا, تھی, تھے]
-    # User ruling 2026-12-23: not legal before a word that begins with alif.
-    blocked_before_initials: [ا, آ]
+    # The next word's first letter does not matter: legacy refused this before
+    # alif, which left golden|12 (چاہیے اک) without a meter (C-14).
   - kind: nasal-coda-split
     urdu: نون غنہ کے بعد تقسیم
     description: A word is cut after a stop that closes a nasalized syllable.

@@ -48,13 +48,12 @@ def test_implements_the_port(registry: YamlMeterRegistry) -> None:
 def test_arkan_match_the_spec() -> None:
     arkan = load_meter_data(DATA).arkan
     by_urdu = {r.urdu: r.weights for r in arkan.values()}
+    by_urdu["فِعْل"] = arkan["falu"].weights  # respelled فَعْلُ, user review 2026-12-23
     rows = spec_rows("## 3. Arkan", "## 4. Meter inventory")
     assert len(rows) == 32
-    # the two overlong rubāʿī endings are not in the legacy table
-    assert set(arkan) - {r.slug for r in arkan.values() if r.urdu in {x[1] for x in rows}} == {
-        "faul",
-        "faa",
-    }
+    # the line-final overlong feet are not in the legacy table
+    assert len(arkan) == 36
+    assert {"faul", "faa", "mafaeel", "failat"} <= set(arkan)
     for _, urdu, code in rows:
         assert by_urdu[urdu] == weights(code), urdu
     assert sum(1 for r in arkan.values() if r.usul) == 8  # arkan-e-asli
@@ -64,6 +63,8 @@ def test_every_regular_meter_is_reachable_by_legacy_id(registry: YamlMeterRegist
     rows = spec_rows("### 4.1 Regular", "### 4.2 Rub")
     assert len(rows) == 130
     for ident, name, _roman, code, usage in rows:
+        if ident == "96":  # corrected on purpose, see test_legacy_table_mistakes
+            continue
         (meter,) = registry.by_legacy_id(int(ident))
         assert meter.category is MeterCategory.REGULAR
         assert meter.slug in {m.slug for m in registry.by_legacy_name(name)}
@@ -76,7 +77,8 @@ def test_every_regular_meter_is_reachable_by_legacy_id(registry: YamlMeterRegist
         assert list(form.foot_breaks) == breaks
         shatr = len(weights(code.split("+")[0])) if "+" in code else None
         assert form.shatr_break == shatr
-        if int(ident) not in range(90, 94):  # unified Khafīf: one usage flag for four ids
+        # a unified meter keeps the usage flag of its main form; Khafīf's was mixed
+        if meter.legacy_id == int(ident) and int(ident) != 92:
             assert meter.usage == int(usage)
 
 
@@ -154,8 +156,8 @@ def test_khafif_90_to_93_are_one_meter(registry: YamlMeterRegistry) -> None:
         ),
         (
             "madid_musamman_makhbun",
-            (100, 104),
-            ("--==--=--==--=", "--==--=--===="),
+            (100, 101, 102, 103, 104),
+            ("--==--=--==--=", "--==--=--====", "--====--==--=", "===--=--==--=", "--==--====--="),
         ),
     ],
 )
@@ -165,6 +167,52 @@ def test_pairs_that_differ_like_khafif_are_one_meter(
     assert {m.slug for i in ids for m in registry.by_legacy_id(i)} == {slug}
     assert registry.by_slug(slug).mora_equivalence
     assert {f.weights for f in registry.forms(slug)} == {weights(c) for c in codes}
+
+
+def test_legacy_table_mistakes_are_corrected(registry: YamlMeterRegistry) -> None:
+    # C-18, user ruling 2026-12-23
+    (tawil,) = registry.by_legacy_id(96)
+    assert (tawil.name_urdu, tawil.pattern) == ("طویل مثمن سالم", weights("-==-===-==-==="))
+    (ramal,) = registry.by_legacy_id(123)
+    assert (ramal.slug, ramal.name_urdu) == ("ramal_murabba_mahzuf", "رمل مربع محذوف")
+    assert ramal.pattern == weights("=-===-=")
+    assert [s.zihafat for s in ramal.lineage] == ["hadhf"]
+    # legacy output that says ہزج مربع محذوف may still mean either meter
+    assert {m.legacy_id for m in registry.by_legacy_name("ہزج مربع محذوف")} == {16, 123}
+
+
+@pytest.mark.parametrize(
+    ("slug", "code"),
+    [
+        ("mutadarik_musamman_salim_mudaaf", "=-=" * 8),
+        ("mutadarik_musamman_ahadhdh", "=-==-==-=="),
+        ("mutaqarib_musaddas_maqbuz_aslam_mudaaf", "-=-==" * 3),
+    ],
+)
+def test_meters_from_pritchett_that_legacy_lacks(
+    registry: YamlMeterRegistry, slug: str, code: str
+) -> None:
+    meter = registry.by_slug(slug)
+    assert meter.pattern == weights(code)
+    assert meter.legacy_id is None
+    assert meter.usage == 0  # must not win ties against common meters
+
+
+@pytest.mark.parametrize(
+    ("slug", "ids"),
+    [
+        ("hazaj_musamman_akhrab_makfuf_mahzuf", (7, 8, 9, 10)),
+        ("hazaj_musaddas_akhrab_maqbuz_mahzuf", (13, 14)),
+        ("mudari_musamman_akhrab_makfuf_mahzuf", (64, 65)),
+        ("mujtathth_musamman_makhbun", (68, 69, 70, 71)),
+        ("mujtathth_musaddas_makhbun", (76, 77)),
+    ],
+)
+def test_midline_taskin_variants_are_one_meter(
+    registry: YamlMeterRegistry, slug: str, ids: tuple[int, ...]
+) -> None:
+    assert {m.slug for i in ids for m in registry.by_legacy_id(i)} == {slug}
+    assert len(registry.forms(slug)) == len(ids)  # only the attested forms
 
 
 def test_khafif_equivalence_is_limited_to_the_last_foot(registry: YamlMeterRegistry) -> None:
@@ -192,6 +240,45 @@ def test_lineage_names_the_zihafat(registry: YamlMeterRegistry) -> None:
     (salim,) = registry.by_legacy_id(0)
     assert salim.lineage == ()
     assert akhrab.lineage[0].source_meter == "hazaj"
+
+
+@pytest.mark.parametrize(
+    ("ident", "name", "zihaf"),
+    [
+        (55, "متدارک مربع مرفوع مضاعف", "raf"),
+        (94, "خفیف مسدس سالم مخبون مجحوف", "jahf"),
+        (95, "خفیف مسدس مخبون مجحوف", "jahf"),
+        (104, "مدید مثمن مخبون", "taskin"),
+        (119, "ہزج مثمن مقبوض مجبوب", "jabb"),
+    ],
+)
+def test_names_and_lineage_after_the_user_review(
+    registry: YamlMeterRegistry, ident: int, name: str, zihaf: str
+) -> None:
+    (meter,) = registry.by_legacy_id(ident)
+    assert meter.name_urdu == name
+    assert meter.lineage[-1].zihafat == zihaf
+
+
+def test_zamzama_feet_have_a_lineage(registry: YamlMeterRegistry) -> None:
+    zamzama = [m for m in registry.meters() if m.category is MeterCategory.ZAMZAMA]
+    assert len(zamzama) == 3
+    for meter in zamzama:
+        steps = [s.zihafat for s in meter.lineage]
+        assert steps == ["khabn", "taskin"] * len(meter.feet)
+
+
+def test_midline_variants_are_derived_by_taskin_across_feet() -> None:
+    data = load_meter_data(DATA)
+    across = {
+        ref.id: v.taskin_across for m in data.meters for v in m.variants for ref in v.legacy
+    }
+    assert {i: across[i] for i in (8, 9, 10, 65)} == {8: (1,), 9: (2,), 10: (3,), 65: (2,)}
+
+
+def test_ahadhdh_is_derived_by_hadhadh(registry: YamlMeterRegistry) -> None:
+    meter = registry.by_slug("mutadarik_musamman_ahadhdh")
+    assert [s.zihafat for s in meter.lineage] == ["hadhadh"]
 
 
 def test_compilation_is_deterministic() -> None:
@@ -233,6 +320,24 @@ def _wrong_lineage(doc: Any) -> None:
     meter["feet"][3]["via"] = ["kaff"]
 
 
+def _meter(doc: Any, slug: str) -> Any:
+    return next(m for m in doc["meters"] if m["slug"] == slug)
+
+
+def _taskin_without_two_shorts(doc: Any) -> None:
+    # foot 1 (==-) and foot 2 (-==-) are not the feet this variant changes
+    _meter(doc, "hazaj_musamman_akhrab_makfuf_mahzuf")["variants"][2]["taskin_across"] = [1]
+
+
+def _kasf_off_its_foot(doc: Any) -> None:
+    # مفاعیل from hazaj ends in a sabab, not in the watad-e-mafruq of مفعولاتُ
+    _meter(doc, "hazaj_musamman_mahzuf")["feet"][3]["via"] = ["kaff", "kasf"]
+
+
+def _bare_zamzama_foot(doc: Any) -> None:
+    _meter(doc, "zamzama_mutadarik_musamman_mudaaf")["feet"][0] = "falun"
+
+
 def _undeclared_deviation(doc: Any) -> None:
     doc["meters"][0]["feet"][0] = "failun"  # hazaj foot changed without a zihaf
 
@@ -258,6 +363,9 @@ def _usul_mismatch(doc: Any) -> None:
         ("buhur.yaml", _non_ascii_slug, "slug"),
         ("buhur.yaml", _wrong_lineage, "kaff"),
         ("buhur.yaml", _undeclared_deviation, "zihaf"),
+        ("buhur.yaml", _taskin_without_two_shorts, "taskin_across"),
+        ("buhur.yaml", _kasf_off_its_foot, "kasf"),
+        ("buhur.yaml", _bare_zamzama_foot, "zamzama"),
         ("buhur.yaml", _extra_key, "wieght"),
         ("arkan.yaml", _bad_syllable, "syllables"),
         ("arkan.yaml", _usul_mismatch, "usul"),

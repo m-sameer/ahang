@@ -34,12 +34,16 @@ where a legacy *name* and its pattern disagree, the pattern wins.
 | maqbūḍ | مقبوض | qabḍ | 5th letter (sākin) dropped | mafāʿīlun `-===` → mafāʿilun `-=-=`; faʿūlun `-==` → faʿūlu `-=-` |
 | makfūf | مکفوف | kaff | 7th letter (sākin) dropped | mafāʿīlun `-===` → mafāʿīlu `-==-`; fāʿilātun `=-==` → fāʿilātu `=-=-` |
 | mashkūl | مشکول | shakl | khabn + kaff | fāʿilātun `=-==` → faʿilātu `--=-` |
-| maksūf | مکسوف | kasf | 7th letter (mutaḥarrik) dropped | mafʿūlātu `===-` → mafʿūlun `===`; with ṭayy → fāʿilun `=-=` |
+| maksūf | مکسوف | kasf | final mutaḥarrik (tu) of watad-e-mafrūq dropped; only on mafʿūlātu and its maṭwī/makhbūn forms | mafʿūlātu `===-` → mafʿūlun `===`; with ṭayy → fāʿilun `=-=` |
 | maqṭūʿ | مقطوع | qaṭʿ | final watad-e-majmūʿ loses its sākin and the letter before it becomes sākin | mustafʿilun `==-=` → mafʿūlun `===`; fāʿilun `=-=` → faʿlun `==` |
-| makhlaʿ | مخلع | khalʿ | khabn + qaṭʿ | fāʿilun `=-=` → faʿal `-=` |
+| marfūʿ | مرفوع | rafʿ | opening sabab-e-khafīf dropped (legacy calls this مخلع) | fāʿilun `=-=` → faʿal `-=` |
+| aḥadhdh | احذّ | ḥadhadh | final watad-e-majmūʿ dropped | fāʿilun `=-=` → faʿ `=` |
+| maqṣūr | مقصور | qaṣr | sākin of the final sabab-e-khafīf dropped, letter before it made sākin (line-final overlong) | mafāʿīlun `-===` → mafāʿīl `-==-`; faʿūlun `-==` → faʿūl `-=-`; fāʿilātun `=-==` → fāʿilāt `=-=-` |
+| ahtam | اہتم | hatm | ḥadhf + qaṣr (line-final overlong) | mafāʿīlun `-===` → faʿūl `-=-` |
+| azall | ازل | zalal | kharm + hatm (line-final overlong) | mafāʿīlun `-===` → fāʿ `=-` |
 | maqṭūf | مقطوف | qaṭf | 5th letter made sākin + ḥadhf | mufāʿalatun `-=--=` → faʿūlun `-==` |
-| manḥūr | منحور | naḥr | only one sabab of mafʿūlātu remains | mafʿūlātu `===-` → faʿ `=` |
-| maḥjūf | محجوف | jaḥf | only one sabab of fāʿilātun remains | fāʿilātun `=-==` → faʿ `=` |
+| manḥūr | منحور | naḥr | both opening sababs and the final tu of mafʿūlātu dropped, leaving lā | mafʿūlātu `===-` → faʿ `=` |
+| majḥūf | مجحوف | jaḥf | only one sabab of fāʿilātun remains | fāʿilātun `=-==` → faʿ `=` |
 | akhram | اخرم | kharm | 1st letter of mafāʿīlun dropped | mafāʿīlun `-===` → mafʿūlun `===` |
 | akhrab | اخرب | kharb | kharm + kaff | mafāʿīlun `-===` → mafʿūlu `==-` |
 | ashtar | اشتر | shatr | kharm + qabḍ | mafāʿīlun `-===` → fāʿilun `=-=` |
