@@ -120,6 +120,7 @@ def test_a_plain_long_vowel_is_not_carried_over(stack: ScansionStack, word: str)
         ("یورپ کی غلامی پہ رضا مند ہوا تُو", "hazaj_musamman_akhrab_makfuf_mahzuf"),
         ("گتھی مہتاب سے اٹھتی تھی لہر پانی میں", "ramal_musamman_makhbun_mahzuf"),
         ("چاروں طرف سے جنگل جلتا دہر دہر تھا", "mudari_musamman_akhrab"),
+        ("ہم تک نہیں پہنچتی گل کی خبر عطر کچھ", "mudari_musamman_akhrab"),
         ("عشق کی چوٹیں پے در پے جو اٹھائی گئیں گھائل ہے دل", "hindi_mutaqarib_musamman_mudaaf"),
     ],
 )

@@ -327,21 +327,21 @@ corrections:
   - {word: خم, marks: [خَم, خُم], status: approved}
   - {word: پل, marks: [پَل, پِل, پُل], status: approved}
 
-  # the same, for review: what is added is the last one
+  # the same: what was added is the last one
   # غُل, an uproar; now غَل, غِلّ
-  - {word: غل, marks: [غَل, غِلّ, غُل], status: proposed}
+  - {word: غل, marks: [غَل, غِلّ, غُل], status: approved}
   # چَل, the stem of چلنا; now چِل, چُل
-  - {word: چل, marks: [چِل, چُل, چَل], status: proposed}
+  - {word: چل, marks: [چِل, چُل, چَل], status: approved}
   # جھِل, rhymed with مل (mir 1567); now جھَل
-  - {word: جھل, marks: [جھَل, جھِل], status: proposed}
+  - {word: جھل, marks: [جھَل, جھِل], status: approved}
 
   # was weighed only =, which is right for مُند (مند گئیں کھولتے ہی کھولتے آنکھیں)
   - {word: مند, marks: [مَنْد, مُنْد], weights: ["=-", "="], status: approved}
 
   # not in the dictionary and guessed as ==x; weighed like پہنچتے.  Breaks
   # ہم تک نہیں پہنچتی گل کی خبر عطر کچھ (mir 946)
-  - {word: پہنچتی, weights: ["-=x", "-=-x"], status: proposed}
-  - {word: پہنچتا, weights: ["-=x", "-=-x"], status: proposed}
+  - {word: پہنچتی, weights: ["-=x", "-=-x"], status: approved}
+  - {word: پہنچتا, weights: ["-=x", "-=-x"], status: approved}
 
   # were پھَلْانگ, طَلْبی, نَزاکْت: marks that no one says
   - {word: پھلانگ, marks: [پھَلانگ], status: approved}

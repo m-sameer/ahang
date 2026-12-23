@@ -113,6 +113,7 @@ def test_the_odd_vowel_is_named_not_the_usual_one(engine: UrduQafiyaEngine) -> N
     [
         ("دہر", "سر"), ("دہر", "زہر"), ("لہر", "سحر"), ("لہر", "زہر"), ("عطر", "ادھر"),
         ("معدن", "گلشن"), ("تظلم", "خم"), ("غم", "خم"),
+        ("گُل", "غل"), ("غزل", "چل"), ("دِل", "جھل"),
     ],
 )
 def test_every_pronunciation_on_record_may_rhyme(

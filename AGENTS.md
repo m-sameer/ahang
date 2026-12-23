@@ -73,6 +73,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-23 | Phase 4 qafiya: `QafiyaFaultKind` + `GHULU`, and every fault described as in the manuals; new `QafiyaNoteKind`, `QafiyaNote`, `QafiyaWord` (spans, vowel); `KafiyaResult` + `words`, `notes`, and `kind` / `anatomy` may be `None` (no qafiya); `KafiyaMatcher`: the qafiya is the word before the radif, not the final token. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `tests/golden/pritchett.jsonl` added as the golden dataset and locked (SHA-256 `b4aa1d98…`). | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `tests/golden/qafiya.jsonl` (510 ghazals) locked (SHA-256 `5750c219…`). | Mohammad Sameer — 2026-12-23 |
+| 2026-12-23 | `QafiyaFaultKind` docstring: iqwa is the vowel on a mutaharrik rawi; another vowel before the ridf or qaid is sinad. Description only; members and values unchanged. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
 
 ## Terminology
 

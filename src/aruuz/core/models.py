@@ -397,8 +397,9 @@ class QafiyaFaultKind(StrEnum):
 
     * ITA — the matla rhymes only by repeating a suffix (درد مند / حاجت مند).
     * SHAYGAN — ita with a plural ending (مردان / زنان).
-    * SINAD — the ridf or the qaid differs (نار / نور, صبر / قہر).
-    * IQWA — the vowel before the ridf, qaid or rawi differs (جَست / جُست).
+    * SINAD — the ridf or the qaid differs (نار / نور, صبر / قہر), or the
+      vowel before it (جَست / جُست).
+    * IQWA — the vowel on a mutaharrik rawi differs (قلمِ / المُ).
     * IKFA — the rawi itself differs (کتاب / آپ).
     * GHULU — the rawi is sakin in one line and mutaharrik in another.
     """
