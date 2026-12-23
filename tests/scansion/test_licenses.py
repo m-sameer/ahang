@@ -52,7 +52,8 @@ def codes(rules: LicenseRules, text: str, *readings: str, known: bool = True) ->
         # atf: و joins the word before it and gives up its own weight
         ("سنگ و خشت", ("=-", "-", "=-"), [{"=x"}, {""}, {"=-"}]),
         ("گل و", ("=", "-"), [{"xx"}, {""}]),
-        ("وفا و", ("-=", "-"), [{"-="}, {"-"}]),
+        # after an alif it is a syllable of its own, short or long (C-32)
+        ("وفا و", ("-=", "-"), [{"-=x"}, {""}]),
         # grafting: a consonant may open the next alif-initial word
         ("دم اندھیرے", ("=", "x=x"), [{"=", "-"}, {"x=x"}]),
         ("عمر اثر", ("=-", "-="), [{"=-", "="}, {"-="}]),

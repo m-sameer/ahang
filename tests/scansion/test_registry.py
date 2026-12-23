@@ -76,7 +76,8 @@ def test_every_regular_meter_is_reachable_by_legacy_id(registry: YamlMeterRegist
         breaks = [sum(map(len, feet[: i + 1])) for i in range(len(feet))]
         assert list(form.foot_breaks) == breaks
         shatr = len(weights(code.split("+")[0])) if "+" in code else None
-        assert form.shatr_break == shatr
+        if ident != "63":  # has a break that the legacy table lacks (C-32)
+            assert form.shatr_break == shatr
         # a unified meter keeps the usage flag of its main form; Khafīf's was mixed
         # and id 31 gives way to its twin, see the test below
         if meter.legacy_id == int(ident) and int(ident) not in (31, 92):

@@ -825,6 +825,7 @@ meters:
     usage: 1
     legacy:
       - {id: 63, name_urdu: مضارع مثمن اخرب}
+    shatr_after: 2
     feet:
       - {rukn: mafulu, via: [kharb]}
       - failatun
@@ -1852,6 +1853,7 @@ meters:
     name_roman: Baḥr-e-Hindī / Mutaqārib Athram Maqbūz Maḥdhūf Muḍāʿaf
     category: hindi
     bahr: mutaqarib
+    usage: 0  # hindi_mutaqarib_musamman_mudaaf wins where both fit (C-32)
     mora_equivalence: {feet: all, split: second_long, renamed_as: [falun, falu, faulun, faulu, faal, fa]}
     legacy:
       - {id: -4, name_urdu: بحرِ ہندی/ متقارب اثرم مقبوض محذوف مضاعف}

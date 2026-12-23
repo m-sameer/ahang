@@ -602,6 +602,16 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   gives `=x`, two licenses. An izafat the printer left out is accepted only inside
   a poem, only one to a line, and only if it brings the line into the meter of
   the lines around it.
+* **C-32** — after Pritchett and Khaliq, *Urdu Meter* (user approval 2026-12-24).
+  (a) A waw-e-atf after ا is a flexible syllable of its own; after ی, ے or و it
+  is either that or turns the vowel into a consonant (سیمابی و is `===x` or
+  `==-x`); legacy keeps it apart and short after ا and ی. A consonant y takes it
+  like any consonant (نای و, مے و). (b) A sounded he after a long vowel is
+  grafted onto a following alif (نگاہ اس). (c) At the end of a line the hamza
+  syllable of پائے or پاؤں may be the uncounted short. (d) Id 63 (مضارع مثمن
+  اخرب) has a break after its second foot, where an uncounted short may stand;
+  the legacy table marks none. (e) Where a line fits both the 30- and the
+  32-beat Hindi meter, the 30-beat one wins (`usage: 0` on id -4).
 
 ## 14. Golden seed (12 canonical couplets)
 

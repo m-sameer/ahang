@@ -51,7 +51,8 @@ licenses:
     description: The izafat kasra turns the final consonant into a new, flexible syllable.
   - kind: waw-e-atf
     urdu: واوِ عطف
-    description: A conjunctive waw is read as the final vowel of the word before it.
+    # After an alif it stays a syllable of its own, after ی, ے or و it may (C-32).
+    description: A conjunctive waw is read with the word before it.
   - kind: word-grafting
     urdu: وصالِ الف
     description: A final consonant is carried over to a following word that begins with alif.

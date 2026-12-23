@@ -54,6 +54,9 @@ _WAW: Final = "و"
 _NOT_PERSIAN: Final = frozenset("ٹڈڑھں")
 _SHORTEST_WITH_IZAFAT: Final = 3
 _CLEAR_VOWELS: Final = frozenset("ایےہ")
+_LONG_VOWELS: Final = frozenset("اویے")
+# Endings such as پائے, جاؤ and پاؤں: a hamza that opens a last, vowel-only syllable.
+_HAMZA_SYLLABLES: Final = ("ئے", "ؤ", "ؤں")
 
 
 class LicenseDecl(BaseModel):
@@ -149,7 +152,7 @@ def word_options(
     for i in range(1, len(words)):
         joins = any(o.joins_next for o in options[i])  # و الشمس is Arabic
         if LicenseKind.WAW_E_ATF in rules and words[i].surface == _WAW and not joins:
-            _atf(words, options, i)
+            _atf(words, options, i, rules.get(LicenseKind.WORD_GRAFTING))
     for i in range(len(words) - 1):
         plain = [o for o in options[i] if not o.joins_next]
         extra = [
@@ -162,6 +165,8 @@ def word_options(
         if split and LicenseKind.NASAL_CODA_SPLIT in rules:
             used = LicenseUsed(LicenseKind.NASAL_CODA_SPLIT, i, words[i].span)
             options[i] = [_with(o, o.weights, used) for o in options[i]]
+    if words:
+        options[-1].extend(_uncounted_hamza(words[-1], options[-1]))
     return tuple(_unique(o) for o in options)
 
 
@@ -313,16 +318,53 @@ def _two_consonants(bare: str) -> bool:
     return len(bare) == 2 and _CLEAR_VOWELS.isdisjoint(bare)
 
 
-def _atf(words: tuple[WordToken, ...], options: list[list[Option]], i: int) -> None:
-    bare = strip_marks(words[i - 1].surface)
-    if not bare or bare[-1] in ("ا", "ی"):
-        return  # after a full vowel the waw stays a syllable of its own
+def _atf(
+    words: tuple[WordToken, ...], options: list[list[Option]], i: int, grafting: LicenseDecl | None
+) -> None:
+    surface = words[i - 1].surface
+    bare = strip_marks(surface)
+    if not bare:
+        return
+    is_glide = grafting is not None and not grafting.glides.isdisjoint((bare, surface))
     used = LicenseUsed(LicenseKind.WAW_E_ATF, i, words[i].span)
     options[i - 1] = [
-        _with(o, (X, X) if _two_consonants(bare) else _opens_syllable(o.weights), used)
+        replace(_with(o, weights, used), is_alternative=o.is_alternative or n > 0)
         for o in options[i - 1]
+        for n, weights in enumerate(_with_waw(bare, o.weights, is_glide=is_glide))
     ]
     options[i] = [Option(())]
+
+
+def _with_waw(bare: str, weights: Weights, *, is_glide: bool) -> tuple[Weights, ...]:
+    """A word and the waw after it, the usual reading first.
+
+    After a final vowel the waw is a syllable of its own, or it turns the vowel
+    into a consonant and joins it: سیمابی و is sii-maa-bii-o or sii-maa-bi-yo.
+    An alif can only do the first.
+    """
+    if _two_consonants(bare):
+        return ((X, X),)
+    if bare[-1] not in _LONG_VOWELS or is_glide or weights[-1:] in ((), (S,)):
+        return (_opens_syllable(weights),)
+    head = weights[:-1]
+    if bare[-1] == "ا":
+        return ((*head, L, X),)
+    if bare[-1] == "ے" and bare[-2:-1] in ("ا", "و"):  # ہاے is haay
+        return ((*head, X),)
+    apart, joined = (*head, L, X), (*head, S, X)
+    return (apart, joined) if bare[-1] == "ی" else (joined, apart)
+
+
+def _uncounted_hamza(word: WordToken, options: list[Option]) -> list[Option]:
+    """پاؤں at the end of a line as =-: its hamza syllable may be the extra short
+    that a line can end in."""
+    if not strip_marks(word.surface).endswith(_HAMZA_SYLLABLES):
+        return []
+    return [
+        replace(o, weights=(*o.weights[:-1], S), optional_licenses=o.optional_licenses + 1)
+        for o in options
+        if o.weights[-2:] == (L, X)
+    ]
 
 
 def _grafted(
@@ -334,7 +376,9 @@ def _grafted(
     # The y of مے is a consonant.  A word that is also read with a plain vowel
     # (رو, نے) counts only with its zabar written.
     is_glide = not rule.glides.isdisjoint((bare, words[i].surface))
-    if bare[-1] in VOWELS_AND_HE and not is_glide:
+    # The he of نگاہ is sounded; after a consonant it may be silent (جلوہ).
+    is_sounded_he = words[i].surface[-1] == HE and bare[-2:-1] in _LONG_VOWELS
+    if bare[-1] in VOWELS_AND_HE and not is_glide and not is_sounded_he:
         return []
     if words[i + 1].surface[:1] not in rule.initial_letters:
         return []
