@@ -569,6 +569,9 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-25** — hamza-izafat after a silent he adds a syllable to a word that ends
   short: سلسلہ is `=--` (user ruling 2026-12-23) and سلسلۂ is `=--x`; legacy
   makes it `=-x`.
+* **C-26** — a waw that carries the izafat itself is a consonant (user ruling
+  2026-12-23): پرتوِ is par-ta-ve, `=-x`. A long waw takes ئے instead; legacy's
+  `==x` stays as an alternative.
 
 ## 14. Golden seed (12 canonical couplets)
 

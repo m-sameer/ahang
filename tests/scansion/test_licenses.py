@@ -41,6 +41,8 @@ def codes(rules: LicenseRules, text: str, *readings: str, known: bool = True) ->
         ("نقشِ پا", ("=", "x"), [{"-x"}, {"x"}]),
         # a silent he that already ends in a short keeps it: sil-si-la-e
         ("سلسلۂ غم", ("=--", "="), [{"=--x"}, {"="}]),
+        # waw under an izafat is a consonant: par-ta-ve; a long waw stays possible
+        ("پرتوِ خور", ("=x", "="), [{"=-x", "==x"}, {"="}]),
         ("راہِ عشق", ("=-", "=-"), [{"=x"}, {"=-"}]),
         ("نوائے دل", ("-=x", "="), [{"-=x"}, {"="}]),
         ("دعاءِ", ("-=",), [{"--x"}]),
@@ -106,3 +108,9 @@ def test_unknown_license_kind_is_rejected(tmp_path: Path) -> None:
     )
     with pytest.raises(MeterDataError, match="poetic-mood"):
         load_license_rules(tmp_path)
+
+
+def test_waw_under_an_izafat_is_first_of_all_a_consonant(rules: LicenseRules) -> None:
+    line = UrduNormalizer().normalize("پرتوِ")
+    options = word_options(line, (WordReading(0, (2, 0), ReadingSource.LEXICON),), rules)
+    assert options[0][0].weights == (2, 1, 0)

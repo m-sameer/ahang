@@ -189,7 +189,10 @@ def _izafat(word: WordToken, i: int, options: list[Option], in_lexicon: bool) ->
             readings = [(X, X)]
         elif bare[-1:] == HE and word.surface[-1] != ZER and weights[-1:] == (S,):
             readings = [(*weights, X)]  # سلسلۂ: the silent he keeps its short
-        elif in_lexicon and bare[-1:] in ("ا", "و") and weights[-1:] != (S,):
+        elif in_lexicon and bare[-1:] == _WAW and weights[-1:] != (S,):
+            # A long waw takes ئے instead, so this one is a consonant (par-ta-ve).
+            readings = [_opens_syllable(weights), (*weights[:-1], L, X)]
+        elif in_lexicon and bare[-1:] == "ا" and weights[-1:] != (S,):
             readings = [(*weights[:-1], L, X)]
         elif in_lexicon and bare[-1:] == "ی" and weights[-1:] != (S,):
             readings = [_opens_syllable(weights), (*weights, X)]

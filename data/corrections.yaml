@@ -1,4 +1,4 @@
-# Corrections to the legacy dictionary, drafted on 2026-12-23 for review.
+# Corrections to the legacy dictionary, drafted and approved by the user on 2026-12-23.
 #
 # How to review: check the marks (or weights) of a word, correct them if needed,
 # and set status to approved or rejected.  A proposed or rejected row changes
@@ -13,279 +13,279 @@ corrections:
   # --- in the dictionary, but wrong
 
   # now سُبْک =-; 18/19 lines break, e.g. ہر چند سبک دست ہوئے بت شکنی میں
-  - {word: سبک, marks: [سَبُک], status: proposed}
+  - {word: سبک, marks: [سَبُک], status: approved}
 
   # now نَزَع -=; 13/13 lines break, e.g. ہوں کشمکشِ نزع میں ہاں جذبِ محبت
-  - {word: نزع, marks: [نَزْع], status: proposed}
+  - {word: نزع, marks: [نَزْع], status: approved}
 
   # now no marks =-; 17/28 lines break, e.g. چاہے جس شکل سے تمثال صفت اس میں در آ
-  - {word: صفت, marks: [صِفَت], status: proposed}
+  - {word: صفت, marks: [صِفَت], status: approved}
 
   # now عَیاں =x; 18/24 lines break, e.g. دل میں جو کچھ ہے منہ سے ہمارے عیاں ہے اب
-  - {word: عیاں, marks: [عَیاں], status: proposed}
+  - {word: عیاں, marks: [عَیاں], status: approved}
 
   # now تَرْبِیَّت ===; 11/12 lines break, e.g. مجھ پہ فیضِ تربیت سے شاہ کے
-  - {word: تربیت, marks: [تَرْبِیَت], status: proposed}
+  - {word: تربیت, marks: [تَرْبِیَت], status: approved}
 
   # now عَظَمَت --=; 10/11 lines break, e.g. عظمتِ دیرینہ کے مِٹتے ہُوئے آثار میں
-  - {word: عظمت, marks: [عَظْمَت], status: proposed}
+  - {word: عظمت, marks: [عَظْمَت], status: approved}
 
   # now رَبَطی --=; 7/7 lines break, e.g. رازِ مکتوب بہ بے ربطیِ عنواں سمجھا
-  - {word: ربطی, marks: [رَبْطی], status: proposed}
+  - {word: ربطی, marks: [رَبْطی], status: approved}
 
   # now کَدُّو =x; 6/6 lines break, e.g. گر نہ باندھے قلزمِ الفت میں سر، جائے کدو
-  - {word: کدو, marks: [کَدو], status: proposed}
+  - {word: کدو, marks: [کَدو], status: approved}
 
   # now ٹھََہر =-; 6/10 lines break, e.g. ٹک ہونٹ ہلا تو بھی کہ اک بات ٹھہر جائے
-  - {word: ٹھہر, marks: [ٹھَہَر], status: proposed}
+  - {word: ٹھہر, marks: [ٹھَہَر, ٹھَہْر], status: approved}
 
   # now چَڑھا =x; 4/4 lines break, e.g. رنگ رو جس کے کبھو منہ نہ چڑھا میں ہی ہوں
-  - {word: چڑھا, marks: [چَڑھا], status: proposed}
+  - {word: چڑھا, marks: [چَڑھا], status: approved}
 
   # now ٹَلّے =x; 4/4 lines break, e.g. آئی اگر بلا تو جگہ سے ٹلے نہیں
-  - {word: ٹلے, marks: [ٹَلے], status: proposed}
+  - {word: ٹلے, marks: [ٹَلے], status: approved}
 
   # now اِسْتادَہ =-=x; 4/4 lines break, e.g. استادہ ہو گئے لبِ دریا پہ جب خیام
-  - {word: استادہ, marks: [اِسْتادَہ], status: proposed}
+  - {word: استادہ, marks: [اِسْتادَہ], status: approved}
 
   # now مُسْلِمانوں =-=x; 4/4 lines break, e.g. مسلمانوں کے میلوں کا ہوا قل
-  - {word: مسلمانوں, marks: [مُسَلْمانوں], status: proposed}
+  - {word: مسلمانوں, marks: [مُسَلْمانوں], status: approved}
 
   # now مُصْطَفَوی =-=-; 4/4 lines break, e.g. اسلام ترا دیس ہے، تُو مصطفوی ہے
-  - {word: مصطفوی, marks: [مُصْطَفَوی], status: proposed}
+  - {word: مصطفوی, marks: [مُصْطَفَوی], status: approved}
 
   # now دَکَّن ==; 4/5 lines break, e.g. معشوق جو اپنا تھا باشندہ دکن کا تھا
-  - {word: دکن, marks: [دَکَن], status: proposed}
+  - {word: دکن, marks: [دَکَن], status: approved}
 
   # now فَخَر -=; 4/5 lines break, e.g. تُو سکندر ہے، مِرا فخر ہے ملنا تیرا
-  - {word: فخر, marks: [فَخْر], status: proposed}
+  - {word: فخر, marks: [فَخْر], status: approved}
 
   # now ذہِْن =; 3/5 lines break, e.g. یہ ذہن و ذکا اس کا تائید ادھر کی ہے
-  - {word: ذہن, marks: [ذِہْن], status: proposed}
+  - {word: ذہن, marks: [ذِہْن], status: approved}
 
   # now حَرْب -=; 2/2 lines break, e.g. نہ وہ کہ حَرب ہے جس کی تمام عیّاری
-  - {word: حرب, marks: [حَرْب], status: proposed}
+  - {word: حرب, marks: [حَرْب], status: approved}
 
   # now no marks -==-; 4/6 lines break, e.g. غوّاصِ محبت کا اﷲ نِگہباں ہو
-  - {word: نگہباں, marks: [نِگَہْباں], status: proposed}
+  - {word: نگہباں, marks: [نِگَہْباں], status: approved}
 
   # now نِگْرانی ==x; 3/4 lines break, e.g. جلوہ مایوس نہیں دل، نگرانی غافل
-  - {word: نگرانی, marks: [نِگَرانی], status: proposed}
+  - {word: نگرانی, marks: [نِگَرانی], status: approved}
 
   # now اِنْہوں =x; 3/5 lines break, e.g. دل ہیں پتھر کے انہوں کے جو وفا کرتے ہیں
-  - {word: انہوں, weights: ['-x'], status: proposed}
+  - {word: انہوں, weights: ['-x'], status: approved}
 
   # now فَوّارَہ -=x; 3/3 lines break, e.g. شوخیٔ بارش سے مہ فوّارۂ سیماب تھا
-  - {word: فوارہ, marks: [فَوّارَہ], status: proposed}
+  - {word: فوارہ, marks: [فَوّارَہ], status: approved}
 
   # now مُؤَذِّن ===; 3/3 lines break, e.g. پچھلے پہر کی کوئل، وہ صبح کی مؤذِّن
-  - {word: مؤذن, marks: [مُؤَذِّن], status: proposed}
+  - {word: مؤذن, marks: [مُؤَذِّن], status: approved}
 
   # now مَشْرَبی =--=; 2/2 lines break, e.g. تغافل مشربی سے ناتمامی بسکہ پیدا ہے
-  - {word: مشربی, marks: [مَشْرَبی], status: proposed}
+  - {word: مشربی, marks: [مَشْرَبی], status: approved}
 
   # now سُرْسُرْی ==-; 2/2 lines break, e.g. سرسری تم جہان سے گذرے
-  - {word: سرسری, marks: [سَرْسَری], status: proposed}
+  - {word: سرسری, marks: [سَرْسَری], status: approved}
 
   # now طامّات =-=-; 2/2 lines break, e.g. تا پھونکیے نہ خرتِ طامات کے تئیں
-  - {word: طامات, marks: [طامات], status: proposed}
+  - {word: طامات, marks: [طامات], status: approved}
 
   # now صَیّام ==-; 2/2 lines break, e.g. ماہِ صیام آیا ہے قصد اعتکاف اب
-  - {word: صیام, marks: [صِیام], status: proposed}
+  - {word: صیام, marks: [صِیام], status: approved}
 
   # now سُرَنْگوں -=x; 2/2 lines break, e.g. ہوا شرمِ تہی دستی سے وہ بھی سرنگوں آخر
-  - {word: سرنگوں, marks: [سَرْنِگوں], status: proposed}
+  - {word: سرنگوں, marks: [سَرْنِگوں], status: approved}
 
   # now پیچَک -=; 2/2 lines break, e.g. پیچکِ مہ، صرفِ چاکِ پردۂ فانوس و بس
-  - {word: پیچک, marks: [پیچَک], status: proposed}
+  - {word: پیچک, marks: [پیچَک], status: approved}
 
   # now آسْتِینوں =--x; 2/2 lines break, e.g. یدِ بیضا لیے بیٹھے ہیں اپنی آستینوں میں
-  - {word: آستینوں, marks: [آسْتِینوں], status: proposed}
+  - {word: آستینوں, marks: [آسْتِینوں], status: approved}
 
   # now no marks =-=-; 2/2 lines break, e.g. پھر سُلا دیتی ہے اُس کو حُکمراں کی ساحری
-  - {word: حکمراں, marks: [حُکْمراں], status: proposed}
+  - {word: حکمراں, marks: [حُکْمراں], status: approved}
 
   # now تمَنَّاؤں =-=x; 2/2 lines break, e.g. دیکھئے ہوتا ہے کس کس کی تمنّاؤں کا خُون
-  - {word: تمناؤں, marks: [تَمَنّاؤں], status: proposed}
+  - {word: تمناؤں, marks: [تَمَنّاؤں], status: approved}
 
   # now فَرَنْگِیانَہ =--=x; 2/2 lines break, e.g. ٹُوٹا ہے ایشیا میں سِحرِ فرنگیانہ
-  - {word: فرنگیانہ, marks: [فَرَنْگِیانَہ], status: proposed}
+  - {word: فرنگیانہ, marks: [فَرَنْگِیانَہ], status: approved}
 
   # now کُجّی =x; 2/3 lines break, e.g. کجی اس کی جو میں جتانے لگا
-  - {word: کجی, marks: [کَجی], status: proposed}
+  - {word: کجی, marks: [کَجی], status: approved}
 
   # now بَرَنْدَہ -=x; 2/3 lines break, e.g. بُرّندہ و صَیقل زدہ و روشن و بَرّاق
-  - {word: برندہ, marks: [بُرَّنْدَہ], status: proposed}
+  - {word: برندہ, marks: [بُرَّنْدَہ, بُرَنْدَہ], status: approved}
 
   # now مانْدَہ =-x; 8/8 lines break, e.g. تغیر آبِ بر جا ماندہ کا پاتا ہے رنگ آخر
-  - {word: ماندہ, marks: [مانْدَہ], status: proposed}
+  - {word: ماندہ, marks: [مانْدَہ], status: approved}
 
   # now مَلّو =x / ==; 3/4 lines break, e.g. ملو ان دنوں ہم سے اک رات جانی
-  - {word: ملو, marks: [مِلو, مَلّو], status: proposed}
+  - {word: ملو, marks: [مِلو, مَلّو], status: approved}
 
   # now حَمّام ==-; 4/6 lines break, e.g. حمام و کبوتر کا بھُوکا نہیں مَیں
-  - {word: حمام, marks: [حَمّام, حَمام], status: proposed}
+  - {word: حمام, marks: [حَمّام, حَمام], status: approved}
 
   # now تَرْس =-; 4/7 lines break, e.g. کیا بد نصیب ہوں مَیں گھر کو ترس رہا ہوں
-  - {word: ترس, marks: [تَرْس, تَرَس], status: proposed}
+  - {word: ترس, marks: [تَرْس, تَرَس], status: approved}
 
   # now کَنْد =-; 5/7 lines break, e.g. “شورِ لیلیٰ کو کہ باز آرایشِ سودا کند
-  - {word: کند, marks: [کُنْد, کُنَد], status: proposed}
+  - {word: کند, marks: [کُنْد, کُنَد], status: approved}
 
   # now بَچّوں =x; 5/8 lines break, e.g. ان مغ بچوں کے کوچے ہی سے میں کیا سلام
-  - {word: بچوں, marks: [بَچّوں, بَچوں], status: proposed}
+  - {word: بچوں, marks: [بَچّوں, بَچوں], status: approved}
 
   # now کُٹّی =x; 2/3 lines break, e.g. مت پوچھ کس طرح سے کٹی رات ہجر کی
-  - {word: کٹی, marks: [کُٹّی, کَٹی], status: proposed}
+  - {word: کٹی, marks: [کُٹّی, کَٹی], status: approved}
 
   # now کوفْت =--; 4/4 lines break, e.g. اب کوفت سے ہجراں کی جہاں تن پہ رکھا ہاتھ
-  - {word: کوفت, weights: ['=-'], status: proposed}
+  - {word: کوفت, weights: ['=-'], status: approved}
 
   # now پوسْت =--; 3/4 lines break, e.g. آب اس کے پوست میں ہے جوں میوۂ رسیدہ
-  - {word: پوست, weights: ['=-'], status: proposed}
+  - {word: پوست, weights: ['=-'], status: approved}
 
   # now دانْت ==; 2/3 lines break, e.g. الغرض اس پہ دانت ہے سب کا
-  - {word: دانت, weights: ['=-'], status: proposed}
+  - {word: دانت, weights: ['=-'], status: approved}
 
   # now دَرْیافْت ==--; 2/2 lines break, e.g. رکھ ہاتھ دل پر میر کے دریافت کر کیا حال ہے
-  - {word: دریافت, weights: ['==-'], status: proposed}
+  - {word: دریافت, weights: ['==-'], status: approved}
 
   # now مِینْہ =-; 2/5 lines break, e.g. رات کا بھی کیا ہی مینہ آیا تھا پر جاتا رہا
-  - {word: مینہ, weights: ['='], status: proposed}
+  - {word: مینہ, weights: ['=', '=-'], status: approved}
 
   # now پِیارا -=x; 2/4 lines break, e.g. غَرض اس قدر یہ نظارہ تھا پیارا
-  - {word: پیارا, weights: ['=x'], status: proposed}
+  - {word: پیارا, weights: ['=x', '-=x'], status: approved}
 
   # now مِہْنْدی =-x; 2/3 lines break, e.g. مہندی لگے قدم سے ہوئے پائمال ہم
-  - {word: مہندی, weights: ['=x'], status: proposed}
+  - {word: مہندی, weights: ['=x'], status: approved}
 
   # now کَنْوَل ==; 2/2 lines break, e.g. چاندنی رات میں مہتاب کا ہم رنگ کنول
-  - {word: کنول, weights: ['-='], status: proposed}
+  - {word: کنول, weights: ['-='], status: approved}
 
   # now سَنْوَر ==; 2/2 lines break, e.g. بگڑے تھے کچھ سنور گئے شاید
-  - {word: سنور, weights: ['-='], status: proposed}
+  - {word: سنور, weights: ['-='], status: approved}
 
   # now سَنْبھالے ==x; 2/2 lines break, e.g. دل سنبھالے کہیں میں کل جو چلا جاتا تھا
-  - {word: سنبھالے, weights: ['-=x'], status: proposed}
+  - {word: سنبھالے, weights: ['-=x'], status: approved}
 
   # --- not in the dictionary, or an empty entry
 
   # not in the dictionary
-  - {word: بحر, marks: [بَحْر], status: proposed}
+  - {word: بحر, marks: [بَحْر], status: approved}
 
   # not in the dictionary
-  - {word: دزد, marks: [دُزْد], status: proposed}
+  - {word: دزد, marks: [دُزْد], status: approved}
 
   # not in the dictionary
-  - {word: زعم, marks: [زَعْم], status: proposed}
+  - {word: زعم, marks: [زَعْم], status: approved}
 
   # not in the dictionary
-  - {word: غنچے, marks: [غُنْچے], status: proposed}
+  - {word: غنچے, marks: [غُنْچے], status: approved}
 
   # not in the dictionary
-  - {word: توسن, marks: [تَوسَن], status: proposed}
+  - {word: توسن, marks: [تَوسَن], status: approved}
 
   # not in the dictionary
-  - {word: بسان, marks: [بَسان], status: proposed}
+  - {word: بسان, marks: [بَسان], status: approved}
 
   # not in the dictionary; 9/9 lines break, e.g. زنگار خوردہ آئنہ یک برگِ تاک ہے
-  - {word: خوردہ, weights: ['=x'], status: proposed}
+  - {word: خوردہ, weights: ['=x'], status: approved}
 
   # not in the dictionary; 7/7 lines break, e.g. کیا جانے دابِ صحبت از خویش رفتگاں کا
-  - {word: خویش, weights: ['=-'], status: proposed}
+  - {word: خویش, weights: ['=-'], status: approved}
 
   # not in the dictionary; 3/4 lines break, e.g. دل سے گئیں نہ باتیں تری پیاری پیاریاں
-  - {word: پیاری, weights: ['=x'], status: proposed}
+  - {word: پیاری, weights: ['=x'], status: approved}
 
   # not in the dictionary; 4/8 lines break, e.g. ہنستے ہو روتے دیکھ کر غم سے
-  - {word: ہنستے, weights: ['=x'], status: proposed}
+  - {word: ہنستے, weights: ['=x'], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. برق ہنستی ہے کہ فرصت کوئی دم ہے ہم کو
-  - {word: ہنستی, weights: ['=x'], status: proposed}
+  - {word: ہنستی, weights: ['=x'], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. مرے آگے نہیں ہنستا تو آ اک صلح کرتا ہوں
-  - {word: ہنستا, weights: ['=x'], status: proposed}
+  - {word: ہنستا, weights: ['=x'], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. مرے رنگِ شکستہ پہ ہنسے ہیں مردماں سارے
-  - {word: ہنسے, weights: ['-x'], status: proposed}
+  - {word: ہنسے, weights: ['-x'], status: approved}
 
   # not in the dictionary; 5/6 lines break, e.g. شوق کا کام کھنچا دور کہ اب مہر مثال
-  - {word: کھنچا, weights: ['-x'], status: proposed}
+  - {word: کھنچا, weights: ['-x'], status: approved}
 
   # not in the dictionary; 2/3 lines break, e.g. خواہش اس حد کو کھنچی آہ کہ بیمار ہوئے
-  - {word: کھنچی, weights: ['-x'], status: proposed}
+  - {word: کھنچی, weights: ['-x'], status: approved}
 
   # not in the dictionary; 3/5 lines break, e.g. کھینچتا ہے جس قدر اتنا ہی کھنچتا جائے ہے
-  - {word: کھنچتا, weights: ['=x'], status: proposed}
+  - {word: کھنچتا, weights: ['=x'], status: approved}
 
   # not in the dictionary; 3/3 lines break, e.g. دل مت گنوا خبر نہ سہی سیر ہی سہی
-  - {word: گنوا, weights: ['-x'], status: proposed}
+  - {word: گنوا, weights: ['-x'], status: approved}
 
   # not in the dictionary; 3/3 lines break, e.g. گر پہنچیں ہم شکستہ دلوں کی بھی باریاں
-  - {word: پہنچیں, weights: ['=x'], status: proposed}
+  - {word: پہنچیں, weights: ['=x'], status: approved}
 
   # not in the dictionary; 3/3 lines break, e.g. رہے نہ کیونکے یہ دل باختہ سدا تنہا
-  - {word: کیونکے, weights: ['=x'], status: proposed}
+  - {word: کیونکے, weights: ['=x'], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. انگریز سمجھتا ہے مسلماں کو گداگر
-  - {word: انگریز, weights: ['==-'], status: proposed}
+  - {word: انگریز, weights: ['==-'], status: approved}
 
   # not in the dictionary; 7/7 lines break, e.g. اک دن کسی مکھّی سے یہ کہنے لگا مکڑا
-  - {word: مکھی, marks: [مَکّھی], status: proposed}
+  - {word: مکھی, marks: [مَکّھی], status: approved}
 
   # not in the dictionary; 6/6 lines break, e.g. یاد رکھیے نازہائے التفاتِ اولیں
-  - {word: اولیں, marks: [اَوَّلیں], status: proposed}
+  - {word: اولیں, marks: [اَوَّلیں], status: approved}
 
   # not in the dictionary; 4/4 lines break, e.g. مانعِ دشت نوردی کوئی تدبیر نہیں
-  - {word: نوردی, marks: [نَوَرْدی], status: proposed}
+  - {word: نوردی, marks: [نَوَرْدی], status: approved}
 
   # not in the dictionary; 4/4 lines break, e.g. حقیقتِ اَبدی ہے مقامِ شبیّری
-  - {word: شبیری, marks: [شَبّیری], status: proposed}
+  - {word: شبیری, marks: [شَبّیری], status: approved}
 
   # not in the dictionary; 4/4 lines break, e.g. باقی کُلَہِ فقر سے تھا ولولۀ حق
-  - {word: ولولہ, marks: [وَلْوَلَہ], status: proposed}
+  - {word: ولولہ, marks: [وَلْوَلَہ], status: approved}
 
   # not in the dictionary; 4/5 lines break, e.g. گھر میرا نہ دِلّی، نہ صفاہاں، نہ سمرقند
-  - {word: سمرقند, weights: ['-=='], status: proposed}
+  - {word: سمرقند, weights: ['-=='], status: approved}
 
   # not in the dictionary; 3/3 lines break, e.g. اب کے ماہِ رمضاں دیکھا تھا پیمانے میں
-  - {word: رمضاں, marks: [رَمَضاں], status: proposed}
+  - {word: رمضاں, marks: [رَمَضاں], status: approved}
 
   # not in the dictionary; 3/4 lines break, e.g. مہیا جس کنے اسباب ملکی اور مالی تھے
-  - {word: مہیا, marks: [مُہَیّا], status: proposed}
+  - {word: مہیا, marks: [مُہَیّا], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. ہے ہے خدا نہ کردہ تجھے بیوفا کہوں
-  - {word: بیوفا, marks: [بیوَفا], status: proposed}
+  - {word: بیوفا, marks: [بیوَفا], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. سیکھے ہیں مہ رخوں کے لیے ہم مصوری
-  - {word: مصوری, marks: [مُصَوِّری], status: proposed}
+  - {word: مصوری, marks: [مُصَوِّری], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. مملکتِ کمال میں ایک امیرِ نامور
-  - {word: نامور, marks: [نامْوَر], status: proposed}
+  - {word: نامور, marks: [نامْوَر], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. اپنے سُکاّنِ کُہن کی خاک کا دلدادہ ہے
-  - {word: سکان, marks: [سُکّان], status: proposed}
+  - {word: سکان, marks: [سُکّان], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. کہ بجلی کے چراغوں سے ہے اس جوہر کی برّاقی
-  - {word: براقی, marks: [بَرّاقی], status: proposed}
+  - {word: براقی, marks: [بَرّاقی], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. میری نگاہ سے خلل تیری تجلّیات میں
-  - {word: تجلیات, marks: [تَجَلِّیات], status: proposed}
+  - {word: تجلیات, marks: [تَجَلِّیات], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. مکے گیا مدینے گیا کربلا گیا
-  - {word: مکے, marks: [مَکّے], status: proposed}
+  - {word: مکے, marks: [مَکّے], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. موج زنی ہے میر فلک تک ہر لجہ ہے طوفاں زا
-  - {word: لجہ, marks: [لُجَّہ], status: proposed}
+  - {word: لجہ, marks: [لُجَّہ], status: approved}
 
   # not in the dictionary; 2/2 lines break, e.g. غفلت متاعِ کفۂ میزانِ عدل ہوں
-  - {word: کفہ, marks: [کَفَّہ], status: proposed}
+  - {word: کفہ, marks: [کَفَّہ], status: approved}
 
   # not in the dictionary; 3/3 lines break, e.g. مَیں نے چاقو تجھ سے چھِینا ہے تو چِلّاتا ہے تُو
-  - {word: چلاتا, marks: [چَلاتا, چِلّاتا], status: proposed}
+  - {word: چلاتا, marks: [چَلاتا, چِلّاتا], status: approved}
 
   # not in the dictionary; 2/4 lines break, e.g. صبح شگفتہ گل جو ہوئے تم سب نے کیا نظارا آج
-  - {word: نظارا, marks: [نَظّارا, نَظارا], status: proposed}
+  - {word: نظارا, marks: [نَظّارا, نَظارا], status: approved}
 
   # not in the dictionary; 6/12 lines break, e.g. تھی عشق کی وہ ابتدا جو موج سی اٹھی کبھو
-  - {word: اٹھی, marks: [اُٹھی, اُٹّھی], status: proposed}
+  - {word: اٹھی, marks: [اُٹھی, اُٹّھی], status: approved}
