@@ -43,7 +43,7 @@ packages = ["src/aruuz"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = ["tests/golden"]
+extend-exclude = ["tests/golden", "prichett_golden.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]

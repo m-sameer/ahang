@@ -19,3 +19,6 @@ dist/
 # Local artifacts (keep golden JSONL in version control, not these)
 *.log
 logs/
+
+# Pages cached by prichett_golden.py
+.pritchett_cache/
