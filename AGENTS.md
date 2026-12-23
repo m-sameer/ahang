@@ -15,7 +15,7 @@ behavioral oracle** — never modify it. Its behavior is frozen in
 |---|---|---|
 | 1 | Audit, `LEGACY_SPEC.md`, scaffold, core contracts (`models.py`, `protocols.py`, `ScoringConfig`), baseline exporter, golden eval loop | **done — contract signed off 2026-12-23** |
 | 2 | `data/` YAML (arkan-e-asli, usul, zihafat, buhur, licenses) → deterministic trie/WFST compilation at startup; read-only SQLite lexicon (`aruuz_nigar.db`, replaces `kafiya_index.pkl`); `aruuz/scansion` engine; parity vs baseline | **done — signed off 2026-12-23** |
-| 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | **built 2026-12-23 — awaiting user review** |
+| 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | **done — signed off 2026-12-23** |
 | 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio + SSE, in-process) | planned |
 
 ## Architecture (hexagonal)
