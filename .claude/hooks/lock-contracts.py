@@ -11,6 +11,7 @@ PROTECTED = {
     "src/aruuz/core/models.py",
     "src/aruuz/core/protocols.py",
     "tests/golden/pritchett.jsonl",
+    "tests/golden/qafiya.jsonl",
 }
 
 project_dir = Path(os.environ.get("CLAUDE_PROJECT_DIR", ".")).resolve()

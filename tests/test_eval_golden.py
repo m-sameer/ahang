@@ -74,8 +74,16 @@ def test_the_pritchett_set_is_locked() -> None:
     )
 
 
+def test_the_qafiya_set_is_locked() -> None:
+    body = (ROOT / "tests" / "golden" / "qafiya.jsonl").read_bytes()
+    assert hashlib.sha256(body).hexdigest() == (
+        "5750c21975d4371adc8f06bd7185a03eca3a2bf72cb29c1152024d8f512be6ff"
+    )
+
+
 def test_the_edit_hook_guards_the_golden_files() -> None:
-    for name in ("tests/golden/pritchett.jsonl", "src/aruuz/core/models.py"):
+    golden = ("tests/golden/pritchett.jsonl", "tests/golden/qafiya.jsonl")
+    for name in (*golden, "src/aruuz/core/models.py"):
         run = subprocess.run(
             [sys.executable, str(ROOT / ".claude/hooks/lock-contracts.py")],
             input=json.dumps({"tool_input": {"file_path": str(ROOT / name)}}),

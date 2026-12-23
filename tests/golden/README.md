@@ -40,7 +40,7 @@
   generated from her transliteration, and where a meter has several forms the
   form was chosen by scansion; `note` says so.
 
-* `qafiya.jsonl` — test set for the rhyme engine, built by
+* `qafiya.jsonl` — **locked** like the Pritchett set; test set for the rhyme engine, built by
   `scripts/build_qafiya_set.py`: the rhyming lines of 510 ghazals of Ghalib and
   Mir, with `radif`, `qafiyas` and `vowels` (the short vowel before the last
   letter, "" if it is long or unclear) read off Pritchett's transliteration.

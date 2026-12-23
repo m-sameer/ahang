@@ -16,7 +16,7 @@ behavioral oracle** — never modify it. Its behavior is frozen in
 | 1 | Audit, `LEGACY_SPEC.md`, scaffold, core contracts (`models.py`, `protocols.py`, `ScoringConfig`), baseline exporter, golden eval loop | **done — contract signed off 2026-12-23** |
 | 2 | `data/` YAML (arkan-e-asli, usul, zihafat, buhur, licenses) → deterministic trie/WFST compilation at startup; read-only SQLite lexicon (`aruuz_nigar.db`, replaces `kafiya_index.pkl`); `aruuz/scansion` engine; parity vs baseline | **done — signed off 2026-12-23** |
 | 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | **done — signed off 2026-12-23** |
-| 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio, or HTTP on 127.0.0.1; in-process) | **built, awaiting sign-off** |
+| 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio, or HTTP on 127.0.0.1; in-process) | **done — signed off 2026-12-23** |
 
 ## Architecture (hexagonal)
 
@@ -59,7 +59,8 @@ as of 2026-12-23 (Phase 1). Any change requires:
 2. a note in `docs/LEGACY_SPEC.md` if it affects the legacy cross-reference,
 3. explicit user sign-off before the change is made.
 
-`tests/golden/pritchett.jsonl` is locked the same way. A change to it needs
+`tests/golden/pritchett.jsonl` and `tests/golden/qafiya.jsonl` are locked the
+same way. A change to either needs
 the user's sign-off, a row below and the new checksum in
 `tests/test_eval_golden.py`.
 
@@ -71,6 +72,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-23 | `MeterCandidate.word_weights` added (default `()`): the weights each word has in that candidate, so adapters can show them without prosody logic. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | Phase 4 qafiya: `QafiyaFaultKind` + `GHULU`, and every fault described as in the manuals; new `QafiyaNoteKind`, `QafiyaNote`, `QafiyaWord` (spans, vowel); `KafiyaResult` + `words`, `notes`, and `kind` / `anatomy` may be `None` (no qafiya); `KafiyaMatcher`: the qafiya is the word before the radif, not the final token. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `tests/golden/pritchett.jsonl` added as the golden dataset and locked (SHA-256 `b4aa1d98…`). | Mohammad Sameer — 2026-12-23 |
+| 2026-12-23 | `tests/golden/qafiya.jsonl` (510 ghazals) locked (SHA-256 `5750c219…`). | Mohammad Sameer — 2026-12-23 |
 
 ## Terminology
 
@@ -101,7 +103,7 @@ Classical terminology is the source of truth:
   2026-12-23): 10,498 lines of Ghalib and Mir with the meter Frances
   Pritchett gives each ghazal. Never edit or regenerate it without the
   user's say-so; the edit hook blocks it and a test pins its SHA-256.
-* `tests/golden/qafiya.jsonl` — radif, qafiya word and vowel of 510 ghazals,
+* `tests/golden/qafiya.jsonl` — **LOCKED** (user, 2026-12-23): radif, qafiya word and vowel of 510 ghazals,
   **machine-generated** by `scripts/build_qafiya_set.py` from the
   transliteration in `pritchett.jsonl`; `qafiya_baseline.jsonl` is the
   legacy verdict on them (`scripts/export_legacy_qafiya.py`). Never hand-edit.

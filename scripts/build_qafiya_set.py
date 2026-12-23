@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build ``tests/golden/qafiya.jsonl`` from the locked Pritchett set.
 
+The result is locked too: a run that changes it needs the user's sign-off.
+
 One object per ghazal: its rhyming lines, the radif, the qafiya word of each
 line and, where the transliteration shows one, the short vowel before the last
 letter of that word.  Radif and vowel come from Pritchett's transliteration in

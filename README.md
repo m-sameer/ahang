@@ -7,7 +7,7 @@ This is a rewrite of the legacy `aruuz-nigar` engine (kept read-only at
 `../aruuz-nigar`). The behavioral contract of the legacy engine is frozen in
 [`docs/LEGACY_SPEC.md`](docs/LEGACY_SPEC.md).
 
-## Status: Phase 4 (rhyme engine and MCP server), awaiting sign-off
+## Status: Phase 4 (rhyme engine and MCP server), signed off
 
 - `src/aruuz/core/` — frozen models, protocols, `ScoringConfig` (locked)
 - `docs/LEGACY_SPEC.md` — full legacy behavior spec
