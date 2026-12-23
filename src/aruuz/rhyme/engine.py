@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 
@@ -18,7 +19,7 @@ from aruuz.core import (
     QafiyaNoteKind,
     QafiyaWord,
 )
-from aruuz.scansion.letters import IZAFAT_MARKS, SHORT_VOWEL_MARKS, strip_marks
+from aruuz.scansion.letters import IZAFAT_MARKS, SHORT_VOWEL_MARKS, final_marks, strip_marks
 from aruuz.scansion.spelling import marked_weights, spelling_readings
 
 from .data import QafiyaData
@@ -27,6 +28,10 @@ from .radif import Ending, Word, find_radifs, split_ending, words_of
 from .scheme import Form, rhyming_groups
 
 Spellings = Callable[[str], tuple[str, ...]]
+
+# Heads a diagnostic: another vowel before a sakin rawi (پر / کافر).  The poets
+# allow it, so it is no fault (user ruling 2026-12-23).
+TAWJIH = "sinad-e-tawjih"
 
 
 @dataclass(frozen=True)
@@ -61,6 +66,7 @@ class _Cut:
     reference: Profile
     profiles: tuple[Profile, ...]
     faults: tuple[QafiyaFaultKind | None, ...]
+    tawjih: tuple[bool, ...]  # rhymes, but with another vowel before the rawi
 
     @property
     def agreeing(self) -> int:
@@ -97,7 +103,13 @@ class UrduQafiyaEngine:
         if radif:
             return split_ending(words_of(lines[0]), radif).word is not None
         together = self.analyze([lines[0], *lines[1::2]])
-        return together.anatomy is not None and all(f.line_b != 0 for f in together.faults)
+        if together.anatomy is None or any(f.line_b == 0 for f in together.faults):
+            return False
+        # Without a radif one shared letter may be chance: the vowel has to agree.
+        vowels = [w.vowel for w in together.words]
+        usual = Counter(v for v in vowels if v).most_common(1)
+        is_free = together.kind is KafiyaKind.MUTLAQ or not vowels[0]
+        return is_free or vowels[0] == usual[0][0]
 
     # --- one set of rhyming lines ----------------------------------------------
 
@@ -119,7 +131,7 @@ class UrduQafiyaEngine:
         missing = sum(n.kind is QafiyaNoteKind.RADIF_MISSING for n in result.notes)
         most = max(map(qafiyas.count, qafiyas))
         same = most > 2 and most >= self._data.radif_share * len(qafiyas)
-        return len(result.faults) + missing + same
+        return len(result.faults) + len(result.diagnostics) + missing + same
 
     def _analyze(self, texts: Sequence[Sequence[Word]], radif: tuple[str, ...]) -> KafiyaResult:
         endings = [split_ending(text, radif) for text in texts]
@@ -151,6 +163,7 @@ class UrduQafiyaEngine:
             kind=self._kind(found, cut),
             anatomy=_shared(_anatomy(cut.reference, cut.ending, shown), agreeing),
             is_valid=not faults and not missing,
+            diagnostics=_advice(found, cut),
             faults=faults,
             words=tuple(
                 QafiyaWord(f.line, f.word.surface, f.word.span, f.ending.radif, a, p.vowel)
@@ -227,8 +240,13 @@ class UrduQafiyaEngine:
         def fault(p: Profile, reference: Profile) -> QafiyaFaultKind | None:
             return self._fault(p, reference, has_vasl=bool(ending))
 
-        def agreeing(reference: Profile) -> int:
-            return sum(any(fault(p, reference) is None for p in ps) for ps in choices)
+        def tawjih(p: Profile, reference: Profile) -> bool:
+            return not ending and _other_tawjih(p, reference)
+
+        def agreeing(reference: Profile) -> tuple[int, int]:
+            fits = [[p for p in ps if fault(p, reference) is None] for ps in choices]
+            same = [any(not tawjih(p, reference) for p in ps) for ps in fits]
+            return sum(map(bool, fits)), sum(same)
 
         # The rhyme is what most words share; a fully known word says most.
         reference = max(
@@ -239,11 +257,18 @@ class UrduQafiyaEngine:
                 p.before is not Before.UNKNOWN,
             ),
         )
+        # Of the ways to say a word, the one that rhymes best (دَہْر, دَہَر).
         chosen = [
-            next((p for p in ps if fault(p, reference) is None), ps[0]) for ps in choices
+            min(ps, key=lambda p: (fault(p, reference) is not None, tawjih(p, reference)))
+            for ps in choices
         ]
+        faults = tuple(fault(p, reference) for p in chosen)
         return _Cut(
-            ending, reference, tuple(chosen), tuple(fault(p, reference) for p in chosen)
+            ending,
+            reference,
+            tuple(chosen),
+            faults,
+            tuple(f is None and tawjih(p, reference) for p, f in zip(chosen, faults, strict=True)),
         )
 
     def _profiles(self, found: _Found, ending: str) -> Iterator[Profile]:
@@ -275,11 +300,10 @@ class UrduQafiyaEngine:
             has_vasl and {a.before, b.before} == {Before.QAID, Before.SHORT_VOWEL}
         ):
             return QafiyaFaultKind.SINAD
-        # Before a rawi that vasl sets moving, the short vowel is free.
-        free = has_vasl and a.before not in (Before.RIDF, Before.QAID)
-        if a.vowel and b.vowel and a.vowel != b.vowel and not free:
-            return QafiyaFaultKind.IQWA
-        return None
+        # The vowel before the ridf or the qaid (hazw).  The one before the rawi
+        # itself is no fault: see TAWJIH.
+        is_hazw = a.before is b.before and a.before in (Before.RIDF, Before.QAID)
+        return QafiyaFaultKind.SINAD if is_hazw and _vowels_differ(a, b) else None
 
     def _before(self, p: Profile) -> tuple[Before, str, str, str]:
         sound = self._data.sound_of
@@ -300,7 +324,7 @@ class UrduQafiyaEngine:
             if kind is not None
         ]
         # An izafat is often left unwritten, so only a stray one is a sign.
-        carried = [f.word.surface[-1:] in IZAFAT_MARKS for f in found]
+        carried = [_is_moving(f.word.surface) for f in found]
         if not cut.ending and 2 * sum(carried) < len(carried):
             model = found[carried.index(False)]
             faults += [
@@ -313,9 +337,27 @@ class UrduQafiyaEngine:
                 for f, c in zip(found, carried, strict=True)
                 if c
             ]
+        faults += self._iqwa(found, cut)
         if not cut.ending and not faults:
             faults += self._ita(found)
         return tuple(faults)
+
+    @staticmethod
+    def _iqwa(found: Sequence[_Found], cut: _Cut) -> list[QafiyaFault]:
+        """Another vowel on a moving rawi (majra), where the text writes it."""
+        after = len(units_of(cut.ending))
+        marked = [(f, units_of(f.word.surface)[-1 - after].vowel) for f in found]
+        marked = [(f, vowel) for f, vowel in marked if vowel]
+        return [
+            QafiyaFault(
+                QafiyaFaultKind.IQWA,
+                marked[0][0].line,
+                f.line,
+                f"{marked[0][0].word.surface} / {f.word.surface}",
+            )
+            for f, vowel in marked[1:]
+            if vowel != marked[0][1]
+        ]
 
     def _ita(self, found: Sequence[_Found]) -> list[QafiyaFault]:
         """A matla of two words that rhyme only by the suffix they share."""
@@ -331,7 +373,9 @@ class UrduQafiyaEngine:
                 stems = [w.word.bare.removesuffix(suffix) for w in (a, b)]
                 if stems[0] == a.word.bare or stems[1] == b.word.bare:
                     continue
-                if not all(len(units_of(s)) > 2 and self._lexicon.lookup(s) for s in stems):
+                # زن is stem enough for a plural; before a suffix so little is chance
+                shortest = 2 if kind is QafiyaFaultKind.SHAYGAN else 3
+                if not all(len(units_of(s)) >= shortest and self._lexicon.lookup(s) for s in stems):
                     continue
                 if kind is QafiyaFaultKind.SHAYGAN and any(map(self._is_one_word, (a, b))):
                     continue
@@ -341,10 +385,19 @@ class UrduQafiyaEngine:
         return []
 
     def _is_one_word(self, found: _Found) -> bool:
-        """انساں is in the dictionary as such; it is no plural of انس."""
+        """انساں is in the dictionary as such; it is no plural of انس.
+
+        Some plurals are there too: the dictionary says so of زنان, and what it
+        does not say (مردان) or says of a root (ارکان) is declared.
+        """
         bare = found.word.bare
         full = f"{bare[:-1]}ن" if bare.endswith("ں") else bare
-        return any(self._lexicon.lookup(w) is not None for w in (bare, full))
+        if full in self._data.ita.listed_plurals:
+            return False
+        entries = [e for w in (bare, full) if (e := self._lexicon.lookup(w)) is not None]
+        if full.endswith("ان") and full not in self._data.ita.not_plural:
+            return bool(entries) and not any(e.is_plural for e in entries)
+        return bool(entries)
 
     def _notes(self, found: Sequence[_Found], cut: _Cut) -> list[QafiyaNote]:
         notes: list[QafiyaNote] = []
@@ -369,8 +422,35 @@ class UrduQafiyaEngine:
             joined = (Unit(cut.reference.rawi), *units_of(cut.ending))
             moving = cut.reference.before is not Before.NOTHING and is_long_vowel(joined, 1)
         else:
-            moving = 2 * sum(f.word.surface[-1:] in IZAFAT_MARKS for f in found) > len(found)
+            moving = 2 * sum(_is_moving(f.word.surface) for f in found) > len(found)
         return KafiyaKind.MUTLAQ if moving else KafiyaKind.MUQAYYAD
+
+
+def _is_moving(surface: str) -> bool:
+    """Whether the last letter carries a written vowel, as before an izafat."""
+    return surface[-1:] in IZAFAT_MARKS or not SHORT_VOWEL_MARKS.isdisjoint(final_marks(surface))
+
+
+def _vowels_differ(a: Profile, b: Profile) -> bool:
+    return bool(a.vowel and b.vowel) and a.vowel != b.vowel
+
+
+def _other_tawjih(a: Profile, b: Profile) -> bool:
+    """Whether the vowels right before the rawi differ."""
+    apart = (Before.RIDF, Before.QAID)
+    return a.before not in apart and b.before not in apart and _vowels_differ(a, b)
+
+
+def _advice(found: Sequence[_Found], cut: _Cut) -> tuple[str, ...]:
+    if True not in cut.tawjih:
+        return ()
+    rows = list(zip(found, cut.faults, cut.tawjih, strict=True))
+    model = next(f for f, fault, other in rows if fault is None and not other)
+    return tuple(
+        dict.fromkeys(
+            f"{TAWJIH}: {model.word.surface} / {f.word.surface}" for f, _, other in rows if other
+        )
+    )
 
 
 def _no_conflict(written: Sequence[Unit], known: Sequence[Unit]) -> bool:

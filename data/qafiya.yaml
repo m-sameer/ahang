@@ -25,6 +25,14 @@ endings: [ا, ی, ے, و, تا, تے, تی, نا, نے, نی, یا, ئے, ئی, 
 ita:
   suffix: [مند, گر, گار, دار, ستان, ستاں, ناک, وار, بان, باں, گاہ, زار, کدہ, خانہ]
   plural: [ان, اں, ات]
+  # A dictionary word in ان counts as a plural only if the dictionary marks it as
+  # one (زنان).  These are plurals that it does not mark,
+  listed_plurals: [
+    مردان, پیران, راویان, لازمان, مالکان, مطربان, معاندان, معلمان, مقربان, ملازمان,
+    موبدان, موجدان, موظفان, نوابان
+  ]
+  # and these it marks, though the ان belongs to the root.
+  not_plural: [ارکان, ایشان]
 
 # Pronunciations that the dictionary lacks and that only matter for rhyme.
 marks:

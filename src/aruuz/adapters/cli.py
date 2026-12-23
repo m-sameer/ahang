@@ -170,6 +170,8 @@ def _show_qafiya(found: PoemQafiya) -> None:
         for fault in result.faults:
             pair = f"lines {numbers[fault.line_a]} and {numbers[fault.line_b]}"
             typer.echo(f"  fault: {fault.kind.value} ({fault.detail}), {pair}")
+        for advice in result.diagnostics:
+            typer.echo(f"  permitted: {advice}")
         for note in result.notes:
             typer.echo(f"  note: {note.kind.value} {note.detail}, line {numbers[note.line]}")
 

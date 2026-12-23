@@ -12,6 +12,9 @@
   {% for fault in group.faults %}<li><mark>{{ fault.name }}</mark>: {{ fault.words }} <span class="note">{{ fault.meaning }}، مصرع {{ fault.lines[0] | urdu }} اور {{ fault.lines[1] | urdu }}</span></li>{% endfor %}
 </ul>
 {% endif %}
+{% for name, words in group.advice %}
+<p class="note">{{ name }}: {{ words }}</p>
+{% endfor %}
 {% for name, places in group.notes %}
 <p class="note">{{ name }}: {% for line, word in places %}{% if word %}{{ word }}، {% endif %}مصرع {{ line | urdu }}{% if not loop.last %}؛ {% endif %}{% endfor %}</p>
 {% endfor %}

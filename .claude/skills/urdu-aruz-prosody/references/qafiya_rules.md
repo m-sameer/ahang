@@ -47,12 +47,21 @@ qafiya. The v2 contract models them as `QafiyaFaultKind`:
 
 * `ITA` — the matla rhymes only by repeating a suffix (درد مند / حاجت مند).
   The hidden kind (دانا / بینا) is not detected.
-* `SHAYGAN` — ita with a plural ending (user ruling 2026-12-23).
-* `SINAD` — the ridf or the qaid differs (نار / نور, صبر / قہر).
-* `IQWA` — the vowel before the rawi differs. Once vasl sets the rawi
-  moving, that vowel is free.
+* `SHAYGAN` — ita with a plural ending (یاراں / رنداں, مردان / زنان). A word
+  whose ان belongs to the root (میدان, زندان) is no plural; plurals that the
+  dictionary does not mark are listed in `data/qafiya.yaml`.
+* `SINAD` — the ridf or the qaid differs (نار / نور, صبر / قہر), or the vowel
+  before it (hazw: جَست / جُست).
+* `IQWA` — the vowel *on* a mutlaq rawi differs (majra). It shows only where the
+  text writes that vowel.
 * `IKFA` — the rawi itself differs (کتاب / آپ).
 * `GHULU` — the rawi is sakin in one line and mutaharrik in another.
+
+**Tawjih** — the vowel before a muqayyad rawi. If only that differs (پر / کافر),
+the qafiya is valid and `diagnostics` says `sinad-e-tawjih: پر / کافر` (user
+ruling 2026-12-23). Before a mutlaq rawi it is free. A word with several
+pronunciations (دَہْر, دَہَر) rhymes with any of them; never add one to the
+dictionary to silence a fault.
 
 Taʿaddi is left out (user ruling 2026-12-23). Not faults but notes
 (`QafiyaNoteKind`): letters of one sound (س / ص), qafiya-e-mamula, a repeated

@@ -30,6 +30,7 @@ class GroupView:
     letters: tuple[tuple[str, str], ...]  # name, letter
     faults: tuple[FaultView, ...]
     notes: tuple[tuple[str, tuple[tuple[int, str], ...]], ...]  # what, (line, word)
+    advice: tuple[tuple[str, str], ...]  # what is permitted but odd, the words
 
     @property
     def rawi(self) -> str:
@@ -90,7 +91,14 @@ def _group(group: RhymeGroup) -> GroupView:
             for f in result.faults
         ),
         notes=_notes(result, numbers),
+        advice=_advice(result),
     )
+
+
+def _advice(result: KafiyaResult) -> tuple[tuple[str, str], ...]:
+    """What is permitted but worth knowing: its name and the words."""
+    parts = (d.partition(": ") for d in result.diagnostics)
+    return tuple((labels.ADVICE[name], words) for name, _, words in parts if name in labels.ADVICE)
 
 
 def _notes(

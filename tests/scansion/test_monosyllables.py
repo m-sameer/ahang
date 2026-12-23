@@ -13,7 +13,7 @@ from aruuz.scansion.licenses import Option, load_license_rules, word_options
 DATA = Path(__file__).resolve().parents[2] / "data"
 CONFIG = ScoringConfig()
 FLEXIBLE = "وہ یہ تو جو میں کا کے کی کو سے نے سا سی بھی ہی یوں دو ہے ہیں ہو ہوں تھا تھی تھے تھیں"
-LONG = "تا گو یا جا رو مے طے آ اے واں یاں ہاں ماں جاں خوں خود خوش کیوں جیوں تیوں"
+LONG = "تا گو یا جا رو مے طے پے ضو آ اے واں یاں ہاں ماں جاں خوں خود خوش کیوں جیوں تیوں"
 CLOSED = "کچھ دکھ سکھ بھر پھر گھر رکھ چکھ پھل کھل"
 
 
@@ -110,6 +110,23 @@ def test_a_glide_is_carried_over_to_an_alif(stack: ScansionStack, word: str) -> 
 def test_a_plain_long_vowel_is_not_carried_over(stack: ScansionStack, word: str) -> None:
     for option in options(stack, f"{word} آشام"):
         assert LicenseKind.WORD_GRAFTING not in {u.kind for u in option.licenses}
+
+
+@pytest.mark.parametrize(
+    ("raw", "slug"),
+    [
+        # mund, closed: another word than the suffix mand
+        ("مند گئیں کھولتے ہی کھولتے آنکھیں غالب", "ramal_musamman_makhbun_mahzuf"),
+        ("یورپ کی غلامی پہ رضا مند ہوا تُو", "hazaj_musamman_akhrab_makfuf_mahzuf"),
+        ("گتھی مہتاب سے اٹھتی تھی لہر پانی میں", "ramal_musamman_makhbun_mahzuf"),
+        ("چاروں طرف سے جنگل جلتا دہر دہر تھا", "mudari_musamman_akhrab"),
+        ("عشق کی چوٹیں پے در پے جو اٹھائی گئیں گھائل ہے دل", "hindi_mutaqarib_musamman_mudaaf"),
+    ],
+)
+def test_lines_of_the_ruled_words(stack: ScansionStack, raw: str, slug: str) -> None:
+    best = stack.engine.scan(raw, CONFIG).dominant
+    assert best is not None
+    assert best.meter.slug == slug
 
 
 def test_mai_asham(stack: ScansionStack) -> None:

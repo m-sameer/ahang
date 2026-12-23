@@ -7,7 +7,8 @@
 # marks:   the word with its short vowels; the engine works out the weights.
 #          Several spellings are several readings, the usual one first.
 # weights: only where marks cannot say it: "=" long, "-" short, "x" flexible,
-#          read from the start of the word.
+#          read from the start of the word.  With marks beside them, the marks
+#          only give the sound.
 corrections:
 
   # --- in the dictionary, but wrong
@@ -309,46 +310,43 @@ corrections:
   - {word: منڈا, marks: [مُن٘ڈا], status: approved}
   - {word: مندی, marks: [مَنْدی, مُن٘دی], status: approved}
 
-  # --- from the qafiya check (Phase 4): the rhyme shows how the poet said the word
+  # --- from the qafiya check (Phase 4), as the user ruled on 2026-12-23: only
+  # pronunciations that exist, none made up to silence a fault of rhyme
 
-  # rhymed with پر, ساغر (ghalib 110) and with گھر (mir 731); now only کافِر
-  - {word: کافر, marks: [کافِر, کافَر], status: proposed}
+  # rejected: کافِر and صاحِب have a zer, whatever they rhyme with
+  - {word: کافر, marks: [کافِر, کافَر], status: rejected}
+  - {word: صاحب, marks: [صاحِب, صاحَب], status: rejected}
 
-  # rhymed with رب, لب (ghalib 203); now only صاحِب
-  - {word: صاحب, marks: [صاحِب, صاحَب], status: proposed}
+  # both are attested; the usual one first
+  - {word: معدن, marks: [مَعْدِن, مَعْدَن], status: approved}
+  - {word: دہر, marks: [دَہْر, دَہَر], status: approved}
+  - {word: لہر, marks: [لَہَر, لَہْر], status: approved}
+  - {word: عطر, marks: [عِطْر, عِطَر], status: approved}
 
-  # rhymed with آہن, گلشن (ghalib 120); now only مَعْدِن
-  - {word: معدن, marks: [مَعْدِن, مَعْدَن], status: proposed}
+  # other words of the same letters: خُم a wine jar, پُل a bridge
+  - {word: خم, marks: [خَم, خُم], status: approved}
+  - {word: پل, marks: [پَل, پِل, پُل], status: approved}
 
-  # rhymed with پر, سر, گھر (mir 700); now only دَہْر =-
-  - {word: دہر, marks: [دَہْر, دَہَر], status: proposed}
+  # the same, for review: what is added is the last one
+  # غُل, an uproar; now غَل, غِلّ
+  - {word: غل, marks: [غَل, غِلّ, غُل], status: proposed}
+  # چَل, the stem of چلنا; now چِل, چُل
+  - {word: چل, marks: [چِل, چُل, چَل], status: proposed}
+  # جھِل, rhymed with مل (mir 1567); now جھَل
+  - {word: جھل, marks: [جھَل, جھِل], status: proposed}
 
-  # rhymed with سحر, تر (mir 874); now only لَہْر =-
-  - {word: لہر, marks: [لَہْر, لَہَر], status: proposed}
+  # was weighed only =, which is right for مُند (مند گئیں کھولتے ہی کھولتے آنکھیں)
+  - {word: مند, marks: [مَنْد, مُنْد], weights: ["=-", "="], status: approved}
 
-  # rhymed with ادھر (mir 946); now only عِطْر =-
-  - {word: عطر, marks: [عِطْر, عِطَر], status: proposed}
+  # not in the dictionary and guessed as ==x; weighed like پہنچتے.  Breaks
+  # ہم تک نہیں پہنچتی گل کی خبر عطر کچھ (mir 946)
+  - {word: پہنچتی, weights: ["-=x", "-=-x"], status: proposed}
+  - {word: پہنچتا, weights: ["-=x", "-=-x"], status: proposed}
 
-  # rhymed with تظلم, ترحم (mir 6); now only خَم (a bend), not خُم (a wine jar)
-  - {word: خم, marks: [خَم, خُم], status: proposed}
-
-  # rhymed with گُل-like words (mir 17); now غَل, غِلّ and پَل, پِل
-  - {word: غل, marks: [غُل], status: proposed}
-  - {word: پل, marks: [پَل, پُل], status: proposed}
-
-  # rhymed with zabar (mir 39); now only چِل, چُل
-  - {word: چل, marks: [چَل], status: proposed}
-
-  # rhymed with مل (mir 1567); now only جھَل
-  - {word: جھل, marks: [جھِل, جھَل], status: proposed}
-
-  # rhymed with پسند, گزند (ghalib 2); now مَنْد but weighed = instead of =-
-  - {word: مند, marks: [مَنْد], status: proposed}
-
-  # now پھَلْانگ -==, طَلْبی, نَزاکْت: marks that no one says
-  - {word: پھلانگ, marks: [پھَلانگ], status: proposed}
-  - {word: طلبی, marks: [طَلَبی], status: proposed}
-  - {word: نزاکت, marks: [نَزاکَت], status: proposed}
+  # were پھَلْانگ, طَلْبی, نَزاکْت: marks that no one says
+  - {word: پھلانگ, marks: [پھَلانگ], status: approved}
+  - {word: طلبی, marks: [طَلَبی], status: approved}
+  - {word: نزاکت, marks: [نَزاکَت], status: approved}
 
   # --- words of one syllable, by the user's specification of 2026-12-23
 
@@ -364,6 +362,8 @@ corrections:
   - {word: اے, weights: ["="], status: approved}
   - {word: ہاں, weights: ["="], status: approved}
   - {word: ماں, weights: ["="], status: approved}
+  - {word: پے, marks: [پَے], weights: ["="], status: approved}
+  - {word: ضو, marks: [ضَو], weights: ["="], status: approved}
   # not in the dictionary, were x
   - {word: جاں, weights: ["="], status: approved}
   - {word: خوں, weights: ["="], status: approved}

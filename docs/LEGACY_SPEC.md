@@ -593,7 +593,7 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-29** — the legacy dictionary counts the silent lam before a sun letter
   (دارُالشِّفا as ==--x). The v2 builder drops it, which corrects 584 entries.
 * **C-30** — words of one syllable (user specification 2026-12-23): جا, رو, مے,
-  طے, اے, ہاں, ماں are always long (legacy: flexible), کہ, نہ, پہ are long only by
+  طے, اے, ہاں, ماں, پے, ضو are always long (legacy: flexible), کہ, نہ, پہ are long only by
   ishba, and کیا "did" is `-x`. Where two meters fit equally well and are equally
   common, v2 takes the one that shortens fewer final vowels of longer words.
 * **C-31** — rulings of the user, 2026-12-23. A word that ends in a consonant y or

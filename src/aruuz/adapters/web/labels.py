@@ -12,7 +12,7 @@ from aruuz.core import (
 )
 
 from ..analysis import Agreement
-from ..bootstrap import Form
+from ..bootstrap import TAWJIH, Form
 from ..golden import Outcome
 
 LICENSES = {
@@ -77,8 +77,8 @@ LETTERS = {  # in the order they stand in the word
 FAULTS = {
     QafiyaFaultKind.ITA: ("ایطا", "مطلع کے دونوں قافیے صرف ایک ہی لاحقے سے ملتے ہیں"),
     QafiyaFaultKind.SHAYGAN: ("شایگاں", "مطلع کے دونوں قافیے صرف جمع کی علامت سے ملتے ہیں"),
-    QafiyaFaultKind.SINAD: ("سناد", "ردف یا قید کا حرف الگ ہے"),
-    QafiyaFaultKind.IQWA: ("اقوا", "حرفِ روی سے پہلے کی حرکت الگ ہے"),
+    QafiyaFaultKind.SINAD: ("سناد", "ردف یا قید کا حرف، یا اس سے پہلے کی حرکت الگ ہے"),
+    QafiyaFaultKind.IQWA: ("اقوا", "متحرک حرفِ روی کی اپنی حرکت الگ ہے"),
     QafiyaFaultKind.IKFA: ("اکفا", "حرفِ روی الگ ہے"),
     QafiyaFaultKind.GHULU: ("غلو", "حرفِ روی کہیں ساکن ہے اور کہیں متحرک"),
 }
@@ -89,6 +89,9 @@ NOTES = {
     QafiyaNoteKind.RADIF_MISSING: "مصرعے کے آخر میں ردیف نہیں",
     QafiyaNoteKind.VOWEL_UNKNOWN: "روی سے پہلے کی حرکت لغت میں نہیں",
 }
+
+# Diagnostics of a valid qafiya, by what they begin with.
+ADVICE = {TAWJIH: "سنادِ توجیہ، جو جائز ہے: ساکن روی سے پہلے کی حرکت الگ ہے"}
 
 GOLDEN = "پریچٹ کا مجموعہ"
 QAFIYA_SET = "قافیے کا امتحان"

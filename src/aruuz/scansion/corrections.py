@@ -24,7 +24,8 @@ class Status(StrEnum):
 
 class Correction(BaseModel):
     """Every reading of a word, as marked spellings or, where marks cannot say
-    it, as weights (``=`` long, ``-`` short, ``x`` flexible)."""
+    it, as weights (``=`` long, ``-`` short, ``x`` flexible).  With both, the
+    marks give the sound and the weights the measure."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -48,7 +49,7 @@ class Correction(BaseModel):
     @property
     def readings(self) -> tuple[Weights, ...]:
         codes = (tuple(legacy_glyph_to_weight(g) for g in code) for code in self.weights)
-        return (*(marked_weights(m) for m in self.marks), *codes)
+        return tuple(codes) or tuple(marked_weights(m) for m in self.marks)
 
 
 class _CorrectionsFile(BaseModel):

@@ -67,6 +67,16 @@ def test_the_page_names_the_letters_and_the_fault(client: TestClient) -> None:
         assert word in page
 
 
+def test_a_permitted_difference_is_shown_as_a_remark(client: TestClient) -> None:
+    text = "وہ پر ہے\nیہ کافر ہے"
+    page = client.post("/qafiya", data={"text": text, "sinf": "ghazal"}).text
+    assert "سنادِ توجیہ" in page
+    assert "پر / کافر" in page
+    assert "کوئی عیب نہیں ملا" in page
+    assert re.findall(r"[A-Za-z]+", visible(page)) == []
+    assert "sinad-e-tawjih" in CliRunner().invoke(app, ["qafiya", "-"], input=text).output
+
+
 def test_the_chosen_form_decides_which_lines_rhyme(client: TestClient) -> None:
     text = "یہ نار ہے\nوہ کار ہے\nکیا بات\nوہ رات"
     page = client.post("/qafiya", data={"text": text, "sinf": "masnavi"}).text
@@ -113,7 +123,8 @@ def test_the_engine_against_the_transliteration(services: Services) -> None:
     assert found.radif == found.ghazals == 510
     assert found.qafiyas == found.lines
     assert found.vowels_right / found.vowels > 0.98
-    assert found.both_accepted > 500 > found.legacy_accepted
+    assert found.accepted == found.both_accepted == 510 > found.legacy_accepted
+    assert found.faults == []
 
 
 def test_the_comparison_page_shows_both_engines(services: Services, corpus: Corpus) -> None:

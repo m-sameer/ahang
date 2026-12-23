@@ -9,7 +9,7 @@ from pathlib import Path
 
 from aruuz.core import KafiyaResult, Meter, MeterRegistry, ScansionEngine, ScoringConfig
 from aruuz.rhyme.compose import build_rhyme
-from aruuz.rhyme.engine import RhymeGroup
+from aruuz.rhyme.engine import TAWJIH, RhymeGroup
 from aruuz.rhyme.scheme import Form
 from aruuz.scansion.compose import build_stack
 from aruuz.scansion.normalizer import UrduNormalizer
@@ -24,6 +24,7 @@ from aruuz.scansion.taqti import (
 from .serialize import Terms
 
 __all__ = [
+    "TAWJIH",
     "Form",
     "RhymeGroup",
     "Services",

@@ -74,10 +74,13 @@ def test_a_rawi_with_a_vowel_is_mutlaq(engine: UrduQafiyaEngine) -> None:
         ("نار", "نور", QafiyaFaultKind.SINAD),
         ("صبر", "قہر", QafiyaFaultKind.SINAD),
         ("گوشت", "پوست", QafiyaFaultKind.SINAD),
-        ("جَست", "جُست", QafiyaFaultKind.IQWA),
-        ("دِل", "گُل", QafiyaFaultKind.IQWA),
+        ("جَست", "جُست", QafiyaFaultKind.SINAD),  # the vowel before the qaid (hazw)
+        ("قَلَمِ", "اَلَمُ", QafiyaFaultKind.IQWA),  # the vowel on the rawi (majra)
+        ("کرِیں", "مرَیں", QafiyaFaultKind.IQWA),
         ("حاجتمند", "دردمند", QafiyaFaultKind.ITA),
         ("یاراں", "رنداں", QafiyaFaultKind.SHAYGAN),
+        ("مردان", "زنان", QafiyaFaultKind.SHAYGAN),
+        ("مرداں", "زناں", QafiyaFaultKind.SHAYGAN),
     ],
 )
 def test_faults_of_the_manuals(
@@ -86,6 +89,46 @@ def test_faults_of_the_manuals(
     result = analyze(engine, f"یہ {first} ہے", f"وہ {second} ہے")
     assert faults(result) == [kind]
     assert not result.is_valid
+
+
+@pytest.mark.parametrize(
+    "words",
+    [("دِل", "گُل"), ("پر", "کافر"), ("رب", "صاحب"), ("سر", "پھِر")],
+)
+def test_another_vowel_before_a_sakin_rawi_is_only_remarked(
+    engine: UrduQafiyaEngine, words: tuple[str, str]
+) -> None:
+    result = analyze(engine, *(f"یہ {w} ہے" for w in words))
+    assert (faults(result), result.is_valid) == ([], True)
+    assert result.diagnostics == (f"sinad-e-tawjih: {words[0]} / {words[1]}",)
+
+
+def test_the_odd_vowel_is_named_not_the_usual_one(engine: UrduQafiyaEngine) -> None:
+    result = analyze(engine, "یہ پر ہے", "وہ ساغر ہے", "تو کافر ہے", "اک گوہر ہے")
+    assert result.diagnostics == ("sinad-e-tawjih: پر / کافر",)
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        ("دہر", "سر"), ("دہر", "زہر"), ("لہر", "سحر"), ("لہر", "زہر"), ("عطر", "ادھر"),
+        ("معدن", "گلشن"), ("تظلم", "خم"), ("غم", "خم"),
+    ],
+)
+def test_every_pronunciation_on_record_may_rhyme(
+    engine: UrduQafiyaEngine, words: tuple[str, str]
+) -> None:
+    result = analyze(engine, *(f"یہ {w} ہے" for w in words))
+    assert (faults(result), result.diagnostics) == ([], ())
+
+
+def test_the_dakhil_may_vary(engine: UrduQafiyaEngine) -> None:
+    result = analyze(engine, "یہ علامت ہے", "وہ حکایت ہے", "اک سخاوت ہے")
+    assert (faults(result), result.is_valid) == ([], True)
+    assert result.anatomy is not None
+    a = result.anatomy
+    assert (a.tasis, a.dakhil, a.rawi) == ("ا", "", "ت")
+    assert [w.anatomy.dakhil for w in result.words] == ["م", "ی", "و"]
 
 
 def test_a_rawi_that_carries_an_izafat_once_is_ghulu(engine: UrduQafiyaEngine) -> None:
@@ -101,6 +144,7 @@ def test_a_rawi_that_carries_an_izafat_once_is_ghulu(engine: UrduQafiyaEngine) -
         ("ناموس", "طاؤس"), ("آساں", "انساں"), ("نشاں", "گماں"),
         ("اثر", "گُہر"), ("قدم", "اِرم"), ("سپاہی", "الٰہی"), ("حوصلۂ", "سلسلۂ"),
         ("ولایت", "حمایت"), ("گرہ", "زرہ"), ("زور", "اور"),
+        ("میدان", "زندان"), ("بہاراں", "گساراں"), ("ارکان", "انسان"), ("مردان", "میدان"),
     ],
 )
 def test_true_rhymes_have_no_fault(engine: UrduQafiyaEngine, words: tuple[str, str]) -> None:
@@ -174,6 +218,12 @@ def rhyming(engine: UrduQafiyaEngine, lines: tuple[str, ...], form: Form) -> lis
 
 def test_a_ghazal_rhymes_in_its_matla_and_every_second_line(engine: UrduQafiyaEngine) -> None:
     assert rhyming(engine, GHAZAL, Form.GHAZAL) == [(0, 1, 3, 5)]
+
+
+def test_a_first_line_with_another_vowel_is_no_matla(engine: UrduQafiyaEngine) -> None:
+    # without a radif, one shared last letter may be chance
+    lines = ("یہ گُل", "وہ محفل", "کوئی بات", "اک منزل", "وہ شام", "یہ مشکل")
+    assert rhyming(engine, lines, Form.GHAZAL) == [(1, 3, 5)]
 
 
 def test_a_ghazal_without_a_matla(engine: UrduQafiyaEngine) -> None:

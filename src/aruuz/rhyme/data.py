@@ -16,6 +16,9 @@ class _Strict(BaseModel):
 class ItaSuffixes(_Strict):
     suffix: tuple[str, ...]
     plural: tuple[str, ...]
+    # against what the dictionary says of its own words in ان
+    listed_plurals: frozenset[str] = frozenset()
+    not_plural: frozenset[str] = frozenset()
 
 
 class QafiyaData(_Strict):
