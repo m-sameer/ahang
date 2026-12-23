@@ -1,0 +1,139 @@
+# The 32 arkan (LEGACY_SPEC §3). `usul` marks the 8 arkan-e-asli and gives their
+# sabab/watad structure; every other rukn is reached through zihafat.
+arkan:
+  - slug: mafulun
+    urdu: مفعولن
+    roman: mafʿūlun
+    syllables: [long, long, long]
+  - slug: mustafilun
+    urdu: مستفعلن
+    roman: mustafʿilun
+    syllables: [long, long, short, long]
+    usul: [sabab_khafif, sabab_khafif, watad_majmu]
+  - slug: mafulu
+    urdu: مفعول
+    roman: mafʿūlu
+    syllables: [long, long, short]
+  - slug: falun
+    urdu: فِعْلن
+    roman: faʿlun
+    syllables: [long, long]
+  - slug: failatun
+    urdu: فاعلاتن
+    roman: fāʿilātun
+    syllables: [long, short, long, long]
+    usul: [sabab_khafif, watad_majmu, sabab_khafif]
+  - slug: failatu
+    urdu: فاعلاتُ
+    roman: fāʿilātu
+    syllables: [long, short, long, short]
+  - slug: failun
+    urdu: فاعلن
+    roman: fāʿilun
+    syllables: [long, short, long]
+    usul: [sabab_khafif, watad_majmu]
+  - slug: muftailun
+    urdu: مفتَعِلن
+    roman: muftaʿilun
+    syllables: [long, short, short, long]
+  - slug: falu
+    urdu: فِعْل
+    roman: faʿlu
+    syllables: [long, short]
+  - slug: fa
+    urdu: فِع
+    roman: faʿ
+    syllables: [long]
+  - slug: mafaeelun
+    urdu: مفاعیلن
+    roman: mafāʿīlun
+    syllables: [short, long, long, long]
+    usul: [watad_majmu, sabab_khafif, sabab_khafif]
+  - slug: mafaeelu
+    urdu: مفاعیل
+    roman: mafāʿīlu
+    syllables: [short, long, long, short]
+  - slug: faulun
+    urdu: فعولن
+    roman: faʿūlun
+    syllables: [short, long, long]
+    usul: [watad_majmu, sabab_khafif]
+  - slug: mafailun
+    urdu: مفاعلن
+    roman: mafāʿilun
+    syllables: [short, long, short, long]
+  - slug: faulu
+    urdu: فعول
+    roman: faʿūlu
+    syllables: [short, long, short]
+  - slug: faal
+    urdu: فَعَل
+    roman: faʿal
+    syllables: [short, long]
+  - slug: failatun_makhbun
+    urdu: فَعِلاتن
+    roman: faʿilātun
+    syllables: [short, short, long, long]
+  - slug: mutafailun
+    urdu: متَفاعلن
+    roman: mutafāʿilun
+    syllables: [short, short, long, short, long]
+    usul: [sabab_thaqil, sabab_khafif, watad_majmu]
+  - slug: failatu_mashkul
+    urdu: فَعِلات
+    roman: faʿilātu
+    syllables: [short, short, long, short]
+  - slug: failun_makhbun
+    urdu: فَعِلن
+    roman: faʿilun
+    syllables: [short, short, long]
+  - slug: mafailatun_jamil
+    urdu: مَفاعلاتن
+    roman: mafāʿilātun
+    syllables: [short, long, short, long, long]
+  - slug: mafulatu
+    urdu: مفعولاتُ
+    roman: mafʿūlātu
+    syllables: [long, long, long, short]
+    usul: [sabab_khafif, sabab_khafif, watad_mafruq]
+  - slug: mufaalatun
+    urdu: مفاعِلَتن
+    roman: mufāʿalatun
+    syllables: [short, long, short, short, long]
+    usul: [watad_majmu, sabab_thaqil, sabab_khafif]
+  - slug: mustafilan
+    urdu: مستفعلان
+    roman: mustafʿilān
+    syllables: [long, long, short, long, short]
+  - slug: failatan
+    urdu: فاعلاتان
+    roman: fāʿilātān
+    syllables: [long, short, long, long, short]
+  - slug: muftailan
+    urdu: مفتَعِلان
+    roman: muftaʿilān
+    syllables: [long, short, short, long, short]
+  - slug: mafaeelan
+    urdu: مفاعیلان
+    roman: mafāʿīlān
+    syllables: [short, long, long, long, short]
+  - slug: mafailan
+    urdu: مفاعلان
+    roman: mafāʿilān
+    syllables: [short, long, short, long, short]
+  - slug: failatan_makhbun
+    urdu: فَعِلاتان
+    roman: faʿilātān
+    syllables: [short, short, long, long, short]
+  - slug: mutafailan
+    urdu: متَفاعلان
+    roman: mutafāʿilān
+    syllables: [short, short, long, short, long, short]
+  - slug: mafailatan_jamil
+    urdu: مَفاعلاتان
+    roman: mafāʿilātān
+    syllables: [short, long, short, long, long, short]
+  - slug: mufaalatan
+    urdu: مفاعِلَتان
+    roman: mufāʿalatān
+    syllables: [short, long, short, short, long, short]

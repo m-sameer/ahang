@@ -1,0 +1,119 @@
+# Zihafat as rewrites between arkan. Feet in buhur.yaml must be derivable
+# through these, so a wrong lineage fails at load time.
+zihafat:
+  - slug: khabn
+    urdu: خبن
+    description: 2nd letter (sakin) dropped
+    effects:
+      failatun: failatun_makhbun
+      mustafilun: mafailun
+      failun: failun_makhbun
+      mafulatu: mafaeelu
+  - slug: tayy
+    urdu: طی
+    description: 4th letter (sakin) dropped
+    effects:
+      mustafilun: muftailun
+      mafulatu: failatu
+  - slug: qabd
+    urdu: قبض
+    description: 5th letter (sakin) dropped
+    effects:
+      mafaeelun: mafailun
+      faulun: faulu
+  - slug: kaff
+    urdu: کف
+    description: 7th letter (sakin) dropped
+    effects:
+      mafaeelun: mafaeelu
+      failatun: failatu
+  - slug: shakl
+    urdu: شکل
+    description: khabn and kaff together
+    effects:
+      failatun: failatu_mashkul
+  - slug: kasf
+    urdu: کسف
+    description: 7th letter (mutaharrik) dropped
+    effects:
+      mafulatu: mafulun
+      failatu: failun
+      mafaeelu: faulun
+  - slug: hadhf
+    urdu: حذف
+    description: final sabab-e-khafif dropped
+    effects:
+      mafaeelun: faulun
+      failatun: failun
+      faulun: faal
+      failatun_makhbun: failun_makhbun
+      mafulun: falun
+  - slug: qat
+    urdu: قطع
+    description: final watad-e-majmu loses its sakin; the letter before becomes sakin
+    effects:
+      mustafilun: mafulun
+      failun: falun
+  - slug: khal
+    urdu: خلع
+    description: khabn and qat together
+    effects:
+      failun: faal
+  - slug: qatf
+    urdu: قطف
+    description: 5th letter made sakin, then hadhf
+    effects:
+      mufaalatun: faulun
+  - slug: nahr
+    urdu: نحر
+    description: only one sabab of mafulatu remains
+    effects:
+      mafulatu: fa
+  - slug: jahf
+    urdu: جحف
+    description: only one sabab of failatun remains
+    effects:
+      failatun: fa
+      failatun_makhbun: fa
+  - slug: kharm
+    urdu: خرم
+    description: 1st letter of the opening watad dropped
+    effects:
+      mafaeelun: mafulun
+  - slug: kharb
+    urdu: خرب
+    description: kharm and kaff together
+    effects:
+      mafaeelun: mafulu
+  - slug: shatr
+    urdu: شتر
+    description: kharm and qabd together
+    effects:
+      mafaeelun: failun
+  - slug: jabb
+    urdu: جب
+    description: both final sababs dropped
+    effects:
+      mafaeelun: faal
+  - slug: batr
+    urdu: بتر
+    description: kharm and jabb together
+    effects:
+      mafaeelun: fa
+  - slug: thalm
+    urdu: ثلم
+    description: 1st letter of faulun dropped
+    effects:
+      faulun: falun
+  - slug: tharm
+    urdu: ثرم
+    description: thalm and qabd together
+    effects:
+      faulun: falu
+  - slug: taskin
+    urdu: تسکینِ اوسط
+    description: middle of three mutaharrik letters made sakin
+    effects:
+      failatun_makhbun: mafulun
+      failun_makhbun: falun
+      failatu_mashkul: mafulu

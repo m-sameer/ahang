@@ -20,6 +20,9 @@ dev = [
     "pytest>=8",
     "ruff>=0.5",
     "pyright>=1.1.390",
+    "pydantic>=2",
+    "pyyaml",
+    "types-pyyaml",
 ]
 
 [build-system]
@@ -44,6 +47,8 @@ extend-exclude = ["tests/golden"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
+# Urdu letters and punctuation are data here, not mistyped Latin
+allowed-confusables = ["ا", "ہ", "ھ", "ه", "۔", "،", "٫", "‘", "’", "؛"]
 
 [tool.pyright]
 pythonVersion = "3.12"

@@ -1,0 +1,40 @@
+"""Urdu letter classes shared by the scansion modules (orthography only)."""
+
+from __future__ import annotations
+
+from typing import Final
+
+SHADD: Final = "\u0651"
+ZER: Final = "\u0650"
+JAZM: Final = "\u0652"
+ZABAR: Final = "\u064e"
+PESH: Final = "\u064f"
+HAMZA_ABOVE: Final = "\u0654"
+
+SHORT_VOWEL_MARKS: Final = frozenset({ZER, ZABAR, PESH})
+IZAFAT_MARKS: Final = frozenset({ZER, HAMZA_ABOVE, "\u06c2"})
+
+# shadd, zer, jazm, khari zer, noon ghunna mark, khari zabar, do zabar,
+# do zer, zabar, pesh, hamza above
+DIACRITICS: Final = frozenset(
+    "\u0651\u0650\u0652\u0656\u0658\u0670\u064b\u064d\u064e\u064f\u0654"
+)
+
+ALIF: Final = "ا"
+ALIF_MADD: Final = "آ"
+NOON: Final = "ن"
+VOWELS_AND_HE: Final = frozenset("ایےوہؤ")  # a word-final one gives a flexible syllable
+VOWELS: Final = frozenset("اآایوے")
+
+_NO_MARKS: Final = {ord(c): None for c in DIACRITICS}
+_NO_ASPIRATE_OR_GHUNNA: Final = {0x06BE: None, 0x06BA: None}
+
+
+def strip_marks(text: str) -> str:
+    """Remove diacritics."""
+    return text.translate(_NO_MARKS)
+
+
+def strip_weightless(text: str) -> str:
+    """Remove do-chashmi he and noon ghunna, which carry no weight."""
+    return text.translate(_NO_ASPIRATE_OR_GHUNNA)
