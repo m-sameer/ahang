@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
-from aruuz.core import DivergenceKind, LicenseKind, MeterCategory
+from aruuz.core import (
+    DivergenceKind,
+    KafiyaKind,
+    LicenseKind,
+    MeterCategory,
+    QafiyaFaultKind,
+    QafiyaNoteKind,
+)
 
 from ..analysis import Agreement
+from ..bootstrap import Form
 from ..golden import Outcome
 
 LICENSES = {
@@ -30,7 +38,7 @@ CATEGORIES = {
 }
 
 ERRORS = {
-    "empty": "پہلے کوئی مصرع لکھیے، پھر تقطیع کیجیے۔",
+    "empty": "پہلے کوئی مصرع لکھیے۔",
     "no_words": "اس متن میں کوئی اردو لفظ نہیں ملا۔ مصرع اردو رسم الخط میں لکھیے۔",
     "line_too_long": "کوئی سطر تین سو حروف سے لمبی ہے۔ ہر مصرع الگ سطر میں لکھیے۔",
     "too_many_lines": "ایک بار میں زیادہ سے زیادہ پانچ سو مصرعے لکھیے۔",
@@ -44,7 +52,46 @@ AGREEMENT = {
     Agreement.NEITHER: "کسی کو بحر نہیں ملی",
 }
 
+FORMS = {
+    Form.GHAZAL: "غزل، قصیدہ یا قطعہ",
+    Form.MASNAVI: "مثنوی",
+    Form.RUBAI: "رباعی",
+}
+KINDS = {KafiyaKind.MUQAYYAD: "مقید", KafiyaKind.MUTLAQ: "مطلق"}
+KINDS_EXPLAINED = {
+    KafiyaKind.MUQAYYAD: "حرفِ روی ساکن ہے",
+    KafiyaKind.MUTLAQ: "حرفِ روی متحرک ہے",
+}
+LETTERS = {  # in the order they stand in the word
+    "tasis": "تاسیس",
+    "dakhil": "دخیل",
+    "ridf": "ردف",
+    "ridf_e_zaid": "ردفِ زائد",
+    "qaid": "قید",
+    "rawi": "حرفِ روی",
+    "vasl": "وصل",
+    "khuruj": "خروج",
+    "mazid": "مزید",
+    "nairah": "نائرہ",
+}
+FAULTS = {
+    QafiyaFaultKind.ITA: ("ایطا", "مطلع کے دونوں قافیے صرف ایک ہی لاحقے سے ملتے ہیں"),
+    QafiyaFaultKind.SHAYGAN: ("شایگاں", "مطلع کے دونوں قافیے صرف جمع کی علامت سے ملتے ہیں"),
+    QafiyaFaultKind.SINAD: ("سناد", "ردف یا قید کا حرف الگ ہے"),
+    QafiyaFaultKind.IQWA: ("اقوا", "حرفِ روی سے پہلے کی حرکت الگ ہے"),
+    QafiyaFaultKind.IKFA: ("اکفا", "حرفِ روی الگ ہے"),
+    QafiyaFaultKind.GHULU: ("غلو", "حرفِ روی کہیں ساکن ہے اور کہیں متحرک"),
+}
+NOTES = {
+    QafiyaNoteKind.SAME_SOUND: "ہم آواز حرف، لکھنے میں الگ",
+    QafiyaNoteKind.MAMULA: "قافیۂ معمولہ: ردیف لفظ کے اندر ہے",
+    QafiyaNoteKind.REPEATED: "قافیہ دہرایا گیا ہے",
+    QafiyaNoteKind.RADIF_MISSING: "مصرعے کے آخر میں ردیف نہیں",
+    QafiyaNoteKind.VOWEL_UNKNOWN: "روی سے پہلے کی حرکت لغت میں نہیں",
+}
+
 GOLDEN = "پریچٹ کا مجموعہ"
+QAFIYA_SET = "قافیے کا امتحان"
 POETS = {"ghalib": "غالب", "mir": "میر"}
 OUTCOMES = {
     Outcome.RIGHT: "درست بحر ملی",

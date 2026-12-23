@@ -1,0 +1,47 @@
+{% macro anatomy(group) %}
+<dl class="letters">
+  <div class="radif"><dt>ردیف</dt><dd>{{ group.radif or "نہیں ہے" }}</dd></div>
+  {% for name, letter in group.letters %}<div{% if letter == group.rawi and name == labels.LETTERS.rawi %} class="rawi"{% endif %}><dt>{{ name }}</dt><dd>{{ letter }}</dd></div>{% endfor %}
+  <div><dt>قافیے کی قسم</dt><dd>{{ group.kind }} <span class="note">{{ group.meaning }}</span></dd></div>
+</dl>
+{% endmacro %}
+
+{% macro verdict(group) %}
+{% if group.faults %}
+<ul class="faults">
+  {% for fault in group.faults %}<li><mark>{{ fault.name }}</mark>: {{ fault.words }} <span class="note">{{ fault.meaning }}، مصرع {{ fault.lines[0] | urdu }} اور {{ fault.lines[1] | urdu }}</span></li>{% endfor %}
+</ul>
+{% endif %}
+{% for name, places in group.notes %}
+<p class="note">{{ name }}: {% for line, word in places %}{% if word %}{{ word }}، {% endif %}مصرع {{ line | urdu }}{% if not loop.last %}؛ {% endif %}{% endfor %}</p>
+{% endfor %}
+{% endmacro %}
+
+{% macro groups(found) %}
+{% if not found.groups %}
+<p class="bahr none">قافیہ دیکھنے کے لیے کم سے کم دو مصرعے لکھیے جو آپس میں ہم قافیہ ہوں۔</p>
+{% elif found.single or found.groups | length == 1 %}
+  {% set group = found.groups[0] %}
+  {% if group.kind %}{{ anatomy(group) }}{% if not group.faults %}<p>کوئی عیب نہیں ملا۔</p>{% endif %}
+  {% else %}<p class="bahr none">ان مصرعوں میں مشترک قافیہ نہیں ملا۔</p>{% endif %}
+  {{ verdict(group) }}
+{% else %}
+<div class="scroll">
+<table class="stats plain">
+  <thead><tr><th scope="col">مصرعے</th><th scope="col">قافیے</th><th scope="col">ردیف</th><th scope="col">حرفِ روی</th><th scope="col">عیب</th></tr></thead>
+  <tbody>
+  {% for group in found.groups %}
+  <tr><th scope="row">{{ group.lines[0] | urdu }} تا {{ group.lines[-1] | urdu }}</th><td>{{ group.qafiyas | select | join("، ") }}</td><td>{{ group.radif or "نہیں" }}</td><td>{{ group.rawi }}</td><td>{% if not group.kind %}<mark>قافیہ نہیں ملا</mark>{% endif %}{% for fault in group.faults %}<mark>{{ fault.name }}</mark>{% if not loop.last %}، {% endif %}{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro lines(found) %}
+<ol class="rhymed">
+  {% for pieces in found.lines %}<li class="misra">{% for text, kind in pieces %}{% if kind %}<span class="{{ kind }}">{{ text }}</span>{% else %}{{ text }}{% endif %}{% endfor %}</li>{% endfor %}
+</ol>
+<p class="legend swatches"><i class="qafiya"></i> قافیہ <i class="radif"></i> ردیف</p>
+{% endmacro %}

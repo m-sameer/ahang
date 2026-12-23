@@ -1,0 +1,33 @@
+# What the qafiya engine needs to know besides the letters of a word.
+
+# A line set has a radif if at least this share of its lines ends in it.
+radif_share: 0.66
+# An ending is cut off as vasl, khuruj ... only if at least this share of the
+# words still rhymes without it, and
+rhyming_stems: 0.75
+# at least this share of what is left are words themselves (آ + تا, not خد + ا).
+known_stems: 0.5
+
+# Letters that sound alike in Urdu.  One may stand for another as rawi, with a
+# note (user ruling 2026-12-23); strict manuals call it ikfa.
+same_sound:
+  س: [ث, ص]
+  ز: [ذ, ض, ظ]
+  ہ: [ح]
+  ت: [ط, ۃ]
+  ن: [ں]  # texts write either (شبستان, پنہاں)
+
+# Endings that follow the rawi: vasl, khuruj, mazid, nairah, letter by letter.
+endings: [ا, ی, ے, و, تا, تے, تی, نا, نے, نی, یا, ئے, ئی, ئیں, ؤ, وں, ؤں, یں, ئیے, یے, اں, گا, گے, گی, تیں, نگا]
+
+# Suffixes that make no rhyme by themselves: a matla that shares nothing else
+# has ita.  Those under plural are called shaygan.
+ita:
+  suffix: [مند, گر, گار, دار, ستان, ستاں, ناک, وار, بان, باں, گاہ, زار, کدہ, خانہ]
+  plural: [ان, اں, ات]
+
+# Pronunciations that the dictionary lacks and that only matter for rhyme.
+marks:
+  اللہ: [اَللّٰہ]
+  الہی: [اِلٰہی]
+  کی: [کِی]

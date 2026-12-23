@@ -8,6 +8,8 @@ from typing import Any
 
 from aruuz.core import Meter, MeterCandidate, ScanResult
 
+from .rhymes import PoemQafiya
+
 
 @dataclass(frozen=True)
 class Terms:
@@ -19,6 +21,14 @@ class Terms:
     split_feet: Callable[
         [MeterCandidate, Mapping[str, tuple[int, ...]]], tuple[tuple[int, ...], ...]
     ]
+
+    shikast_e_narawa: Callable[
+        [MeterCandidate, Mapping[str, tuple[int, ...]]], int | None
+    ]
+
+    def split_word(self, candidate: MeterCandidate) -> int | None:
+        """Index of the word with shikast-e-narawa."""
+        return self.shikast_e_narawa(candidate, self.rukn_weights)
 
     def feet_of(self, candidate: MeterCandidate) -> tuple[tuple[int, ...], ...]:
         """Weights foot by foot: the line's own on a match, else the meter's."""
@@ -67,6 +77,7 @@ def _candidate(candidate: MeterCandidate, terms: Terms) -> dict[str, Any]:
         "word_weights": [list(w) for w in candidate.word_weights],
         "licenses": [asdict(used) for used in candidate.licenses],
         "divergences": [asdict(d) for d in candidate.divergences],
+        "shikast_e_narawa": terms.split_word(candidate),
     }
 
 
@@ -99,5 +110,18 @@ def poem_to_dict(
         "lines": [
             {**result_to_dict(result, terms), "follows_poem": follows}
             for result, follows in zip(results, followed, strict=True)
+        ],
+    }
+
+
+def qafiya_to_dict(found: PoemQafiya) -> dict[str, Any]:
+    """Every group of rhyming lines.  ``lines`` are 0-based lines of the poem;
+    line numbers inside ``result`` count within the group."""
+    return {
+        "form": found.form.value,
+        "lines": list(found.lines),
+        "groups": [
+            {"lines": list(group.lines), "result": asdict(group.result)}
+            for group in found.groups
         ],
     }

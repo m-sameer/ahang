@@ -37,7 +37,7 @@ is `references/zihafat_table.md`; qafiya rules are `references/qafiya_rules.md`.
   (tasis, dakhil, ridf, ridf-e-zaid, qaid), the core **rawi
   (harf-e-rawi: a single anchor letter, not a word)**, post-rawi (vasl,
   khuruj, mazid, nairah) — plus radif. Inter-couplet faults
-  (uyūb-e-qafiya): ita, sinad, iqwa, ikfa, shaygan. Kinds: muqayyad
+  (uyūb-e-qafiya): ita, sinad, iqwa, ikfa, shaygan, ghulu. Kinds: muqayyad
   (rawi without a vowel) vs mutlaq (rawi with a vowel). See `references/qafiya_rules.md`.
 
 ## Compiled weight alphabet (runtime)

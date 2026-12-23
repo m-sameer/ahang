@@ -10,7 +10,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from itertools import combinations
 
-from aruuz.core import WEIGHT_SHORT, Meter, MeterCandidate, MeterCategory, ScanResult
+from aruuz.core import WEIGHT_SHORT, LicenseKind, Meter, MeterCandidate, MeterCategory, ScanResult
 
 
 def split_feet(
@@ -35,6 +35,30 @@ def split_feet(
         if sum(split, ()) == line:
             return split
     raise ValueError(f"not an exact match of {meter.slug!r}")
+
+
+def shikast_e_narawa(
+    candidate: MeterCandidate, rukn_weights: Mapping[str, tuple[int, ...]]
+) -> int | None:
+    """The word, or the first word of an izafat phrase, that runs over the
+    middle of a line made of two equal halves; ``None`` if nothing does.
+
+    It counts only where the halves are heard: when their feet alternate
+    (مفعول فاعلاتن، مفعول فاعلاتن).  It is a flaw, not a break of the meter.
+    """
+    feet, half = candidate.feet_found, len(candidate.feet_found) // 2
+    halves = half > 1 and feet[:half] == feet[half:] and len(feet) == 2 * half
+    if candidate.divergences or not halves or len(set(feet)) == 1:
+        return None
+    middle = sum(map(len, split_feet(candidate, rukn_weights)[:half]))
+    linked = {u.word_index for u in candidate.licenses if u.kind is LicenseKind.IZAFAT}
+    at = 0
+    for index, weights in enumerate(candidate.word_weights):
+        end = at + len(weights)
+        if at < middle < end or (weights and end == middle and index in linked):
+            return index
+        at = end
+    return None
 
 
 def poem_meter(results: Iterable[ScanResult]) -> Meter | None:

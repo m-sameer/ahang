@@ -15,7 +15,7 @@
   <header class="site">
     <a class="name" href="/">عروض نگار</a>
     <nav aria-label="صفحات">
-      {% for url, label in [("/", "تقطیع"), ("/buhur", "بحریں"), ("/kalam", "کلام")] %}
+      {% for url, label in [("/", "تقطیع"), ("/qafiya", "قافیہ"), ("/buhur", "بحریں"), ("/kalam", "کلام")] %}
       <a href="{{ url }}"{% if request.url.path == url or (url != "/" and request.url.path.startswith(url)) %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>

@@ -308,3 +308,44 @@ corrections:
   - {word: دھندلا, marks: [دھُن٘دْلا], status: approved}
   - {word: منڈا, marks: [مُن٘ڈا], status: approved}
   - {word: مندی, marks: [مَنْدی, مُن٘دی], status: approved}
+
+  # --- from the qafiya check (Phase 4): the rhyme shows how the poet said the word
+
+  # rhymed with پر, ساغر (ghalib 110) and with گھر (mir 731); now only کافِر
+  - {word: کافر, marks: [کافِر, کافَر], status: proposed}
+
+  # rhymed with رب, لب (ghalib 203); now only صاحِب
+  - {word: صاحب, marks: [صاحِب, صاحَب], status: proposed}
+
+  # rhymed with آہن, گلشن (ghalib 120); now only مَعْدِن
+  - {word: معدن, marks: [مَعْدِن, مَعْدَن], status: proposed}
+
+  # rhymed with پر, سر, گھر (mir 700); now only دَہْر =-
+  - {word: دہر, marks: [دَہْر, دَہَر], status: proposed}
+
+  # rhymed with سحر, تر (mir 874); now only لَہْر =-
+  - {word: لہر, marks: [لَہْر, لَہَر], status: proposed}
+
+  # rhymed with ادھر (mir 946); now only عِطْر =-
+  - {word: عطر, marks: [عِطْر, عِطَر], status: proposed}
+
+  # rhymed with تظلم, ترحم (mir 6); now only خَم (a bend), not خُم (a wine jar)
+  - {word: خم, marks: [خَم, خُم], status: proposed}
+
+  # rhymed with گُل-like words (mir 17); now غَل, غِلّ and پَل, پِل
+  - {word: غل, marks: [غُل], status: proposed}
+  - {word: پل, marks: [پَل, پُل], status: proposed}
+
+  # rhymed with zabar (mir 39); now only چِل, چُل
+  - {word: چل, marks: [چَل], status: proposed}
+
+  # rhymed with مل (mir 1567); now only جھَل
+  - {word: جھل, marks: [جھِل, جھَل], status: proposed}
+
+  # rhymed with پسند, گزند (ghalib 2); now مَنْد but weighed = instead of =-
+  - {word: مند, marks: [مَنْد], status: proposed}
+
+  # now پھَلْانگ -==, طَلْبی, نَزاکْت: marks that no one says
+  - {word: پھلانگ, marks: [پھَلانگ], status: proposed}
+  - {word: طلبی, marks: [طَلَبی], status: proposed}
+  - {word: نزاکت, marks: [نَزاکَت], status: proposed}

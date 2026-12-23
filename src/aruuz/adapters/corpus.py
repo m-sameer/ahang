@@ -10,6 +10,17 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+from .bootstrap import Form
+
+_FORMS = (  # by what genre or section is called; a nazm may rhyme in any way
+    ("ghazal", Form.GHAZAL),
+    ("qasaid", Form.GHAZAL),
+    ("qitaat", Form.GHAZAL),
+    ("sehre", Form.GHAZAL),
+    ("masnavi", Form.MASNAVI),
+    ("rubai", Form.RUBAI),
+)
+
 BOOKS = {"ghalib": "کلیاتِ غالبؔ", "iqbal": "کلیاتِ اقبالؔ"}
 _GENRES = {
     "ghazaliyat": "غزلیات",
@@ -29,6 +40,7 @@ class Poem:
     title: str
     heading: str  # the part of the book it stands in
     lines: tuple[str, ...]
+    form: Form | None = None  # None: which lines rhyme is not known
 
 
 @dataclass(frozen=True)
@@ -79,7 +91,13 @@ def _poems(rows: Iterable[dict[str, Any]]) -> Iterator[Poem]:
         if not poem_id:
             loose += 1
             poem_id = f"loose-{loose}"
-        yield Poem(poem_id, title, _heading(first), tuple(r["text"] for r in lines))
+        form = None if poem_id.startswith("loose-") else _form(first)
+        yield Poem(poem_id, title, _heading(first), tuple(r["text"] for r in lines), form)
+
+
+def _form(row: dict[str, Any]) -> Form | None:
+    kind = f"{row['genre'] or ''} {row['section'] or ''}"
+    return next((form for name, form in _FORMS if name in kind), None)
 
 
 def _page(row: dict[str, Any]) -> str:

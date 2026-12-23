@@ -46,6 +46,7 @@ class LineView:
     licenses: tuple[str, ...]
     others: tuple[Meter, ...]
     nearest: tuple[Nearest, ...]
+    split: str  # the word that runs over the middle of the line, if any
 
 
 def poem_view(scanned: PoemScan, terms: Terms) -> list[LineView]:
@@ -57,6 +58,7 @@ def _line(number: int, result: ScanResult, follows: bool, terms: Terms) -> LineV
     raw, words = result.line.raw, result.line.words
     first = result.candidates[0] if result.candidates else None
     best = result.dominant
+    split = terms.split_word(best) if best else None
     broken = {d.word_index for d in first.divergences} if first else set()
     return LineView(
         number=number,
@@ -72,6 +74,7 @@ def _line(number: int, result: ScanResult, follows: bool, terms: Terms) -> LineV
         else (),
         others=tuple(c.meter for c in result.candidates[1:]) if best else (),
         nearest=() if best else tuple(_nearest(raw, words, c) for c in result.candidates),
+        split=_raw(raw, words[split]) if split is not None else "",
     )
 
 

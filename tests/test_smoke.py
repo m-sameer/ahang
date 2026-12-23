@@ -276,6 +276,7 @@ def test_kafiya_anatomy_models_huruf_e_qafiya() -> None:
         m.QafiyaFaultKind.IQWA,
         m.QafiyaFaultKind.IKFA,
         m.QafiyaFaultKind.SHAYGAN,
+        m.QafiyaFaultKind.GHULU,
     }
     assert set(m.KafiyaKind) == {m.KafiyaKind.MUQAYYAD, m.KafiyaKind.MUTLAQ}
 

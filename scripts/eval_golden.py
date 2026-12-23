@@ -18,7 +18,8 @@ With ``--engine v2`` the v2 engine scans the verified lines and, unless
 ``--no-corpus``, two larger sets: the golden dataset
 ``tests/golden/pritchett.jsonl`` (Ghalib and Mir, with the meter Frances
 Pritchett gives each ghazal; scored by line and by ghazal) and the baseline
-corpus.  Results are compared by meter slug, because the v2
+corpus.  The rhyme engine is scored on ``tests/golden/qafiya.jsonl``.
+Meters are compared by meter slug, because the v2
 registry unifies meters that legacy listed under several names.
 
 Usage:
@@ -38,12 +39,15 @@ from typing import Any
 
 from aruuz.adapters.bootstrap import Services, build_services
 from aruuz.adapters.golden import Outcome, load_golden, score, summarise
+from aruuz.adapters.qafiya_golden import load_qafiya_cases, score_qafiya
 from aruuz.core import ScanResult, ScoringConfig
 from aruuz.scansion.compose import build_stack
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BASELINE = PROJECT_ROOT / "tests" / "golden" / "baseline.jsonl"
 VERIFIED = PROJECT_ROOT / "tests" / "golden" / "verified.jsonl"
+QAFIYA = PROJECT_ROOT / "tests" / "golden" / "qafiya.jsonl"
+QAFIYA_BASELINE = PROJECT_ROOT / "tests" / "golden" / "qafiya_baseline.jsonl"
 PRITCHETT = PROJECT_ROOT / "tests" / "golden" / "pritchett.jsonl"
 
 
@@ -257,6 +261,45 @@ def evaluate_sourced(services: Services, path: Path) -> dict[str, Any]:
     }
 
 
+def evaluate_qafiya(services: Services) -> dict[str, Any]:
+    cases = load_qafiya_cases(QAFIYA, QAFIYA_BASELINE)
+    start = time.perf_counter()
+    found = score_qafiya(services.qafiya_of_lines, cases)
+    elapsed = (time.perf_counter() - start) * 1000
+    return {
+        "radif": ratio(found.radif, found.ghazals),
+        "qafiya_word": ratio(found.qafiyas, found.lines),
+        "vowel": ratio(found.vowels_right, found.vowels),
+        "accepted": ratio(found.accepted, found.ghazals),
+        "legacy_accepted": ratio(found.legacy_accepted, found.both),
+        "ms_per_line": round(elapsed / found.lines, 2) if found.lines else 0.0,
+        "misses": [
+            {
+                "ghazal": f"{m.case.poet}|{m.case.ghazal}",
+                "radif": m.radif,
+                "faults": [f"{kind.value}: {words}" for kind, words in m.faults],
+            }
+            for m in found.misses
+        ],
+    }
+
+
+def print_qafiya(report: dict[str, Any]) -> None:
+    print("== Qafiya set (ghazals of Ghalib and Mir) ==")
+    for label, key in (
+        ("radif:", "radif"),
+        ("qafiya word:", "qafiya_word"),
+        ("vowel before the rawi:", "vowel"),
+        ("accepted as faultless:", "accepted"),
+        ("  legacy:", "legacy_accepted"),
+    ):
+        value = report[key]
+        print(f"{label:<34}{value['ok']}/{value['total']} ({value['pct']:.1f}%)")
+    print(f"{'ms/line:':<34}{report['ms_per_line']}")
+    for miss in report["misses"]:
+        print(f"  {miss['ghazal']}: {'; '.join(miss['faults']) or miss['radif']}")
+
+
 def print_sourced(report: dict[str, Any]) -> None:
     def line(label: str, value: dict[str, Any]) -> None:
         print(f"{label:<34}{value['ok']}/{value['total']} ({value['pct']:.1f}%)")
@@ -332,12 +375,14 @@ def main() -> None:
         if sourced:
             services = build_services(PROJECT_ROOT / "data")
             v2["pritchett"] = evaluate_sourced(services, PRITCHETT)
+            v2["qafiya"] = evaluate_qafiya(services)
         if args.json:
             print(json.dumps(v2, ensure_ascii=False, indent=2))
         else:
             print_v2(v2, evaluate(baseline, entries) if baseline else {})
             if sourced:
                 print_sourced(v2["pritchett"])
+                print_qafiya(v2["qafiya"])
         if entries and v2["meter_accuracy_dominant"]["pct"] / 100.0 < args.fail_under:
             raise SystemExit(1)
         return

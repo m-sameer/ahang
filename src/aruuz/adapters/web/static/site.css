@@ -83,6 +83,10 @@ code { font-size: 1rem; }
 .scan button:disabled { opacity: .6; }
 .scan :focus-visible { outline-color: var(--zafran); outline-offset: 4px; }
 
+.scan fieldset { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: .5rem 0 0; padding: 0; border: 0; }
+.scan legend { float: inline-start; padding: 0; }
+.scan input[type="radio"] { width: 1.1rem; height: 1.1rem; margin: 0; vertical-align: middle; accent-color: var(--zafran); }
+
 .sheet { max-width: calc(60rem + 2 * var(--gutter)); margin-inline: auto; padding: 1rem var(--gutter) 5rem; }
 
 /* The poem and its cut */
@@ -132,6 +136,19 @@ i.short { width: 7px; height: 7px; border-radius: 50%; }
 .legend i:nth-of-type(2) { margin-inline-start: 1.5rem; }
 .alert { padding: .2rem 1.25rem .7rem; border-inline-start: 6px solid var(--anar); font-size: 1.3rem; }
 .bahr.none { color: var(--anar); font-size: 1.3rem; }
+
+/* Qafiya: the word stands out in one colour, the radif in the other */
+.rhymed { margin-top: 1rem; }
+.rhymed li { border-top: 1px solid var(--rakh); padding-block: .2rem .5rem; }
+.rhymed .qafiya, .rhymed .radif { padding: 0 .3rem .25rem; }
+.qafiya, .letters .rawi dd { background: var(--firozi); }
+.radif:not(div), .letters .radif dd { background: var(--zafran); }
+.letters { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin: 1rem 0; }
+.letters dt { color: var(--neel-soft); }
+.letters dd { width: fit-content; margin: 0; padding: 0 .6rem .3rem 0; font-size: 1.5rem; }
+.letters .rawi dd, .letters .radif dd { padding-inline: .8rem; }
+.letters dd .note { font-size: 1.125rem; }
+.swatches i { display: inline-block; width: 1.4rem; height: 14px; vertical-align: middle; }
 
 /* Lists */
 .count { color: var(--neel-soft); font-size: 1rem; }

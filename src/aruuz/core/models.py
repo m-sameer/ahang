@@ -394,6 +394,13 @@ class QafiyaFaultKind(StrEnum):
 
     A fault is *not* a letter slot: it is a divergence between couplets
     in a letter that should be invariant across the poem's qafiya.
+
+    * ITA — the matla rhymes only by repeating a suffix (درد مند / حاجت مند).
+    * SHAYGAN — ita with a plural ending (مردان / زنان).
+    * SINAD — the ridf or the qaid differs (نار / نور, صبر / قہر).
+    * IQWA — the vowel before the ridf, qaid or rawi differs (جَست / جُست).
+    * IKFA — the rawi itself differs (کتاب / آپ).
+    * GHULU — the rawi is sakin in one line and mutaharrik in another.
     """
 
     ITA = "ita"
@@ -401,6 +408,17 @@ class QafiyaFaultKind(StrEnum):
     IQWA = "iqwa"
     IKFA = "ikfa"
     SHAYGAN = "shaygan"
+    GHULU = "ghulu"
+
+
+class QafiyaNoteKind(StrEnum):
+    """What a reader should know about a qafiya that is not a fault here."""
+
+    SAME_SOUND = "same-sound"  # another letter with the rawi's sound (strictly ikfa)
+    MAMULA = "mamula"  # the radif is part of the qafiya word (کھسکا with radif کا)
+    REPEATED = "repeated"  # the qafiya word occurs in an earlier line
+    RADIF_MISSING = "radif-missing"  # the line does not end in the radif
+    VOWEL_UNKNOWN = "vowel-unknown"  # the short vowel before the rawi is not on record
 
 
 @dataclass(frozen=True)
@@ -410,6 +428,15 @@ class QafiyaFault:
     kind: QafiyaFaultKind
     line_a: int = -1
     line_b: int = -1
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class QafiyaNote:
+    """One remark about the qafiya of a misra (0-based index)."""
+
+    kind: QafiyaNoteKind
+    line: int
     detail: str = ""
 
 
@@ -450,21 +477,36 @@ class QafiyaAnatomy:
 
 
 @dataclass(frozen=True)
+class QafiyaWord:
+    """The qafiya of one misra; both spans index into that misra's raw text."""
+
+    line: int  # 0-based, among the misras analyzed
+    surface: str
+    span: CharSpan  # without the radif, even where that is part of the word
+    radif_span: CharSpan | None  # None if the misra has no radif
+    anatomy: QafiyaAnatomy
+    vowel: str = ""  # mark of the short vowel before the rawi; "" if there is none on record
+
+
+@dataclass(frozen=True)
 class KafiyaResult:
     """Result of analyzing a sequence of misras for kafiya.
 
-    ``qafiyas`` are the qafiya words (one per misra); ``anatomy``
-    describes the shared letter structure relative to the harf-e-rawi;
-    ``faults`` lists inter-couplet uyūb-e-qafiya (ita, sinad, iqwa,
-    ikfa, shaygan).
+    ``qafiyas`` are the qafiya words (one per misra; "" where the radif is
+    missing); ``words`` places them in the text; ``anatomy`` describes the
+    shared letter structure relative to the harf-e-rawi; ``faults`` lists
+    inter-couplet uyūb-e-qafiya and ``notes`` what is worth knowing but no
+    fault.  ``kind`` and ``anatomy`` are None if the misras have no qafiya.
     """
 
     qafiyas: tuple[str, ...]
-    kind: KafiyaKind
-    anatomy: QafiyaAnatomy  # anatomy of the shared cluster
+    kind: KafiyaKind | None
+    anatomy: QafiyaAnatomy | None  # anatomy of the shared cluster
     is_valid: bool
     diagnostics: tuple[str, ...] = ()
     faults: tuple[QafiyaFault, ...] = ()
+    words: tuple[QafiyaWord, ...] = ()
+    notes: tuple[QafiyaNote, ...] = ()
 
 
 # ---------------------------------------------------------------------------

@@ -31,6 +31,7 @@
 {% if line.meter %}
   {% if line.meter.slug != (meter.slug if meter) %}<p class="note">اس مصرعے کی بحر: <a href="/buhur/{{ line.meter.slug }}">{{ line.meter.name_urdu }}</a></p>{% endif %}
   {% if line.licenses %}<p class="note">رعایتیں: {{ line.licenses | join("، ") }}</p>{% endif %}
+  {% if line.split %}<p class="note">شکستِ ناروا: «{{ line.split }}» مصرعے کے دونوں حصوں میں بٹ جاتا ہے</p>{% endif %}
   {% if line.others %}<p class="note">اس وزن پر بھی پڑھا جا سکتا ہے: {% for m in line.others %}<a href="/buhur/{{ m.slug }}">{{ m.name_urdu }}</a>{% if not loop.last %}، {% endif %}{% endfor %}</p>{% endif %}
 {% elif line.nearest %}
   <p class="note">قریب ترین بحریں:</p>

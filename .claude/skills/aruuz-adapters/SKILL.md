@@ -1,6 +1,6 @@
 ---
 name: aruuz-adapters
-description: Rules for the thin adapter layer of aruuz-nigar v2 — FastAPI + Jinja2/HTMX web app, FastMCP server (stdio + SSE, in-process), and Typer CLI. Use when adding, changing, or reviewing any endpoint, route, MCP tool, or CLI command. Adapters contain no business logic; they wire composition roots and format output.
+description: Rules for the thin adapter layer of aruuz-nigar v2 — FastAPI + Jinja2/HTMX web app, FastMCP server (stdio or HTTP, in-process), and Typer CLI. Use when adding, changing, or reviewing any endpoint, route, MCP tool, or CLI command. Adapters contain no business logic; they wire composition roots and format output.
 ---
 
 # aruuz adapters (Phase 3/4)
@@ -41,15 +41,15 @@ web app leaked state across requests — do not copy it).
   models are frozen, so `dataclasses.asdict` / `dataclasses.fields`
   serialization is safe and is the canonical way to emit JSON.
 
-## FastMCP (stdio + SSE, in-process)
+## FastMCP (stdio or HTTP, in-process)
 
 * The MCP server runs **in-process** (the engine is in the same Python
   process) — the legacy HTTP-bridge MCP (`mcp/aruuznigar.py` posting to a
   running Flask server) is forbidden: it couples MCP availability to a
   live web server and loses core explainability fields.
-* One FastMCP instance, `stdio` by default, `sse` as an opt-in transport.
+* One FastMCP instance, `stdio` by default, HTTP on 127.0.0.1 as an opt-in.
 * MCP tools map 1:1 to port methods: `scan_line`, `scan_poem`,
-  `meters_list`, `kafiya_check`, ... Each tool returns the full
+  `meters_list`, `meter`, `qafiya_check`. Each tool returns the full
   `ScanResult`/`KafiyaResult` shape (lineage, licenses, top-K,
   divergences) — MCP clients should get *more* signal, never less.
 * Long-running work (corpus scans) is a separate tool with explicit

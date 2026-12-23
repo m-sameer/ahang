@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any, NoReturn
 
@@ -11,10 +12,11 @@ import typer
 
 from aruuz.core import Meter, MeterCandidate, ScanResult, weight_to_legacy_glyph
 
-from .bootstrap import Services, build_services, default_data_dir
+from .bootstrap import Form, Services, build_services, default_data_dir
 from .limits import InputError, poem_lines, require_words, single_line
 from .poems import scan_poem
-from .serialize import Terms, meter_to_dict, poem_to_dict, result_to_dict
+from .rhymes import PoemQafiya, find_qafiya
+from .serialize import Terms, meter_to_dict, poem_to_dict, qafiya_to_dict, result_to_dict
 
 app = typer.Typer(
     help="Scan Urdu verse: = is a long syllable, - a short one.", add_completion=False
@@ -75,6 +77,8 @@ def _show(result: ScanResult, terms: Terms) -> None:
     typer.echo("  " + "  ".join(f"{word.surface} {_glyphs(w) or '.'}" for word, w in pairs))
     for used in best.licenses:
         typer.echo(f"  license: {used.kind.value} ({line.words[used.word_index].surface})")
+    if (split := terms.split_word(best)) is not None:
+        typer.echo(f"  shikast-e-narawa: {line.words[split].surface} runs over the middle")
     for other in result.candidates[1:]:
         typer.echo(f"  also fits: {other.meter.name_urdu}  [{other.meter.slug}]")
 
@@ -94,6 +98,13 @@ def scan(ctx: typer.Context, line: str, as_json: AsJson = False) -> None:
         _show(result, services.terms)
 
 
+def _read(file: str) -> str:
+    try:
+        return sys.stdin.read() if file == "-" else Path(file).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        _fail(f"cannot read {file}: {error}")
+
+
 @app.command()
 def poem(
     ctx: typer.Context,
@@ -101,10 +112,7 @@ def poem(
     as_json: AsJson = False,
 ) -> None:
     """Scan a poem, one misra per line."""
-    try:
-        text = sys.stdin.read() if file == "-" else Path(file).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as error:
-        _fail(f"cannot read {file}: {error}")
+    text = _read(file)
     services = _services(ctx)
     try:
         scanned = scan_poem(services, poem_lines(text))
@@ -123,6 +131,63 @@ def poem(
             typer.echo("! not in the poem's meter")
         _show(result, services.terms)
         typer.echo()
+
+
+@app.command()
+def qafiya(
+    ctx: typer.Context,
+    file: Annotated[str, typer.Argument(help="A UTF-8 text file, or - for standard input.")],
+    form: Annotated[Form, typer.Option(help="Which lines rhyme.")] = Form.GHAZAL,
+    as_json: AsJson = False,
+) -> None:
+    """Find the radif, qafiya, rawi and faults of a poem."""
+    text = _read(file)
+    services = _services(ctx)
+    try:
+        found = find_qafiya(services.qafiya, poem_lines(text), form)
+    except InputError as error:
+        _fail(str(error))
+    if as_json:
+        _print_json(qafiya_to_dict(found))
+    else:
+        _show_qafiya(found)
+
+
+def _show_qafiya(found: PoemQafiya) -> None:
+    if not found.groups:
+        typer.echo("Too few lines for a qafiya.")
+    for group in found.groups:
+        result, numbers = group.result, [n + 1 for n in group.lines]
+        typer.echo("Lines " + ", ".join(map(str, numbers)))
+        if result.anatomy is None or result.kind is None:
+            typer.echo(f"  No qafiya: {'; '.join(result.diagnostics)}")
+            continue
+        typer.echo(f"  radif: {result.anatomy.radif or '-'}")
+        typer.echo("  qafiya: " + ", ".join(q or "?" for q in result.qafiyas))
+        slots = asdict(result.anatomy)
+        letters = "  ".join(f"{k} {v}" for k, v in slots.items() if v and k != "radif")
+        typer.echo(f"  {result.kind.value}: {letters}")
+        for fault in result.faults:
+            pair = f"lines {numbers[fault.line_a]} and {numbers[fault.line_b]}"
+            typer.echo(f"  fault: {fault.kind.value} ({fault.detail}), {pair}")
+        for note in result.notes:
+            typer.echo(f"  note: {note.kind.value} {note.detail}, line {numbers[note.line]}")
+
+
+@app.command()
+def mcp(
+    ctx: typer.Context,
+    http: Annotated[bool, typer.Option(help="Serve over HTTP instead of stdio.")] = False,
+    port: int = 8001,
+) -> None:
+    """Serve the engines to AI assistants (MCP), on this computer only."""
+    from .mcp import create_mcp
+
+    server = create_mcp(_services(ctx))
+    if http:
+        server.run("http", show_banner=False, host="127.0.0.1", port=port)
+    else:
+        server.run("stdio", show_banner=False)
 
 
 @app.command()
@@ -178,6 +243,7 @@ def serve(
     from .corpus import load_corpus
     from .golden import load_golden
     from .legacy import check_verified, load_legacy
+    from .qafiya_golden import load_qafiya_cases, score_qafiya
     from .web.app import create_app
 
     services = _services(ctx)
@@ -186,11 +252,13 @@ def serve(
         golden = golden_dir or default_data_dir().parent / "tests" / "golden"
         legacy = load_legacy(golden / "baseline.jsonl", corpus)
         verified = check_verified(golden, services)
+        cases = load_qafiya_cases(golden / "qafiya.jsonl", golden / "qafiya_baseline.jsonl")
         pritchett = load_golden(golden / "pritchett.jsonl", services, golden / "baseline.jsonl")
     except (OSError, ValueError, KeyError) as error:
         _fail(f"cannot read the corpus or the golden data: {error!r}")
     typer.echo(f"http://127.0.0.1:{port}")
-    web = create_app(services, corpus, legacy, verified, pritchett)
+    rhymes = score_qafiya(services.qafiya_of_lines, cases) if cases else None
+    web = create_app(services, corpus, legacy, verified, pritchett, rhymes)
     uvicorn.run(web, host="127.0.0.1", port=port, log_level="warning")
 
 

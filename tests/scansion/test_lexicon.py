@@ -192,6 +192,12 @@ def test_shipped_words_with_a_full_noon_have_no_short_opening() -> None:
         assert all(r[0] == w("=")[0] for r in entry.readings), word
 
 
+def test_every_marked_spelling_of_a_homograph_is_kept() -> None:
+    lexicon = SqliteLexicon(SHIPPED)
+    assert {"دَور", "دُور"} <= set(lexicon.spellings("دور"))
+    assert lexicon.spellings("کوئیایسالفظنہیں") == ()
+
+
 def test_threads_can_share_one_lexicon() -> None:
     lexicon = SqliteLexicon(SHIPPED)
     words = ["کو", "عمر", "اثر", "تک", "کون", "زلف", "نقش", "تصویر"]

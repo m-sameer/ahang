@@ -470,6 +470,11 @@ SQLite `aruuz_nigar.db` (path: `ARUUZ_DB_PATH` env, else next to
 + taqti; `kafiya_index.pkl` (pickled dict) is the legacy kafiya index —
 v2 replaces both with the read-only indexed SQLite in `data/`.
 
+Legacy rhyme (`aruuz/rhyme/`, `check_kafiya`) compares written suffixes, so it
+knows no harf-e-rawi, vowels or named faults. On the 510 ghazals of
+`tests/golden/qafiya.jsonl` it accepts 411; the verdicts are in
+`qafiya_baseline.jsonl`.
+
 ## 12. Corpus
 
 `corpus/kulliyat-e-ghalib.jsonl` (8,745 lines) +

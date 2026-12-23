@@ -105,8 +105,9 @@ class KafiyaMatcher(Protocol):
     """Analyze a sequence of misras for kafiya (Phase 4).
 
     Must consume the same :class:`NormalizedLine` tokens + phonology as
-    scansion (AGENTS.md invariant): each element of ``lines`` is one
-    misra, and the qafiya word is its final token.
+    scansion (AGENTS.md invariant): each element of ``lines`` is one misra
+    that should rhyme, the matla first.  The qafiya word is the one before
+    the radif, or the final token if there is no radif.
     """
 
     def analyze(self, lines: Sequence[NormalizedLine]) -> KafiyaResult:

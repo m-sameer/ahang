@@ -19,15 +19,15 @@ web = [
     "typer",
     "uvicorn",
 ]
-# Phase 4 (MCP): in-process FastMCP server (stdio + SSE)
-mcp = ["fastmcp"]
+# Phase 4 (MCP): in-process FastMCP server (stdio, or HTTP on this computer)
+mcp = ["aruuz-nigar[web]", "fastmcp"]
 
 [project.scripts]
 aruuz = "aruuz.adapters.cli:main"
 
 [dependency-groups]
 dev = [
-    "aruuz-nigar[web]",
+    "aruuz-nigar[mcp]",
     "httpx2",
     "pytest>=8",
     "ruff>=0.5",

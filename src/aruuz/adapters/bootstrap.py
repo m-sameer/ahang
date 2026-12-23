@@ -3,17 +3,29 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from aruuz.core import Meter, MeterRegistry, ScansionEngine, ScoringConfig
+from aruuz.core import KafiyaResult, Meter, MeterRegistry, ScansionEngine, ScoringConfig
+from aruuz.rhyme.compose import build_rhyme
+from aruuz.rhyme.engine import RhymeGroup
+from aruuz.rhyme.scheme import Form
 from aruuz.scansion.compose import build_stack
-from aruuz.scansion.taqti import follows, meter_family, poem_meter, split_feet
+from aruuz.scansion.normalizer import UrduNormalizer
+from aruuz.scansion.taqti import (
+    follows,
+    meter_family,
+    poem_meter,
+    shikast_e_narawa,
+    split_feet,
+)
 
 from .serialize import Terms
 
 __all__ = [
+    "Form",
+    "RhymeGroup",
     "Services",
     "build_services",
     "default_data_dir",
@@ -34,6 +46,8 @@ class Services:
     terms: Terms
     config: ScoringConfig
     legacy_meters: Callable[[str], tuple[Meter, ...]]  # by the name legacy used
+    qafiya: Callable[[Sequence[str], Form], tuple[RhymeGroup, ...]]
+    qafiya_of_lines: Callable[[Sequence[str]], KafiyaResult]  # all of which should rhyme
 
 
 def default_data_dir() -> Path:
@@ -49,7 +63,22 @@ def build_services(data_dir: Path) -> Services:
         rukn_weights=stack.registry.rukn_weights,
         zihaf_names=stack.registry.zihaf_names,
         split_feet=split_feet,
+        shikast_e_narawa=shikast_e_narawa,
     )
+    rhyme, normalizer = build_rhyme(data_dir, stack.lexicon), UrduNormalizer()
+
+    def qafiya(lines: Sequence[str], form: Form) -> tuple[RhymeGroup, ...]:
+        return rhyme.analyze_poem([normalizer.normalize(line) for line in lines], form)
+
+    def qafiya_of_lines(lines: Sequence[str]) -> KafiyaResult:
+        return rhyme.analyze([normalizer.normalize(line) for line in lines])
+
     return Services(
-        stack.engine, stack.registry, terms, ScoringConfig(), stack.registry.by_legacy_name
+        stack.engine,
+        stack.registry,
+        terms,
+        ScoringConfig(),
+        stack.registry.by_legacy_name,
+        qafiya,
+        qafiya_of_lines,
     )

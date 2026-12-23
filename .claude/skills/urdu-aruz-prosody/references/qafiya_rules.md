@@ -23,11 +23,14 @@ rawi:
   relative to the rawi. A slot may be empty when the qafiya word is too
   short to carry it.
 
-> **Status of the per-letter definitions**: the *structure* (9 letters +
-> radif, rawi = harf-e-rawi, pre/core/post grouping) is locked in the
-> v2 contract (`QafiyaAnatomy`). The one-line role gloss of each letter
-> follows the classical manuals and is finalized in Phase 4 alongside
-> the corpus — do not invent letter-by-letter rules before then.
+What the engine calls each letter (`src/aruuz/rhyme/profile.py`):
+
+* **ridf** — the long vowel right before the rawi (کار, نور, تحریر).
+* **ridf-e-zaid** — a sakin consonant between ridf and rawi (دوست).
+* **qaid** — a sakin consonant before the rawi without a ridf (درد, صبر).
+* **tasis**, **dakhil** — an alif, one moving consonant, then the rawi
+  (کامل: ا, م).
+* **vasl** and what follows — the letters of an ending after the rawi.
 
 ## 2. Kinds of qafiya
 
@@ -42,11 +45,18 @@ A fault is **not** a letter slot — it is a divergence *between
 couplets* in a letter that should be invariant across the poem's
 qafiya. The v2 contract models them as `QafiyaFaultKind`:
 
-* `ITA` — the ita position differs between two qafiya.
-* `SINAD` — the sinad position differs between two qafiya.
-* `IQWA` — an iqwa fault (a letter dropped/shifted in one qafiya).
-* `IKFA` — an ikfa fault (a letter stopped where another is open).
-* `SHAYGAN` — a shaygan fault (an extra/foreign letter in one qafiya).
+* `ITA` — the matla rhymes only by repeating a suffix (درد مند / حاجت مند).
+  The hidden kind (دانا / بینا) is not detected.
+* `SHAYGAN` — ita with a plural ending (user ruling 2026-12-23).
+* `SINAD` — the ridf or the qaid differs (نار / نور, صبر / قہر).
+* `IQWA` — the vowel before the rawi differs. Once vasl sets the rawi
+  moving, that vowel is free.
+* `IKFA` — the rawi itself differs (کتاب / آپ).
+* `GHULU` — the rawi is sakin in one line and mutaharrik in another.
+
+Taʿaddi is left out (user ruling 2026-12-23). Not faults but notes
+(`QafiyaNoteKind`): letters of one sound (س / ص), qafiya-e-mamula, a repeated
+qafiya, a missing radif, a vowel the dictionary does not have.
 
 Each `QafiyaFault` records the two affected misras (0-based) and a
 detail string.
@@ -55,12 +65,12 @@ detail string.
 
 1. Take `NormalizedLine` tokens (the *same* normalizer as scansion) —
    one `NormalizedLine` per misra.
-2. Strip the radif (the maximal identical suffix across all lines of the
-   poem, excluding the matla).
-3. Take the final token of each line = the qafiya word; extract the
-   harf-e-rawi and the surrounding letter slots.
-4. Verify the shared letter structure across all qafiya; collect
-   per-slot divergences as `QafiyaFault`s.
+2. Choose which lines rhyme (`scheme.py`): ghazal, masnavi or rubai.
+3. Find the radif: the longest shared ending, unless a shorter one rhymes
+   better. It may begin inside a word (mamula).
+4. The word before the radif is the qafiya; find the rawi, taking off endings
+   that are declared in `data/qafiya.yaml`, and compare every line with the
+   rhyme most lines share.
 5. Emit `KafiyaResult`: `qafiyas` (the qafiya words), `kind`
    (muqayyad/mutlaq), `anatomy`, `is_valid`, `faults`, diagnostics.
 
@@ -78,8 +88,7 @@ The legacy kafiya check maps these letters before comparison:
 | ح | ہ |
 | ط | ت |
 
-These are *phonetic* (same articulation) and are allowed in the strict
-legacy MVP. A future lenient mode may add more (e.g. ق↔ک, ع↔غ) — that is
+v2 accepts the pairs in `data/qafiya.yaml` (`same_sound`) and adds a note. A future lenient mode may add more (e.g. ق↔ک, ع↔غ) — that is
 a policy decision (ScoringConfig-era knobs), not a model change.
 
 ## 6. Legacy caveats

@@ -7,7 +7,7 @@ This is a rewrite of the legacy `aruuz-nigar` engine (kept read-only at
 `../aruuz-nigar`). The behavioral contract of the legacy engine is frozen in
 [`docs/LEGACY_SPEC.md`](docs/LEGACY_SPEC.md).
 
-## Status: Phase 3 (web app and command line)
+## Status: Phase 4 (rhyme engine and MCP server), awaiting sign-off
 
 - `src/aruuz/core/` — frozen models, protocols, `ScoringConfig` (locked)
 - `docs/LEGACY_SPEC.md` — full legacy behavior spec
@@ -30,22 +30,37 @@ result = engine.scan("کون جیتا ہے تری زلف کے سر ہونے تک
 print(result.dominant.meter.name_urdu)
 ```
 
-- `src/aruuz/adapters/` — the `aruuz` command, a JSON API and the Urdu web pages
+- `src/aruuz/rhyme/` — radif, qafiya words, harf-e-rawi and the letters around
+  it, faults (ita, shaygan, sinad, iqwa, ikfa, ghulu) and notes; its endings,
+  thresholds and same-sound letters are in `data/qafiya.yaml`
+- `src/aruuz/adapters/` — the `aruuz` command, a JSON API, the Urdu web pages and
+  the MCP server
 
 ```sh
 uv run python scripts/fetch_corpus.py   # once: Ghalib and Iqbal, for the corpus pages
 uv run aruuz serve                      # http://127.0.0.1:8000, this computer only
 uv run aruuz scan "کون جیتا ہے تری زلف کے سر ہونے تک"
 uv run aruuz poem ghazal.txt --json
+uv run aruuz qafiya ghazal.txt          # --form masnavi or rubai for those
 ```
 
+MCP server for AI assistants, running the engines in its own process:
+
+```sh
+uv run aruuz mcp                        # stdio
+uv run aruuz mcp --http --port 8001     # http://127.0.0.1:8001/mcp
+```
+
+Tools: `scan_line`, `scan_poem`, `qafiya_check`, `meters_list`, `meter`.
+
 JSON API: `POST /api/scan {"line"}`, `POST /api/poem {"text"}`,
+`POST /api/qafiya {"text", "form"}`,
 `GET /api/meters`, `GET /api/meters/{slug}`.
 
 The pages ship HTMX (0BSD) and the Gulzar font (OFL); both licenses are in
 `src/aruuz/adapters/web/static/vendor/`.
 
-Phase 4 adds the rhyme engine and the MCP server. See `AGENTS.md` for the phase plan and invariants.
+See `AGENTS.md` for the phase plan and invariants.
 
 ## Getting started
 

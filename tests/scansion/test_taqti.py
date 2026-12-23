@@ -9,7 +9,7 @@ import pytest
 
 from aruuz.core import ScanResult, ScoringConfig
 from aruuz.scansion.compose import ScansionStack, build_stack
-from aruuz.scansion.taqti import follows, poem_meter, split_feet
+from aruuz.scansion.taqti import follows, poem_meter, shikast_e_narawa, split_feet
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 CONFIG = ScoringConfig()
@@ -72,3 +72,18 @@ def test_the_rubai_patterns_count_as_one_meter(stack: ScansionStack) -> None:
     line = replace(result, dominant=replace(result.dominant, meter=rubai[0]))
     assert follows(line, rubai[1])
     assert not follows(result, rubai[1])
+
+
+@pytest.mark.parametrize(
+    ("raw", "word"),
+    [
+        ("مانندِ عندلیبِ گم کردہ آشیاں ہو", "عندلیبِ"),
+        ("مدت ہوئی ہے یار کو مہماں کیے ہوئے", None),  # one meter without halves
+        (AT_THE_BREAK, None),
+    ],
+)
+def test_shikast_e_narawa(stack: ScansionStack, raw: str, word: str | None) -> None:
+    result = stack.engine.scan(raw, CONFIG)
+    assert result.dominant is not None
+    at = shikast_e_narawa(result.dominant, stack.registry.rukn_weights)
+    assert (result.line.words[at].surface if at is not None else None) == word

@@ -8,7 +8,8 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, Form, Request, Response
+from fastapi import FastAPI, Request, Response
+from fastapi import Form as FormField
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,20 +21,27 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from aruuz.core import Meter
 
 from ..analysis import Agreement, LineRecord, analyse
-from ..bootstrap import Services
+from ..bootstrap import Form, Services
 from ..corpus import Book, Corpus
 from ..golden import GoldenLine, GoldenReport, Outcome, summarise
 from ..legacy import LegacyLine, Verified
 from ..limits import InputError, poem_lines, require_words, single_line
 from ..poems import PoemScan, scan_poem
+from ..qafiya_golden import QafiyaFigures
 from ..reports import CorpusReports, Problem
-from ..serialize import meter_to_dict, poem_to_dict, result_to_dict
+from ..rhymes import find_qafiya
+from ..serialize import meter_to_dict, poem_to_dict, qafiya_to_dict, result_to_dict
 from . import labels
+from .qafiya_view import qafiya_view
 from .view import poem_view
 
 _HERE = Path(__file__).parent
 _SAMPLE = "آہ کو چاہیے اک عمر اثر ہونے تک\nکون جیتا ہے تری زلف کے سر ہونے تک"
 _PAGE_SIZE = 100
+_SAMPLE_GHAZAL = """نقش فریادی ہے کس کی شوخیٔ تحریر کا
+کاغذی ہے پیرہن ہر پیکرِ تصویر کا
+کاو کاوِ سخت جانیہائے تنہائی نہ پوچھ
+صبح کرنا شام کا لانا ہے جوئے شیر کا"""
 _GOLDEN = "/kalam/tajziya/pritchett"
 _SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
@@ -51,12 +59,17 @@ class PoemBody(BaseModel):
     text: str
 
 
+class QafiyaBody(PoemBody):
+    form: Form = Form.GHAZAL
+
+
 def create_app(
     services: Services,
     corpus: Corpus,
     legacy: Mapping[str, Sequence[LegacyLine]] | None = None,
     verified: Verified | None = None,
     golden: Sequence[GoldenLine] = (),
+    rhymes: QafiyaFigures | None = None,
 ) -> FastAPI:
     """All but the first two feed the comparison pages, and may be missing."""
     reports = CorpusReports(services, corpus, legacy or {})
@@ -91,7 +104,8 @@ def create_app(
     _add_api(app, services)
     if scored is not None:  # before the corpus pages, whose paths would match too
         _add_golden(app, services, golden, scored, templates)
-    _add_analysis(app, corpus, reports, templates, set(legacy or {}), verified, scored)
+    _add_analysis(app, corpus, reports, templates, set(legacy or {}), verified, scored, rhymes)
+    _add_qafiya_page(app, services, templates)
     _add_pages(app, services, corpus, reports, templates)
     _add_poem_page(app, services, corpus, reports, templates)
     return app
@@ -173,6 +187,10 @@ def _add_api(app: FastAPI, services: Services) -> None:
         scanned = _scan_text(services, body.text)
         return poem_to_dict(scanned.results, scanned.meter, scanned.followed, terms)
 
+    @app.post("/api/qafiya")
+    def api_qafiya(body: QafiyaBody) -> dict[str, Any]:
+        return qafiya_to_dict(find_qafiya(services.qafiya, poem_lines(body.text), body.form))
+
     @app.get("/api/meters")
     def api_meters() -> dict[str, Any]:
         return {"meters": [meter_to_dict(m, terms) for m in services.registry.meters()]}
@@ -212,7 +230,7 @@ def _add_pages(
         return page(request, "scan.html", text=_SAMPLE, **scan_context(_SAMPLE))
 
     @app.post("/")
-    def scan(request: Request, text: Annotated[str, Form()] = "") -> HTMLResponse:
+    def scan(request: Request, text: Annotated[str, FormField()] = "") -> HTMLResponse:
         fragment = "HX-Request" in request.headers
         try:
             context = scan_context(text)
@@ -263,6 +281,40 @@ def _add_pages(
         )
 
 
+def _add_qafiya_page(app: FastAPI, services: Services, templates: Jinja2Templates) -> None:
+    def page(
+        request: Request, name: str, text: str, form: Form, status: int = 200, **context: Any
+    ) -> HTMLResponse:
+        context |= {"text": text, "form": form}
+        return templates.TemplateResponse(request, name, context, status)
+
+    def found(text: str, form: Form) -> dict[str, Any]:
+        return {"found": qafiya_view(find_qafiya(services.qafiya, poem_lines(text), form))}
+
+    @app.get("/qafiya")
+    def sample(request: Request) -> HTMLResponse:
+        form = Form.GHAZAL
+        return page(
+            request, "qafiya.html", _SAMPLE_GHAZAL, form, **found(_SAMPLE_GHAZAL, form)
+        )
+
+    @app.post("/qafiya")
+    def check(
+        request: Request,
+        text: Annotated[str, FormField()] = "",
+        sinf: Annotated[Form, FormField()] = Form.GHAZAL,
+    ) -> HTMLResponse:
+        fragment = "HX-Request" in request.headers
+        try:
+            context = found(text, sinf)
+        except InputError as error:
+            message = labels.ERRORS.get(error.code, labels.BAD_REQUEST)
+            name = "_alert.html" if fragment else "qafiya.html"
+            return page(request, name, text, sinf, 422, message=message)
+        name = "_qafiya_result.html" if fragment else "qafiya.html"
+        return page(request, name, text, sinf, **context)
+
+
 def _add_poem_page(
     app: FastAPI,
     services: Services,
@@ -290,6 +342,9 @@ def _add_poem_page(
             "lines": poem_view(scanned, services.terms),
             "meter": scanned.meter,
             "legacy": legacy,
+            "qafiya": qafiya_view(find_qafiya(services.qafiya, found.lines, found.form))
+            if found.form
+            else None,
         }
         return templates.TemplateResponse(request, "poem.html", context)
 
@@ -305,6 +360,7 @@ def _add_analysis(
     compared: set[str],
     verified: Verified | None,
     scored: GoldenReport | None,
+    rhymes: QafiyaFigures | None,
 ) -> None:
     def select(slug: str | None) -> tuple[list[Book], list[LineRecord] | None, bool]:
         """Books asked for, their lines (``None`` while scanning), legacy known."""
@@ -326,8 +382,15 @@ def _add_analysis(
             "found": analyse(records) if records is not None else None,
             "golden_path": _GOLDEN if scored else None,
             "golden": summarise(scored.records) if scored and scored.records else None,
+            "rhymes": rhymes if not kitab else None,
         }
         return templates.TemplateResponse(request, "analysis.html", context)
+
+    if rhymes is not None:
+
+        @app.get("/kalam/tajziya/qafiya")
+        def rhyme_misses(request: Request) -> HTMLResponse:
+            return templates.TemplateResponse(request, "qafiya_set.html", {"found": rhymes})
 
     @app.get("/kalam/tajziya/misre")
     def compared_lines(

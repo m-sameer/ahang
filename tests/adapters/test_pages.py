@@ -17,6 +17,7 @@ from .conftest import AAH, KAUN, LOCAL, NEAR_MISS
 SLUG = "ramal_musamman_makhbun_mahzuf"
 PAGES = [
     "/",
+    "/qafiya",
     "/buhur",
     f"/buhur/{SLUG}",
     "/kalam",

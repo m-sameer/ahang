@@ -16,7 +16,7 @@ behavioral oracle** — never modify it. Its behavior is frozen in
 | 1 | Audit, `LEGACY_SPEC.md`, scaffold, core contracts (`models.py`, `protocols.py`, `ScoringConfig`), baseline exporter, golden eval loop | **done — contract signed off 2026-12-23** |
 | 2 | `data/` YAML (arkan-e-asli, usul, zihafat, buhur, licenses) → deterministic trie/WFST compilation at startup; read-only SQLite lexicon (`aruuz_nigar.db`, replaces `kafiya_index.pkl`); `aruuz/scansion` engine; parity vs baseline | **done — signed off 2026-12-23** |
 | 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | **done — signed off 2026-12-23** |
-| 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio + SSE, in-process) | planned |
+| 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio, or HTTP on 127.0.0.1; in-process) | **built, awaiting sign-off** |
 
 ## Architecture (hexagonal)
 
@@ -29,7 +29,7 @@ src/aruuz/
   rhyme/       (Phase 4) MUST consume the same NormalizedLine tokens +
                phonology as scansion
   adapters/    (Phase 3/4) thin shells: FastAPI+Jinja2/HTMX, FastMCP
-               (stdio+SSE) in-process, Typer CLI.  No business logic.
+               (stdio, HTTP) in-process, Typer CLI.  No business logic.
 data/          declarative YAML (usul, arkan-e-asli, zihafat, buhur)
                + read-only SQLite aruuz_nigar.db
 ```
@@ -69,6 +69,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-23 | Phase 1 audit fixes (per user feedback): qafiya anatomy = the 9 huruf-e-qafiya + radif, rawi = harf-e-rawi (a letter, not a word); `ita`/`sinad` moved out of anatomy into `QafiyaFaultKind`/`QafiyaFault` on `KafiyaResult.faults`; `KafiyaKind` → MUQAYYAD/MUTLAQ; `KafiyaResult.rawis` → `qafiyas`. `MeterCandidate.licenses` per-candidate (`ScanResult.licenses` now a property). `LicenseKind`: `ARAF_ATAF` → `WAW_E_ATF`, + `ISHBA`, `TASHDID`. `WordReading.alternatives` validated. `Meter.legacy_id` optional + `mora_equivalence` hook. `ScoringConfig.meter_priors` empty by default, slug-keyed (C-8). Protocols: `by_legacy_id` → `tuple[Meter, ...]`, `KafiyaMatcher.analyze(Sequence[NormalizedLine])`, `Lexicon.query_by_weights`, `ScansionEngine.scan_lines`. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `KafiyaKind` docstring: muqayyad / mutlaq defined by the rawi's vowel (sakin / mutaharrik), not by the radif. Description only; members and values unchanged. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `MeterCandidate.word_weights` added (default `()`): the weights each word has in that candidate, so adapters can show them without prosody logic. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
+| 2026-12-23 | Phase 4 qafiya: `QafiyaFaultKind` + `GHULU`, and every fault described as in the manuals; new `QafiyaNoteKind`, `QafiyaNote`, `QafiyaWord` (spans, vowel); `KafiyaResult` + `words`, `notes`, and `kind` / `anatomy` may be `None` (no qafiya); `KafiyaMatcher`: the qafiya is the word before the radif, not the final token. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `tests/golden/pritchett.jsonl` added as the golden dataset and locked (SHA-256 `b4aa1d98…`). | Mohammad Sameer — 2026-12-23 |
 
 ## Terminology
@@ -85,7 +86,8 @@ Classical terminology is the source of truth:
 * qafiya: the 9 huruf-e-qafiya — pre-rawi (tasis, dakhil, ridf,
   ridf-e-zaid, qaid), the core **rawi = harf-e-rawi (a letter, not a
   word)**, post-rawi (vasl, khuruj, mazid, nairah) — plus radif.
-  Uyūb-e-qafiya (inter-couplet faults): ita, sinad, iqwa, ikfa, shaygan.
+  Uyūb-e-qafiya (inter-couplet faults): ita, sinad, iqwa, ikfa, shaygan,
+  ghulu.
   Kinds: muqayyad / mutlaq.
 
 ## Golden evaluation loop
@@ -99,6 +101,10 @@ Classical terminology is the source of truth:
   2026-12-23): 10,498 lines of Ghalib and Mir with the meter Frances
   Pritchett gives each ghazal. Never edit or regenerate it without the
   user's say-so; the edit hook blocks it and a test pins its SHA-256.
+* `tests/golden/qafiya.jsonl` — radif, qafiya word and vowel of 510 ghazals,
+  **machine-generated** by `scripts/build_qafiya_set.py` from the
+  transliteration in `pritchett.jsonl`; `qafiya_baseline.jsonl` is the
+  legacy verdict on them (`scripts/export_legacy_qafiya.py`). Never hand-edit.
 * `scripts/eval_golden.py` — reports meter accuracy (dominant + candidate),
   foot alignment, and ms/line (mean/median/p95).
 

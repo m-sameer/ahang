@@ -36,6 +36,19 @@
   </section>
   {% endif %}
 
+  {% if rhymes %}
+  <section>
+    <h2>{{ labels.QAFIYA_SET }}</h2>
+    <p class="note">غالب اور میر کی {{ rhymes.both | urdu }} غزلیں، جن کا قافیہ پریچٹ کی رومن تحریر سے معلوم ہے۔ یہ استادوں کا کلام ہے، اس لیے جس غزل میں انجن عیب بتائے وہاں غلطی اکثر انجن کی ہوتی ہے۔ بے عیب مانی گئی غزلیں:</p>
+    <table class="stats">
+      {% for label, count, kind in [("نیا انجن", rhymes.both_accepted, "now"), ("پرانا انجن", rhymes.legacy_accepted, "old")] %}
+      <tr><th scope="row">{{ label }}</th><td class="plot">{{ m.bar(share(count, rhymes.both), kind) }}</td><td class="figure">{{ share(count, rhymes.both) | urdu }}٪</td><td class="figure count">{{ count | urdu }}</td></tr>
+      {% endfor %}
+    </table>
+    <p><a href="/kalam/tajziya/qafiya">نئے انجن کا تفصیلی نتیجہ دیکھیے</a></p>
+  </section>
+  {% endif %}
+
   {% if has_legacy %}
   <section>
     <h2>پرانا اور نیا انجن</h2>

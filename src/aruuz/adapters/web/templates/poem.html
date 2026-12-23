@@ -1,10 +1,18 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
+{% import "_qafiya.html" as q with context %}
 {% block title %}{{ poem.title }}{% endblock %}
 {% block main %}
 <div class="sheet">
   <p class="up"><a href="/kalam/{{ book.slug }}">{{ book.title }}</a>، {{ poem.heading }}</p>
   <h1>{{ poem.title }}</h1>
   {{ m.poem(lines, meter, false, legacy) }}
+  {% if qafiya %}
+  <section>
+    <h2>قافیہ اور ردیف</h2>
+    {{ q.groups(qafiya) }}
+    {{ q.lines(qafiya) }}
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

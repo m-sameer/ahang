@@ -40,6 +40,12 @@ CREATE TABLE readings (
     weights TEXT NOT NULL,
     PRIMARY KEY (word_id, rank)
 ) WITHOUT ROWID;
+CREATE TABLE spellings (
+    word_id INTEGER NOT NULL REFERENCES words (id),
+    rank INTEGER NOT NULL,
+    muarrab TEXT NOT NULL,
+    PRIMARY KEY (word_id, rank)
+) WITHOUT ROWID;
 CREATE INDEX readings_by_weights ON readings (weights, word_id);
 """
 
@@ -67,6 +73,16 @@ class SqliteLexicon:
         marks = ",".join("?" * len(wanted))
         where = f"w.id IN (SELECT word_id FROM readings WHERE weights IN ({marks}))"
         return tuple(self._fetch(where, wanted))
+
+    def spellings(self, surface: str) -> tuple[str, ...]:
+        """Every marked spelling on record; homographs have several (دَور, دُور)."""
+        query = (
+            "SELECT s.muarrab FROM spellings s JOIN words w ON w.id = s.word_id"
+            " WHERE w.surface = ? ORDER BY s.rank"
+        )
+        with self._lock:
+            rows = self._db.execute(query, (strip_marks(surface),)).fetchall()
+        return tuple(marked for (marked,) in rows)
 
     def _fetch(self, where: str, args: Sequence[str]) -> Iterator[LexiconEntry]:
         query = (
@@ -114,6 +130,7 @@ class _Draft:
     is_plural: bool = False
     is_varied: bool = False
     readings: dict[Weights, None] = field(default_factory=dict)  # ordered set
+    spellings: dict[str, None] = field(default_factory=dict)  # ordered set
 
     def add(self, readings: Iterable[Weights]) -> None:
         self.readings.update(dict.fromkeys(r for r in readings if r))
@@ -137,6 +154,7 @@ def build_lexicon(source: Path, target: Path, corrections: Path | None = None) -
             draft = drafts.setdefault(fix.word, _Draft())
             draft.muarrab = fix.marks[0] if fix.marks else ""
             draft.readings = dict.fromkeys(fix.readings)
+            draft.spellings = dict.fromkeys(fix.marks)
 
     target.unlink(missing_ok=True)
     db = sqlite3.connect(target)
@@ -151,6 +169,10 @@ def build_lexicon(source: Path, target: Path, corrections: Path | None = None) -
             db.executemany(
                 "INSERT INTO readings VALUES (?,?,?)",
                 [(ident, rank, _encode(r)) for rank, r in enumerate(d.readings)],
+            )
+            db.executemany(
+                "INSERT INTO spellings VALUES (?,?,?)",
+                [(ident, rank, s) for rank, s in enumerate(d.spellings)],
             )
         db.commit()
         db.execute("VACUUM")
@@ -171,6 +193,9 @@ def _read_legacy(db: sqlite3.Connection) -> dict[str, _Draft]:
         surface = strip_marks(re.sub(r"\s+\d+$", "", word)).strip()
         draft = table.setdefault(surface, _Draft())
         draft.muarrab = draft.muarrab or (muarrab or "").strip()
+        marked = (muarrab or "").strip()
+        if strip_marks(marked) == surface != marked:
+            draft.spellings[marked] = None
         draft.language = draft.language or (language or "").strip()
         draft.add([word_weights(surface, muarrab or "", taqti or "", (language or "").strip())])
         return draft
@@ -199,6 +224,7 @@ def _read_legacy(db: sqlite3.Connection) -> dict[str, _Draft]:
         draft.add(_from_glyphs(c) for c in codes if c)
         if (known := main.get(strip_marks(word).strip())) is not None:
             draft.muarrab, draft.language = known.muarrab, known.language
+            draft.spellings = known.spellings
 
     for surface, draft in main.items():
         _add_final_alif_reading(surface, draft)

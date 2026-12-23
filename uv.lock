@@ -62,7 +62,14 @@ data = [
     { name = "pyyaml" },
 ]
 mcp = [
+    { name = "fastapi" },
     { name = "fastmcp" },
+    { name = "jinja2" },
+    { name = "pydantic" },
+    { name = "python-multipart" },
+    { name = "pyyaml" },
+    { name = "typer" },
+    { name = "uvicorn" },
 ]
 web = [
     { name = "fastapi" },
@@ -76,7 +83,7 @@ web = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "aruuz-nigar", extra = ["web"] },
+    { name = "aruuz-nigar", extra = ["mcp"] },
     { name = "httpx2" },
     { name = "pyright" },
     { name = "pytest" },
@@ -87,6 +94,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aruuz-nigar", extras = ["data"], marker = "extra == 'web'" },
+    { name = "aruuz-nigar", extras = ["web"], marker = "extra == 'mcp'" },
     { name = "fastapi", marker = "extra == 'web'" },
     { name = "fastmcp", marker = "extra == 'mcp'" },
     { name = "jinja2", marker = "extra == 'web'" },
@@ -100,7 +108,7 @@ provides-extras = ["data", "web", "mcp"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aruuz-nigar", extras = ["web"] },
+    { name = "aruuz-nigar", extras = ["mcp"] },
     { name = "httpx2" },
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8" },

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}قافیہ{% endblock %}
+{% block main %}
+<form class="scan" method="post" action="/qafiya" hx-post="/qafiya" hx-target="#result" hx-disabled-elt="find button">
+  <h1><label for="text">غزل لکھیے، قافیہ دیکھیے</label></h1>
+  <textarea id="text" name="text" rows="4" dir="rtl" lang="ur" spellcheck="false" aria-describedby="hint">{{ text }}</textarea>
+  {# not named "form": that would hide form.form, which htmx reads #}
+  <fieldset>
+    <legend>یہ کلام</legend>
+    {% for each, label in labels.FORMS.items() %}<label><input type="radio" name="sinf" value="{{ each.value }}"{% if each == form %} checked{% endif %}> {{ label }}</label>{% endfor %}
+  </fieldset>
+  <div class="row">
+    <button type="submit">قافیہ دیکھیے</button>
+    <p id="hint">ہر مصرع نئی سطر میں، دونوں مصرعے ترتیب سے۔</p>
+  </div>
+</form>
+<div id="result" class="sheet" aria-live="polite">
+  {% if message %}{% include "_alert.html" %}{% else %}{% include "_qafiya_result.html" %}{% endif %}
+</div>
+{% endblock %}
