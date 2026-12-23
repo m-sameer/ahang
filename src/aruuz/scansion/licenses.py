@@ -29,10 +29,12 @@ from aruuz.core.models import CharSpan
 
 from .letters import (
     DIACRITICS,
+    HE,
     IZAFAT_MARKS,
     PESH,
     VOWELS_AND_HE,
     ZABAR,
+    ZER,
     strip_marks,
     strip_weightless,
 )
@@ -185,6 +187,8 @@ def _izafat(word: WordToken, i: int, options: list[Option], in_lexicon: bool) ->
         weights = option.weights
         if in_lexicon and len(bare) == 2:
             readings = [(X, X)]
+        elif bare[-1:] == HE and word.surface[-1] != ZER and weights[-1:] == (S,):
+            readings = [(*weights, X)]  # سلسلۂ: the silent he keeps its short
         elif in_lexicon and bare[-1:] in ("ا", "و") and weights[-1:] != (S,):
             readings = [(*weights[:-1], L, X)]
         elif in_lexicon and bare[-1:] == "ی" and weights[-1:] != (S,):

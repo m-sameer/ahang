@@ -9,7 +9,6 @@ import pytest
 from aruuz.core import LexiconEntry, ReadingSource, WordReading, WordScanner
 from aruuz.scansion.normalizer import UrduNormalizer
 from aruuz.scansion.scanner import UrduWordScanner
-from aruuz.scansion.syllables import weigh_word
 
 
 class FakeLexicon:
@@ -39,22 +38,23 @@ def test_lexicon_readings_come_first_and_in_order() -> None:
 
 def test_unknown_word_is_weighed_by_spelling() -> None:
     (r,) = read("وفا", FakeLexicon())
-    assert (r.weights, r.source) == ((1, 2), ReadingSource.HEURISTIC)
+    assert (r.weights, r.source) == ((1, 0), ReadingSource.HEURISTIC)
 
 
-def test_long_unknown_word_splits_into_two_known_words() -> None:
-    lexicon = FakeLexicon(خوش=((2,),), گلستان=((1, 2, 1), (2, 2, 1)))
-    (r,) = read("خوشگلستان", lexicon)
+def test_two_long_known_words_written_together_are_read_as_two() -> None:
+    lexicon = FakeLexicon(دوستدار=((2, 1, 2, 1),), گلستان=((1, 2, 1), (2, 2, 1)))
+    (r,) = read("دوستدارگلستان", lexicon)
     assert r.source is ReadingSource.COMPOUND_SPLIT
-    assert r.weights == (2, 1, 2, 1)
-    assert r.alternatives[0] == (2, 2, 2, 1)
+    assert r.weights == (2, 1, 2, 1, 1, 2, 1)
+    assert r.alternatives[0] == (2, 1, 2, 1, 2, 2, 1)
 
 
-def test_doubtful_split_keeps_the_spelling_reading() -> None:
+def test_a_split_with_a_short_half_only_follows_the_spelling() -> None:
     # بیچ + اری is a false cut; the word is bē-chā-rī.
     (r,) = read("بیچاری", FakeLexicon(بیچ=((2, 1),), اری=((1, 2),)))
-    assert r.weights == (2, 1, 1, 2)
-    assert r.alternatives == (weigh_word("بیچاری"),)
+    assert r.source is ReadingSource.HEURISTIC
+    assert r.weights == (2, 2, 0)
+    assert (2, 1, 1, 2) in r.alternatives
 
 
 def test_one_reading_per_word_in_order() -> None:
@@ -79,10 +79,22 @@ def test_noon_after_a_long_vowel_is_not_counted(word: str, nasal: tuple[int, ...
 
 def test_a_noon_that_may_be_a_full_consonant_stays_as_an_alternative() -> None:
     (r,) = read("خانگی", FakeLexicon())  # khaa-na-gii, not a nasalized khaa;N-gii
-    assert r.alternatives == ((2, 1, 2),)
+    assert (2, 1, 0) in r.alternatives
 
 
-@pytest.mark.parametrize("word", ["رنگت", "جوانی", "کھینَچے"])
-def test_other_noons_are_counted(word: str) -> None:
+@pytest.mark.parametrize(
+    ("word", "weights"), [("رنگت", (2, 2)), ("جوانی", (1, 2, 0)), ("کھینَچے", (2, 1, 0))]
+)
+def test_other_noons_are_counted(word: str, weights: tuple[int, ...]) -> None:
     (r,) = read(word, FakeLexicon())
-    assert (r.weights, r.alternatives) == (weigh_word(word), ())
+    assert r.weights == weights
+
+
+def test_ye_with_hamza_after_a_known_word_is_its_izafat() -> None:
+    # The dictionary knows the doubled nun that تمنائے does not show.
+    (r,) = read("تمنائے", FakeLexicon(تمنا=((1, 2, 0),)))
+    assert r.weights == (1, 2, 2, 0)
+    # A stem in waw may also shorten: pah-lu-e.
+    (r,) = read("پہلوئے", FakeLexicon(پہلو=((2, 0),)))
+    assert r.weights == (2, 2, 0)
+    assert r.alternatives[0] == (2, 1, 0)

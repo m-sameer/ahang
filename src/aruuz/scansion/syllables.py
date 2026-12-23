@@ -37,7 +37,6 @@ S: Final = WEIGHT_SHORT
 L: Final = WEIGHT_LONG
 X: Final = WEIGHT_FLEX
 
-_LONG_VOWELS: Final = frozenset("ایےو")
 _GLIDES: Final = frozenset("یےو")
 _ARABIC: Final = "عربی"
 _PERSIAN: Final = "فارسی"
@@ -68,31 +67,6 @@ def weigh_word(word: str) -> Weights:
     if len(letters) >= 5 and weights[-2:] == (L, L) and letters[-1][0] == "ے":
         return (*weights[:-1], X)
     return weights
-
-
-def spelling_readings(word: str) -> tuple[Weights, ...]:
-    """Every reading of an unknown word, the likeliest first.
-
-    A noon after a long vowel and before a consonant usually only nasalizes
-    the vowel and is not counted (کھینچے is ==).  The spelling does not show
-    the exceptions (خانگی), so the counted reading stays as an alternative.
-    """
-    letters = parse_letters(word)
-    nasal = "".join(
-        letter + "".join(sorted(marks))
-        for i, (letter, marks) in enumerate(letters)
-        if not _is_nasal(letters, i)
-    )
-    return tuple(dict.fromkeys(w for w in (weigh_word(nasal), weigh_word(word)) if w))
-
-
-def _is_nasal(letters: Sequence[Letter], i: int) -> bool:
-    letter, marks = letters[i]
-    if letter != NOON or marks or not 0 < i < len(letters) - 1:
-        return False
-    before, after = letters[i - 1][0], letters[i + 1][0]
-    after_long_vowel = before == ALIF_MADD or (i > 1 and before in _LONG_VOWELS)
-    return after_long_vowel and after not in VOWELS_AND_HE
 
 
 def weigh_dictionary_word(word: str, taqti: str, language: str = "") -> Weights:

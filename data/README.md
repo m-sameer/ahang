@@ -7,6 +7,7 @@
 | `buhur.yaml` | the buhur and every meter: its feet, the zihafat that derive them, and the legacy ids and names it covers |
 | `licenses.yaml` | the licenses the engine applies, with their conditions |
 | `aruuz_nigar.db` | read-only SQLite lexicon with precompiled weights |
+| `corrections.yaml` | corrections to the dictionary, for review; approved rows go into the lexicon when it is rebuilt |
 
 `corpus/` (not in git) holds the poems of Ghalib and Iqbal for the corpus
 pages, from github.com/m-sameer/nusakh (CC0 1.0):

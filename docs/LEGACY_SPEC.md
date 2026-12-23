@@ -556,6 +556,19 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-22** — in a dictionary word only a final vowel can shorten (user ruling
   2026-12-23): نالہ is `=x`, where legacy has `xx`. A silent he inside a compound
   stays flexible.
+* **C-23** — words that no dictionary has are cut into syllables by
+  `scansion/spelling.py`, not by the legacy tables, which stop at five letters.
+  The usual cut of each consonant cluster was counted over the lexicon; other
+  cuts are alternatives. A final vowel or he is flexible. Two known words
+  written together win over the spelling only if both have four letters or
+  more. ئے after a known word is its izafat (تمنائے).
+* **C-24** — legacy dictionary entries whose syllable split has other letters
+  than the word (غریبوں as غَربی + بوں) are weighed from their marks. Entries that
+  only say `NF` are dropped. Reviewed corrections are in `data/corrections.yaml`;
+  only approved rows count.
+* **C-25** — hamza-izafat after a silent he adds a syllable to a word that ends
+  short: سلسلہ is `=--` (user ruling 2026-12-23) and سلسلۂ is `=--x`; legacy
+  makes it `=-x`.
 
 ## 14. Golden seed (12 canonical couplets)
 

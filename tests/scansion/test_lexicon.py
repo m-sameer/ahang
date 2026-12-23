@@ -9,9 +9,13 @@ from pathlib import Path
 import pytest
 
 from aruuz.core import Lexicon, legacy_glyph_to_weight
-from aruuz.scansion.lexicon import SqliteLexicon, build_lexicon
+from aruuz.scansion.corrections import load_corrections
+from aruuz.scansion.lexicon import SqliteLexicon, build_lexicon, word_weights
+from aruuz.scansion.meter_data import MeterDataError
 
 ROOT = Path(__file__).resolve().parents[2]
+
+DATA = Path(__file__).resolve().parents[2] / "data"
 
 
 def w(code: str) -> tuple[int, ...]:
@@ -59,6 +63,19 @@ def lexicon(source: Path, tmp_path: Path) -> SqliteLexicon:
     target = tmp_path / "lexicon.db"
     build_lexicon(source, target)
     return SqliteLexicon(target)
+
+
+def test_a_misspelled_syllable_split_gives_way_to_the_marks() -> None:
+    # Legacy cut غریبوں as غَربی + بوں and ہنگاموں as ہَن + گزا + موں.
+    assert word_weights("غریبوں", "غَرِیبوں", "غَربی + بوں", "") == w("-=x")
+    assert word_weights("ہنگاموں", "ہَنْگاموں", "ہَن + گزا + موں", "") == w("==x")
+    # Spelled as it sounds, or with a letter doubled, it is not a mistake.
+    assert word_weights("انباز", "اَنْباز", "اَم + باز", "فارسی") == w("==-")
+    assert word_weights("بچوں", "بَچّوں", "بَچ + چوں", "") == w("=x")
+
+
+def test_an_empty_entry_is_not_a_word() -> None:
+    assert word_weights("بحر", "NF", "NF", "") == ()
 
 
 def test_implements_the_port(lexicon: SqliteLexicon) -> None:
@@ -145,3 +162,47 @@ def test_threads_can_share_one_lexicon() -> None:
     with ThreadPoolExecutor(8) as pool:
         found = list(pool.map(lexicon.lookup, words * 250))
     assert found == expected * 250
+
+
+# --- corrections ----------------------------------------------------------------
+
+
+def _corrected(source: Path, folder: Path, body: str) -> SqliteLexicon:
+    path = folder / "corrections.yaml"
+    path.write_text(f"corrections:\n{body}", encoding="utf-8")
+    build_lexicon(source, folder / "corrected.db", path)
+    return SqliteLexicon(folder / "corrected.db")
+
+
+def test_only_approved_corrections_replace_an_entry(source: Path, tmp_path: Path) -> None:
+    lexicon = _corrected(
+        source,
+        tmp_path,
+        "  - {word: نظر, marks: [نَظْر], status: approved}\n"
+        "  - {word: عمر, marks: [عُمَر], status: proposed}\n"
+        "  - {word: دانت, weights: ['=-'], status: approved}\n",
+    )
+    nazar, umr, daant = (lexicon.lookup(x) for x in ("نظر", "عمر", "دانت"))
+    assert nazar and nazar.readings == (w("=-"),)
+    assert nazar.language == "عربی"  # only the reading is corrected
+    assert umr and umr.readings == (w("=-"), w("-="))
+    assert daant and daant.readings == (w("=-"),)  # a word legacy did not have
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "{word: نظر, status: approved}",  # says nothing
+        "{word: نظر, marks: [سَفَر], status: approved}",  # another word
+        "{word: نظر, weights: ['=?'], status: approved}",
+        "{word: نظر, marks: [نَظْر], status: maybe}",
+    ],
+)
+def test_a_faulty_correction_is_refused(source: Path, tmp_path: Path, row: str) -> None:
+    with pytest.raises(MeterDataError):
+        _corrected(source, tmp_path, f"  - {row}\n")
+
+
+def test_the_draft_corrections_are_well_formed() -> None:
+    words = [c.word for c in load_corrections(DATA / "corrections.yaml")]
+    assert words and len(words) == len(set(words))

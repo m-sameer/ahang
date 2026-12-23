@@ -76,7 +76,8 @@ def test_every_verified_line_gets_its_meter_and_feet(
 def test_legacy_miss_is_fixed_by_a_named_license(stack: ScansionStack) -> None:
     result = scan(stack, AAH)  # C-14
     assert result.dominant is not None and result.dominant.meter.slug == RAMAL
-    weakened = [u for u in result.licenses if u.kind is LicenseKind.FINAL_VOWEL_WEAKENING]
+    # The final vowel of a word that no dictionary has is flexible (C-23).
+    weakened = [u for u in result.licenses if u.kind is LicenseKind.ISQAT_E_HARF]
     assert [result.line.raw[u.span.start : u.span.end] for u in weakened] == ["ے"]
     assert result.line.words[weakened[0].word_index].surface == "چاہیے"
 

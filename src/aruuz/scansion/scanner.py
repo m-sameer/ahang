@@ -6,19 +6,25 @@ from typing import Final
 
 from aruuz.core import (
     WEIGHT_FLEX,
+    WEIGHT_LONG,
+    WEIGHT_SHORT,
     Lexicon,
     NormalizedLine,
     ReadingSource,
     WordReading,
 )
 
-from .letters import strip_marks
-from .syllables import Weights, parse_letters, spelling_readings
+from .letters import ALIF, strip_marks
+from .spelling import spelling_readings
+from .syllables import Weights, parse_letters
 
-# The spelling rules look at five letters; a longer unknown word is more
-# likely two known ones written together.
-_RULE_REACH: Final = 5
+# A long unknown word may be two known ones written together.  Counted over the
+# lexicon, such a cut beats the spelling rules only if both halves are long.
+_SHORTEST_COMPOUND: Final = 6
 _SHORTEST_PART: Final = 2
+_SURE_PART: Final = 4
+_HAMZA_YE: Final = "ئے"
+_WAW: Final = "و"
 
 
 class UrduWordScanner:
@@ -31,26 +37,50 @@ class UrduWordScanner:
         entry = lexicon.lookup(surface)
         if entry is not None:
             return _reading(index, entry.readings, ReadingSource.LEXICON)
+        izafat = _hamza_izafat(strip_marks(surface), lexicon)
+        if izafat:
+            return _reading(index, izafat, ReadingSource.HEURISTIC)
         spelled = spelling_readings(surface)
-        if len(parse_letters(surface)) > _RULE_REACH:
-            joined = _split(strip_marks(surface), lexicon)
-            if joined:
-                # The cut is a guess, so the plain spelling stays available.
-                readings = tuple(dict.fromkeys((*joined, *spelled)))
-                return _reading(index, readings, ReadingSource.COMPOUND_SPLIT)
+        joined, sure = _split(strip_marks(surface), lexicon)
+        if joined and sure:
+            # The cut is a guess, so the plain spelling stays available.
+            readings = tuple(dict.fromkeys((*joined, *spelled)))
+            return _reading(index, readings, ReadingSource.COMPOUND_SPLIT)
+        if spelled:
+            readings = tuple(dict.fromkeys((spelled[0], *joined, *spelled[1:])))
+            return _reading(index, readings, ReadingSource.HEURISTIC)
         # Digits and Latin carry no Urdu weight; one flexible syllable keeps
         # the word visible without deciding anything about it.
-        return _reading(index, spelled or ((WEIGHT_FLEX,),), ReadingSource.HEURISTIC)
+        return _reading(index, ((WEIGHT_FLEX,),), ReadingSource.HEURISTIC)
 
 
 def _reading(index: int, readings: tuple[Weights, ...], source: ReadingSource) -> WordReading:
     return WordReading(index, readings[0], source, readings[1:])
 
 
-def _split(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
-    """Readings of the first cut where both halves are dictionary words."""
+def _hamza_izafat(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
+    """Readings of a known word in alif or waw with ئے after it (تمنائے).
+
+    A final waw may shorten before it, as any final vowel may (پہلوئے).
+    """
+    stem = word.removesuffix(_HAMZA_YE)
+    if stem == word or stem[-1:] not in (ALIF, _WAW):
+        return ()
+    entry = lexicon.lookup(stem)
+    heads = [r[:-1] for r in entry.readings] if entry else []
+    ends = [WEIGHT_LONG] if stem[-1] == ALIF else [WEIGHT_LONG, WEIGHT_SHORT]
+    return tuple(dict.fromkeys((*head, end, WEIGHT_FLEX) for end in ends for head in heads))
+
+
+def _split(word: str, lexicon: Lexicon) -> tuple[tuple[Weights, ...], bool]:
+    """Readings of the first cut where both halves are dictionary words, and
+    whether the halves are long enough to trust it over the spelling."""
+    if len(parse_letters(word)) < _SHORTEST_COMPOUND:
+        return (), False
     for cut in range(_SHORTEST_PART, len(word) - _SHORTEST_PART + 1):
         head, tail = lexicon.lookup(word[:cut]), lexicon.lookup(word[cut:])
         if head is not None and tail is not None:
-            return tuple(dict.fromkeys(h + t for h in head.readings for t in tail.readings))
-    return ()
+            readings = dict.fromkeys(h + t for h in head.readings for t in tail.readings)
+            sure = min(len(parse_letters(word[:cut])), len(parse_letters(word[cut:])))
+            return tuple(readings), sure >= _SURE_PART
+    return (), False

@@ -39,6 +39,9 @@ def codes(rules: LicenseRules, text: str, *readings: str, known: bool = True) ->
         ("غمِ دل", ("=", "="), [{"xx"}, {"="}]),
         ("وصالِ یار", ("-=-", "=-"), [{"-=x"}, {"=-"}]),
         ("نقشِ پا", ("=", "x"), [{"-x"}, {"x"}]),
+        # a silent he that already ends in a short keeps it: sil-si-la-e
+        ("سلسلۂ غم", ("=--", "="), [{"=--x"}, {"="}]),
+        ("راہِ عشق", ("=-", "=-"), [{"=x"}, {"=-"}]),
         ("نوائے دل", ("-=x", "="), [{"-=x"}, {"="}]),
         ("دعاءِ", ("-=",), [{"--x"}]),
         # atf: و joins the word before it and gives up its own weight

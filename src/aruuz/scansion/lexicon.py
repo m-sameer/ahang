@@ -13,11 +13,17 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Lock
+from typing import Final
 
 from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT, LexiconEntry, legacy_glyph_to_weight
 
-from .letters import ALIF, ALIF_MADD, strip_marks
+from .corrections import Status, load_corrections
+from .letters import ALIF, ALIF_MADD, strip_marks, strip_weightless
+from .spelling import marked_weights
 from .syllables import Weights, parse_letters, weigh_dictionary_word
+
+_EMPTY: Final = "NF"  # legacy's mark for "not found"
+_SOUND_ONLY: Final = frozenset("اآویےہۂۃةؤئءعنم")
 
 _SCHEMA = """
 CREATE TABLE words (
@@ -113,18 +119,24 @@ class _Draft:
         self.readings.update(dict.fromkeys(r for r in readings if r))
 
 
-def build_lexicon(source: Path, target: Path) -> int:
+def build_lexicon(source: Path, target: Path, corrections: Path | None = None) -> int:
     """Compile the legacy database at ``source`` into ``target``.
 
     Precedence follows the legacy lookup: exceptions, then the main table
     (with its numbered homographs and recorded variations), then plurals,
-    then variations.  Returns the number of words written.
+    then variations.  Approved corrections replace the readings of a word.
+    Returns the number of words written.
     """
     legacy = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
     try:
         drafts = _read_legacy(legacy)
     finally:
         legacy.close()
+    for fix in load_corrections(corrections) if corrections else ():
+        if fix.status is Status.APPROVED:
+            draft = drafts.setdefault(fix.word, _Draft())
+            draft.muarrab = fix.marks[0] if fix.marks else ""
+            draft.readings = dict.fromkeys(fix.readings)
 
     target.unlink(missing_ok=True)
     db = sqlite3.connect(target)
@@ -160,7 +172,7 @@ def _read_legacy(db: sqlite3.Connection) -> dict[str, _Draft]:
         draft = table.setdefault(surface, _Draft())
         draft.muarrab = draft.muarrab or (muarrab or "").strip()
         draft.language = draft.language or (language or "").strip()
-        draft.add([weigh_dictionary_word(surface, taqti or "", (language or "").strip())])
+        draft.add([word_weights(surface, muarrab or "", taqti or "", (language or "").strip())])
         return draft
 
     columns = "ID, Word, Muarrab, Taqti"
@@ -192,6 +204,27 @@ def _read_legacy(db: sqlite3.Connection) -> dict[str, _Draft]:
         _add_final_alif_reading(surface, draft)
     merged = {**variations, **plurals, **main, **exceptions}
     return {s: d for s, d in merged.items() if s and d.readings}
+
+
+def word_weights(surface: str, muarrab: str, taqti: str, language: str) -> Weights:
+    """Weights of a legacy entry; none if legacy only noted that it has none."""
+    if _EMPTY in (muarrab.strip(), taqti.strip()):
+        return ()
+    if muarrab.strip() and _consonants(muarrab) != _consonants(taqti):
+        return marked_weights(muarrab)
+    return weigh_dictionary_word(surface, taqti, language)
+
+
+def _consonants(text: str) -> str:
+    """The letters that the two spellings of an entry must share.
+
+    Legacy writes syllables as they sound, so vowels, hamza, ain and nasals
+    differ, and a closing consonant is often repeated.
+    """
+    bare = strip_weightless(strip_marks(text))
+    letters = "".join(c for c in bare if c.isalpha())
+    single = "".join(c for c, before in zip(letters, " " + letters, strict=False) if c != before)
+    return "".join(c for c in single if c not in _SOUND_ONLY)
 
 
 def _from_glyphs(code: str) -> Weights:
