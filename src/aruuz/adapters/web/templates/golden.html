@@ -57,7 +57,7 @@
     <h2>ہر بحر میں درستی</h2>
     <p class="note">لکیر اکیلے پڑھے ہوئے مصرعوں کی ہے۔ بحر پر جائیے تو اس کے غلط مصرعے کھل جائیں گے۔</p>
     <table class="stats">
-      <thead><tr><th scope="col">بحر</th><th scope="col" colspan="2">اکیلا مصرع</th><th scope="col">پوری غزل</th><th scope="col">مصرعے</th></tr></thead>
+      <thead><tr><th scope="col">بحر</th><th scope="col" colspan="2">اکیلا مصرع</th><th scope="col" class="figure">پوری غزل</th><th scope="col" class="figure">مصرعے</th></tr></thead>
       <tbody>
       {% for each in found.meters %}
       <tr><th scope="row"><a href="{{ base }}/misre?ghair=1&bahr={{ each.meter.slug }}{{ of }}">{{ each.meter.name_urdu }}</a></th><td class="plot narrow">{{ m.bar(share(each.right, each.lines), "one") }}</td><td class="figure">{{ share(each.right, each.lines) | urdu }}٪</td><td class="figure">{{ share(each.right_in_ghazal, each.lines) | urdu }}٪</td><td class="figure count">{{ each.lines | urdu }}</td></tr>

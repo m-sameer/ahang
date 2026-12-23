@@ -166,7 +166,7 @@ h3 { margin: .8rem 0 0; font-size: 1.2rem; font-weight: normal; }
 .pairs tr:not(.first) { border-top: 0; }
 .pairs td { line-height: 1.7; }
 .meters-by-book .plot { width: 20%; }
-.plain .figure { text-align: start; }
+.stats.plain .figure { padding-inline-start: 1px; } /* in line with its heading */
 .bar { display: block; width: 100%; height: 14px; }
 .bar.now { fill: #3a55b8; }
 .bar.old { fill: #b87d00; }
