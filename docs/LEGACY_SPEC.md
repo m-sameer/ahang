@@ -583,6 +583,25 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   not in the lexicon keeps the counted reading first and gets the other as an
   alternative (license `nun-e-ghunna`), only after an opening consonant other
   than alif and before a stop, a sibilant or a consonantal waw.
+* **C-28** — the legacy Al rule fires only if the word before ال ends in a
+  *written* zabar or pesh, splits no single token (دارالسلام), doubles the last
+  consonant of every two-consonant word (مِن like رَبّ) and rewrites both codes in
+  place (C-5). v2 (user specification 2026-12-23) joins by rule, offers the
+  joined and the plain reading side by side, and couples the two words so that
+  the matcher can never pair one half of each. Which words carry the article is
+  declared in `data/licenses.yaml`.
+* **C-29** — the legacy dictionary counts the silent lam before a sun letter
+  (دارُالشِّفا as ==--x). The v2 builder drops it, which corrects 584 entries.
+* **C-30** — words of one syllable (user specification 2026-12-23): جا, رو, مے,
+  طے, اے, ہاں, ماں are always long (legacy: flexible), کہ, نہ, پہ are long only by
+  ishba, and کیا "did" is `-x`. Where two meters fit equally well and are equally
+  common, v2 takes the one that shortens fewer final vowels of longer words.
+* **C-31** — rulings of the user, 2026-12-23. A word that ends in a consonant y or
+  w (مے, پے, طے, نو, ضو, نَے, رَو) is grafted onto a following alif (مے آشام is
+  `- = = -`); legacy grafts no word in ے or و. A written shadd and zer (سِرِّ)
+  gives `=x`, two licenses. An izafat the printer left out is accepted only inside
+  a poem, only one to a line, and only if it brings the line into the meter of
+  the lines around it.
 
 ## 14. Golden seed (12 canonical couplets)
 

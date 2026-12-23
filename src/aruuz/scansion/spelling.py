@@ -9,6 +9,7 @@ follow as alternatives.  "Usual" was counted over the words of the lexicon.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
@@ -23,10 +24,12 @@ from .letters import (
     HE,
     JAZM,
     NOON,
+    PESH,
     SHADD,
     SHORT_VOWEL_MARKS,
     VOWELS_AND_HE,
     ZABAR,
+    ZER,
 )
 from .syllables import Letter, Weights, parse_letters
 
@@ -37,6 +40,11 @@ X: Final = WEIGHT_FLEX
 _HAMZA: Final = "ء"
 _GLIDES: Final = frozenset("ویے")
 _LONG_VOWELS: Final = frozenset("اویے")
+_SUN_LETTERS: Final = "تثدذرزسشصضطظن"  # lam apart: it doubles itself (اللہ)
+_BEFORE_SUN_LETTER: Final = re.compile(
+    f"(?<=.)ال{JAZM}?(?=[{_SUN_LETTERS}][{ZER}{ZABAR}{PESH}]?{SHADD})"
+)
+_LONG_BEFORE_ARTICLE: Final = re.compile(f"(?<={PESH}و|{ZER}ی)ال{JAZM}")
 _NO_MARKS: Final[frozenset[str]] = frozenset()
 # After a short vowel, a noon before one of these may be only a nasal sound.
 _AFTER_GHUNNA: Final = frozenset("وکگسبپجچدڈتٹ")
@@ -119,8 +127,23 @@ def medial_ghunna(word: str) -> tuple[Weights, int] | None:
     return (readings[0], word.index(NOON, 1)) if readings[0] else None
 
 
+def has_silent_lam(word: str) -> bool:
+    """Whether an article stands before a sun letter inside a marked word."""
+    return _BEFORE_SUN_LETTER.search(word) is not None
+
+
+def _as_said(word: str) -> str:
+    """A marked word without the letters of ال that are written but silent.
+
+    Before a sun letter neither is heard (دارُالشِّفا is dā-rush-shi-fā); a long
+    vowel before the article is short, so the lam adds no weight (اُولُوالْعَزْم).
+    """
+    return _LONG_BEFORE_ARTICLE.sub("", _BEFORE_SUN_LETTER.sub("", word))
+
+
 def marked_weights(word: str) -> Weights:
     """Weights of a word whose short vowels are all written."""
+    word = _as_said(word)
     weights: list[int] = []
     cluster: list[_Sound] = []
     after_vowel = False

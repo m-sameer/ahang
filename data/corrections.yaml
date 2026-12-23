@@ -349,3 +349,39 @@ corrections:
   - {word: پھلانگ, marks: [پھَلانگ], status: proposed}
   - {word: طلبی, marks: [طَلَبی], status: proposed}
   - {word: نزاکت, marks: [نَزاکَت], status: proposed}
+
+  # --- words of one syllable, by the user's specification of 2026-12-23
+
+  # kyā is long; kiyā (did) is -x
+  - {word: کیا, weights: ["=", "-x"], status: approved}
+  # also held جَو as ==
+  - {word: جو, weights: [x], status: approved}
+  # were x: always long
+  - {word: جا, weights: ["="], status: approved}
+  - {word: رو, weights: ["="], status: approved}
+  - {word: مے, weights: ["="], status: approved}
+  - {word: طے, weights: ["="], status: approved}
+  - {word: اے, weights: ["="], status: approved}
+  - {word: ہاں, weights: ["="], status: approved}
+  - {word: ماں, weights: ["="], status: approved}
+  # not in the dictionary, were x
+  - {word: جاں, weights: ["="], status: approved}
+  - {word: خوں, weights: ["="], status: approved}
+  # was x: short, and long only by ishba
+  - {word: پہ, weights: ["-"], status: approved}
+
+  # --- stems after ال that the dictionary lacks; same specification
+
+  - {word: صباح, marks: [صَباح], status: approved}
+  - {word: بحرین, marks: [بَحْرَین], status: approved}
+  - {word: لیلہ, marks: [لَیلَہ], status: approved}
+
+  # --- found in ال phrases of the corpus; weights ruled by the user 2026-12-23
+
+  # bi-iz-n: قُم باذنِ اللہ in Iqbal
+  - {word: باذن, weights: ["-=-"], status: approved}
+  # stems the dictionary lacks: الاکرام, المرام, النشور, الحاجات
+  - {word: اکرام, weights: ["==-"], status: approved}
+  - {word: مرام, weights: ["-=-"], status: approved}
+  - {word: نشور, weights: ["-=-"], status: approved}
+  - {word: حاجات, weights: ["==-"], status: approved}

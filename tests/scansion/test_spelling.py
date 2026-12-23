@@ -71,3 +71,16 @@ def test_marks_decide_the_cut(word: str, code: str) -> None:
 
 def test_text_without_letters_has_no_readings() -> None:
     assert spelling_readings("123") == ()
+
+
+@pytest.mark.parametrize(
+    ("word", "weights"),
+    [
+        ("دارُالشِّفا", (2, 2, 1, 0)),
+        ("بِالضَّرُور", (2, 1, 2, 1)),
+        ("اُولُوالْعَزْم", (2, 2, 2, 1)),
+        ("سَوالْنامَہ", (1, 2, 1, 2, 0)),  # no article: the waw is a consonant
+    ],
+)
+def test_the_silent_letters_of_the_article(word: str, weights: tuple[int, ...]) -> None:
+    assert marked_weights(word) == weights

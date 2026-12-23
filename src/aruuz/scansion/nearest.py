@@ -42,17 +42,24 @@ class _Lattice:
 
     def __init__(self, options: Sequence[Sequence[Option]]) -> None:
         self.incoming: list[list[_Edge]] = [[]]
-        boundary = 0
+        # Where words meet, by whether the next one is joined to the last by
+        # its article; the plain boundary comes last, so it ends the line.
+        boundary = {False: 0}
         for word, choices in enumerate(options):
-            ends: list[_Edge] = []
+            ends: dict[bool, list[_Edge]] = {True: [], False: []}
             for option in choices:
-                at = boundary
+                if option.is_joined not in boundary:
+                    continue
+                at = boundary[option.is_joined]
                 for weight in option.weights:
                     self.incoming.append([_Edge(at, weight, word, option)])
                     at = len(self.incoming) - 1
-                ends.append(_Edge(at, None, word, option))
-            self.incoming.append(ends)
-            boundary = len(self.incoming) - 1
+                ends[option.joins_next].append(_Edge(at, None, word, option))
+            boundary = {}
+            for joining, edges in ends.items():
+                if edges:
+                    self.incoming.append(edges)
+                    boundary[joining] = len(self.incoming) - 1
 
 
 def _first_row(lattice: _Lattice, config: ScoringConfig) -> list[float]:

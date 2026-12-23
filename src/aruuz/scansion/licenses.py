@@ -7,8 +7,9 @@ there is nothing to guard.  Conditions come from ``data/licenses.yaml``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from pathlib import Path
 from typing import Final
 
@@ -27,14 +28,17 @@ from aruuz.core import (
 )
 from aruuz.core.models import CharSpan
 
+from .article import ARTICLE, ArticleRules
 from .letters import (
     DIACRITICS,
     HE,
     IZAFAT_MARKS,
     PESH,
+    SHADD,
     VOWELS_AND_HE,
     ZABAR,
     ZER,
+    final_marks,
     strip_marks,
     strip_weightless,
 )
@@ -47,7 +51,8 @@ L: Final = WEIGHT_LONG
 X: Final = WEIGHT_FLEX
 
 _WAW: Final = "و"
-_ARTICLE: Final = "ال"
+_NOT_PERSIAN: Final = frozenset("ٹڈڑھں")
+_SHORTEST_WITH_IZAFAT: Final = 3
 _CLEAR_VOWELS: Final = frozenset("ایےہ")
 
 
@@ -61,6 +66,10 @@ class LicenseDecl(BaseModel):
     initial_letters: frozenset[str] = frozenset()
     final_letters: frozenset[str] = frozenset()
     blocked_before: frozenset[str] = frozenset()
+    words: frozenset[str] = frozenset()  # the only words it applies to
+    never: frozenset[str] = frozenset()  # words it does not apply to
+    glides: frozenset[str] = frozenset()  # words in y or w that count as a consonant
+    article: ArticleRules | None = None
 
 
 class _LicensesFile(BaseModel):
@@ -90,6 +99,10 @@ class Option:
     licenses: tuple[LicenseUsed, ...] = ()
     optional_licenses: int = 0
     is_alternative: bool = False  # not the word's primary reading
+    # The two halves of ال absorption.  One needs the other: the matcher lets a
+    # joined word follow only an option that joins, and nothing else follow that.
+    joins_next: bool = False
+    is_joined: bool = False
 
 
 def word_options(
@@ -105,23 +118,43 @@ def word_options(
         for i, reading in enumerate(readings):
             if reading.source is not ReadingSource.LEXICON:
                 options[i] = _nasalized(words[i], i, options[i])
-    in_lexicon = [r.source is ReadingSource.LEXICON for r in readings]
+    al = rules.get(LicenseKind.AL_PREFIX_ABSORPTION)
+    # The scanner marks a word with the article as made of two parts.
+    has_article = [
+        r.source is ReadingSource.COMPOUND_SPLIT and w.surface.startswith(ARTICLE)
+        for w, r in zip(words, readings, strict=True)
+    ]
+    in_lexicon = [
+        r.source is ReadingSource.LEXICON or article
+        for r, article in zip(readings, has_article, strict=True)
+    ]
+    if (ishba := rules.get(LicenseKind.ISHBA)) is not None:
+        for i, word in enumerate(words):
+            if word.surface in ishba.words:
+                options[i].append(_lengthened(word, i, options[i][0]))
 
     # The order is the legacy one (LEGACY_SPEC §8): later rules see the result
     # of earlier ones.
     for i in range(len(words) - 1):
-        if LicenseKind.AL_PREFIX_ABSORPTION in rules:
-            _absorb_article(words, options, i)
+        if al is not None and al.article is not None:
+            _absorb_article(words, options, i, al.article, sure=has_article[i + 1])
     for i, word in enumerate(words):
-        if LicenseKind.IZAFAT in rules and word.surface[-1:] in IZAFAT_MARKS:
-            options[i] = _izafat(word, i, options[i], in_lexicon[i])
+        if LicenseKind.IZAFAT in rules and _has_izafat(word.surface):
+            joining = [o for o in options[i] if o.joins_next]
+            plain = [o for o in options[i] if not o.joins_next]
+            izafat = _izafat(word, i, plain, in_lexicon[i])
+            if joining:  # in باذنِ اللہ the zer is first of all the Arabic case ending
+                izafat = [replace(o, is_alternative=True) for o in izafat]
+            options[i] = [*joining, *izafat]
     for i in range(1, len(words)):
-        if LicenseKind.WAW_E_ATF in rules and words[i].surface == _WAW:
+        joins = any(o.joins_next for o in options[i])  # و الشمس is Arabic
+        if LicenseKind.WAW_E_ATF in rules and words[i].surface == _WAW and not joins:
             _atf(words, options, i)
     for i in range(len(words) - 1):
+        plain = [o for o in options[i] if not o.joins_next]
         extra = [
-            *_grafted(words, options[i], i, rules.get(LicenseKind.WORD_GRAFTING)),
-            *_weakened(words, options[i], i, rules.get(LicenseKind.FINAL_VOWEL_WEAKENING)),
+            *_grafted(words, plain, i, rules.get(LicenseKind.WORD_GRAFTING)),
+            *_weakened(words, plain, i, rules.get(LicenseKind.FINAL_VOWEL_WEAKENING)),
         ]
         options[i].extend(extra)
     for i in range(1, len(words)):
@@ -143,9 +176,9 @@ def _with(option: Option, weights: Weights, used: LicenseUsed, *, optional: bool
 
 def _unique(options: list[Option]) -> tuple[Option, ...]:
     """The first option for each weight sequence; earlier ones need less."""
-    seen: dict[Weights, Option] = {}
+    seen: dict[tuple[Weights, bool, bool], Option] = {}
     for option in options:
-        seen.setdefault(option.weights, option)
+        seen.setdefault((option.weights, option.joins_next, option.is_joined), option)
     return tuple(seen.values())
 
 
@@ -177,27 +210,76 @@ def _nasalized(word: WordToken, i: int, options: list[Option]) -> list[Option]:
     ]
 
 
-def _absorb_article(words: tuple[WordToken, ...], options: list[list[Option]], i: int) -> None:
+def _lengthened(word: WordToken, i: int, option: Option) -> Option:
+    """کہ or نہ with its short vowel drawn out: rare, so only an alternative."""
+    used = LicenseUsed(LicenseKind.ISHBA, i, _last_letter(word))
+    long = (*option.weights[:-1], L)
+    return replace(_with(option, long, used, optional=True), is_alternative=True)
+
+
+def _absorb_article(
+    words: tuple[WordToken, ...],
+    options: list[list[Option]],
+    i: int,
+    article: ArticleRules,
+    *,
+    sure: bool,
+) -> None:
+    """Offer the joined reading of two words beside the plain one."""
     word, following = words[i], words[i + 1]
-    if not following.surface.startswith(_ARTICLE) or word.surface[-1:] not in (ZABAR, PESH):
+    if not following.surface.startswith(ARTICLE):
         return
-    bare = strip_marks(word.surface)
-    if not bare:
+    # A written zabar or pesh says so by itself (the legacy condition).
+    marked = word.surface[-1:] in (ZABAR, PESH)
+    if not marked and not (sure and article.can_join(word.surface)):
         return
     start = following.span.start
-    used = LicenseUsed(LicenseKind.AL_PREFIX_ABSORPTION, i, CharSpan(start, start + len(_ARTICLE)))
+    used = LicenseUsed(LicenseKind.AL_PREFIX_ABSORPTION, i, CharSpan(start, start + len(ARTICLE)))
+    joining = [
+        replace(_with(o, article.join(word.surface, o.weights), used), joins_next=True)
+        for o in options[i]
+        if o.weights and not o.licenses
+    ]
+    joined = [
+        replace(o, weights=o.weights[1:], is_joined=True)
+        for o in options[i + 1]
+        if o.weights[:1] == (L,)
+    ]
+    if joining and joined:  # first, so that they win where both weigh the same (رب الناس)
+        options[i] = [*joining, *options[i]]
+        options[i + 1] = [*joined, *options[i + 1]]
 
-    def close(weights: Weights) -> Weights:
-        if not weights:
-            return weights
-        if bare[-1] in VOWELS_AND_HE or weights[-1] == S:
-            return (*weights[:-1], L)
-        if _two_consonants(bare):
-            return (*weights[:-1], L, L)
-        return (*weights[:-1], S, L)
 
-    options[i] = [_with(o, close(o.weights), used) for o in options[i]]
-    options[i + 1] = [replace(o, weights=o.weights[1:]) for o in options[i + 1]]
+def _has_izafat(surface: str) -> bool:
+    return surface[-1:] in IZAFAT_MARKS or ZER in final_marks(surface)
+
+
+def with_unwritten_izafat(
+    line: NormalizedLine,
+    readings: tuple[WordReading, ...],
+    options: Sequence[tuple[Option, ...]],
+    rules: LicenseRules,
+) -> Iterator[tuple[tuple[Option, ...], ...]]:
+    """The options again, each time with an izafat on one more word that could
+    carry one the printer left out."""
+    rule = rules.get(LicenseKind.IZAFAT)
+    if rule is None:
+        return
+    words = line.words
+    for i, (word, following) in enumerate(pairwise(words)):
+        letters = strip_marks(word.surface)
+        if (
+            readings[i].source is not ReadingSource.LEXICON
+            or word.surface[-1:] in DIACRITICS
+            or len(letters) < _SHORTEST_WITH_IZAFAT
+            or not _NOT_PERSIAN.isdisjoint(letters)
+            or letters[-1] in VOWELS_AND_HE
+            or following.surface == _WAW
+        ):
+            continue
+        plain = [Option(readings[i].weights)]
+        extra = [replace(o, optional_licenses=1) for o in _izafat(word, i, plain, True)]
+        yield (*options[:i], tuple(extra), *options[i + 1 :])
 
 
 def _izafat(word: WordToken, i: int, options: list[Option], in_lexicon: bool) -> list[Option]:
@@ -206,6 +288,10 @@ def _izafat(word: WordToken, i: int, options: list[Option], in_lexicon: bool) ->
     result: list[Option] = []
     for option in options:
         weights = option.weights
+        if SHADD in final_marks(word.surface) and weights[-1:] == (L,):
+            tashdid = LicenseUsed(LicenseKind.TASHDID, i, _last_letter(word))
+            result.append(_with(_with(option, weights, tashdid), (*weights, X), used))
+            continue
         if in_lexicon and len(bare) == 2:
             readings = [(X, X)]
         elif bare[-1:] == HE and word.surface[-1] != ZER and weights[-1:] == (S,):
@@ -243,7 +329,12 @@ def _grafted(
     words: tuple[WordToken, ...], options: list[Option], i: int, rule: LicenseDecl | None
 ) -> list[Option]:
     bare = strip_marks(words[i].surface)
-    if rule is None or not bare or bare[-1] in VOWELS_AND_HE:
+    if rule is None or not bare:
+        return []
+    # The y of مے is a consonant.  A word that is also read with a plain vowel
+    # (رو, نے) counts only with its zabar written.
+    is_glide = not rule.glides.isdisjoint((bare, words[i].surface))
+    if bare[-1] in VOWELS_AND_HE and not is_glide:
         return []
     if words[i + 1].surface[:1] not in rule.initial_letters:
         return []
@@ -251,7 +342,7 @@ def _grafted(
     result: list[Option] = []
     for option in options:
         *head, last = option.weights or (X,)
-        if last == L:
+        if last == L or is_glide:
             result.append(_with(option, (*head, S), used, optional=rule.optional))
         elif last == S:
             result.append(_with(option, tuple(head), used, optional=rule.optional))
@@ -264,7 +355,7 @@ def _weakened(
     bare = strip_marks(words[i].surface)
     if rule is None or bare[-1:] not in rule.final_letters:
         return []
-    if words[i + 1].surface in rule.blocked_before:
+    if words[i + 1].surface in rule.blocked_before or bare in rule.never:
         return []
     used = LicenseUsed(rule.kind, i, _last_letter(words[i]))
     return [

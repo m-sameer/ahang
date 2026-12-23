@@ -19,7 +19,7 @@ from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT, LexiconEntry, leg
 
 from .corrections import Status, load_corrections
 from .letters import ALIF, ALIF_MADD, strip_marks, strip_weightless
-from .spelling import marked_weights
+from .spelling import has_silent_lam, marked_weights
 from .syllables import Weights, parse_letters, weigh_dictionary_word
 
 _EMPTY: Final = "NF"  # legacy's mark for "not found"
@@ -236,7 +236,9 @@ def word_weights(surface: str, muarrab: str, taqti: str, language: str) -> Weigh
     """Weights of a legacy entry; none if legacy only noted that it has none."""
     if _EMPTY in (muarrab.strip(), taqti.strip()):
         return ()
-    if muarrab.strip() and _consonants(muarrab) != _consonants(taqti):
+    # The syllables on record count the silent lam of دارُالشِّفا.
+    differ = has_silent_lam(muarrab) or _consonants(muarrab) != _consonants(taqti)
+    if muarrab.strip() and differ:
         return marked_weights(muarrab)
     return weigh_dictionary_word(surface, taqti, language)
 

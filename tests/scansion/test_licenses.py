@@ -45,6 +45,9 @@ def codes(rules: LicenseRules, text: str, *readings: str, known: bool = True) ->
         ("پرتوِ خور", ("=x", "="), [{"=-x", "==x"}, {"="}]),
         ("راہِ عشق", ("=-", "=-"), [{"=x"}, {"=-"}]),
         ("نوائے دل", ("-=x", "="), [{"-=x"}, {"="}]),
+        # a doubled consonant closes one syllable and opens the next: sir-re
+        ("سِرِّ دل", ("=", "="), [{"=x"}, {"="}]),
+        ("خاصِّ دل", ("=-", "="), [{"=x"}, {"="}]),
         ("دعاءِ", ("-=",), [{"--x"}]),
         # atf: و joins the word before it and gives up its own weight
         ("سنگ و خشت", ("=-", "-", "=-"), [{"=x"}, {""}, {"=-"}]),
@@ -56,9 +59,9 @@ def codes(rules: LicenseRules, text: str, *readings: str, known: bool = True) ->
         # final-vowel weakening, optional
         ("ہونے تک", ("==", "="), [{"==", "=x"}, {"="}]),
         ("ہونے ہے", ("==", "x"), [{"=="}, {"x"}]),  # not before an auxiliary (C-7)
-        ("کہا کہ", ("-=", "x"), [{"-="}, {"x"}]),  # alif is not weakened
-        # al: the article's lam closes the word before it (grafting still applies)
-        ("عینُ الحق", ("=-", "=="), [{"==", "=-"}, {"="}]),
+        ("کہا کہ", ("-=", "-"), [{"-="}, {"-", "="}]),  # alif is not weakened
+        # al: the joined reading (==, =) beside the plain and the grafted one
+        ("عینُ الحق", ("=-", "=="), [{"==", "=-", "="}, {"==", "="}]),
     ],
 )
 def test_license_transformations(
@@ -114,3 +117,9 @@ def test_waw_under_an_izafat_is_first_of_all_a_consonant(rules: LicenseRules) ->
     line = UrduNormalizer().normalize("پرتوِ")
     options = word_options(line, (WordReading(0, (2, 0), ReadingSource.LEXICON),), rules)
     assert options[0][0].weights == (2, 1, 0)
+
+
+def test_a_doubled_consonant_under_an_izafat_names_both_licenses(rules: LicenseRules) -> None:
+    line = UrduNormalizer().normalize("سِرِّ")
+    ((option,),) = word_options(line, (WordReading(0, (2,), ReadingSource.LEXICON),), rules)
+    assert {u.kind for u in option.licenses} == {LicenseKind.IZAFAT, LicenseKind.TASHDID}

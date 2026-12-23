@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from aruuz.core import LicenseKind
+
 from .engine import UrduScansionEngine
 from .lexicon import SqliteLexicon
 from .licenses import load_license_rules
@@ -26,6 +28,9 @@ def build_stack(data_dir: Path) -> ScansionStack:
     """Compile the meters and open the lexicon once; reuse the result."""
     registry = YamlMeterRegistry(data_dir)
     lexicon = SqliteLexicon(data_dir / "aruuz_nigar.db")
-    matcher = TrieMeterMatcher(registry, load_license_rules(data_dir))
-    engine = UrduScansionEngine(UrduNormalizer(), UrduWordScanner(), lexicon, matcher)
+    rules = load_license_rules(data_dir)
+    article = rules.get(LicenseKind.AL_PREFIX_ABSORPTION)
+    scanner = UrduWordScanner(article.article if article else None)
+    matcher = TrieMeterMatcher(registry, rules)
+    engine = UrduScansionEngine(UrduNormalizer(), scanner, lexicon, matcher)
     return ScansionStack(registry, lexicon, matcher, engine)

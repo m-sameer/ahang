@@ -9,7 +9,43 @@ licenses:
       only nasalizes it and is not counted.
   - kind: al-prefix-absorption
     urdu: ال کا ادغام
-    description: The lam of the article closes a preceding word that ends in zabar or pesh.
+    description: >-
+      The alif of the Arabic article falls after another word, and its lam (or the
+      doubled sun letter) closes that word's last syllable.
+    article:
+      # One letter written together with the article (بالفرض, والشمس).
+      prepositions: [ب, و, ک, ف]
+      # A dictionary word in ال is taken to be no article (الفاظ, الزام) unless it is
+      # listed here.  Drawn from the dictionary's own marks and compounds.
+      with_article: [
+        الابتر, الاحد, الاماں, الامان, الاول, الباب, الباری, الباسط, الباطن,
+        الباعث, الباقی, البدیع, البصیر, الحاسب, الحاصل, الحافظ, الحال, الحذر,
+        الحفیظ, الحق, الحلیم, الحمد, الحمید, الحکیم, الحی, الخالق, الخبیر, الخراج,
+        الخیر, الداعی, الدیں, الرافع, الراقم, الرحمن, الرحیل, الرحیم, الرزاق,
+        الرشید, الرقیب, السلام, الشکور, الشہید, الصبور, الصلوۃ, الضر, العبد, العدل,
+        العزیز, العطش, العظیم, العفو, العلی, العلیم, الغافر, الغرض, الغفار, الغفور,
+        الغنی, الغیاث, الفتاح, القابض, القادر, القدوس, القصہ, القہار, القوی,
+        القیوم, الکتاب, الکریم, اللہ, المؤخر, المؤمن, الماجد, المالک, المانع,
+        المبدی, المتعال, المتکبر, المتین, المجیب, المجید, المخاطب, المختصر, المدد,
+        المذل, المرقوم, المشہور, المصور, المعز, المعطی, المعید, المغنی, المقتدر,
+        المقدم, المقسط, المقیت, الملک, الممیت, المنتقم, الموت, النافع, النبی,
+        النور, الہادی, الواحد, الوارث, الوالی, الوحید, الوداع, الودود, الولی
+      ]
+      # Not in the dictionary as a whole, though what follows ال is.
+      without_article: [البتہ, المانی, الکشن, الٹو, الور]
+      # Urdu words that never take the article into their last syllable.
+      not_after: [
+        اب, اس, ہم, تم, جو, تو, سو, کہ, نہ, یہ, وہ, پہ, ہے, ہو, ہی, کا, کے, کی, کو, سے, نے, کر,
+        میرا, میری, میرے, مرا, مری, مرے, اسی, اسے, ملے, کیا, اور, ہر, سب, جب, تب, کب, بس, کہا
+      ]
+      # Weighed by its parts even where the dictionary has the whole (عبداللہ, واللہ):
+      # the final he is heard only as a second reading.
+      always_joined: [اللہ]
+      # The last consonant is doubled (رَبّ, حَقّ), which is rarely written.
+      doubled_final: [
+        رب, حق, ام, کل, حب, حد, خط, خل, رد, سم, شق, ظل, عم, سر, فن, جد, دق, کف, صف,
+        ضد, نص, فک, حی, محب, مختص, مہم, اشد, اخص
+      ]
   - kind: izafat
     urdu: اضافت
     description: The izafat kasra turns the final consonant into a new, flexible syllable.
@@ -21,6 +57,9 @@ licenses:
     description: A final consonant is carried over to a following word that begins with alif.
     optional: true
     initial_letters: [ا, آ]
+    # These end in a consonant y or w (مَے is may), so they are carried over too:
+    # مے آشام is ma-yā-shām.  نے and رو are other words without their zabar.
+    glides: [مے, پے, طے, نو, ضو, نَے, رَو]
   - kind: final-vowel-weakening
     urdu: اسقاطِ حرفِ علت
     description: A final long vowel may be shortened.
@@ -28,8 +67,14 @@ licenses:
     final_letters: [ے, ی, و]
     # Auxiliaries keep the vowel before them long (legacy blocklist, C-7).
     blocked_before: [ہے, ہوں, تھا, تھی, تھے]
+    never: [گو, رو, مے, طے, اے]  # these are always long
     # The next word's first letter does not matter: legacy refused this before
     # alif, which left golden|12 (چاہیے اک) without a meter (C-14).
+  - kind: ishba
+    urdu: اشباع
+    description: The short vowel of a small word is drawn out, as older poets do.
+    optional: true
+    words: [کہ, نہ, پہ]
   - kind: nasal-coda-split
     urdu: نون غنہ کے بعد تقسیم
     description: A word is cut after a stop that closes a nasalized syllable.

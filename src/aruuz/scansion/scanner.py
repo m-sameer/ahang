@@ -14,6 +14,7 @@ from aruuz.core import (
     WordReading,
 )
 
+from .article import ArticleRules, head_readings
 from .letters import ALIF, strip_marks
 from .spelling import medial_ghunna, spelling_readings
 from .syllables import Weights, parse_letters
@@ -28,15 +29,30 @@ _WAW: Final = "و"
 
 
 class UrduWordScanner:
-    """Lexicon, then compound split, then spelling rules (LEGACY_SPEC §7)."""
+    """Lexicon, then compound split, then spelling rules (LEGACY_SPEC §7).
+
+    A word that begins with the Arabic article is read as a compound of two
+    parts, its article and its stem, also when the lexicon has it whole.
+    """
+
+    def __init__(self, article: ArticleRules | None = None) -> None:
+        self._article = article
 
     def read(self, line: NormalizedLine, lexicon: Lexicon) -> tuple[WordReading, ...]:
         return tuple(self._read(i, w.surface, lexicon) for i, w in enumerate(line.words))
 
     def _read(self, index: int, surface: str, lexicon: Lexicon) -> WordReading:
+        if self._article and (parts := self._article.readings(surface, lexicon)):
+            return _reading(index, parts, ReadingSource.COMPOUND_SPLIT)
         entry = lexicon.lookup(surface)
+        if entry is not None and not (self._article and self._article.is_marked_compound(surface)):
+            return _reading(index, entry.readings, ReadingSource.LEXICON)
+        if self._article and (parts := self._article.one_token(surface, lexicon)):
+            return _reading(index, parts, ReadingSource.COMPOUND_SPLIT)
         if entry is not None:
             return _reading(index, entry.readings, ReadingSource.LEXICON)
+        if feminine := head_readings(strip_marks(surface), lexicon):  # کعبۃ
+            return _reading(index, feminine, ReadingSource.LEXICON)
         izafat = _hamza_izafat(strip_marks(surface), lexicon)
         if izafat:
             return _reading(index, izafat, ReadingSource.HEURISTIC)

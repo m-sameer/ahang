@@ -38,6 +38,11 @@ def strip_marks(text: str) -> str:
     return text.translate(_NO_MARKS)
 
 
+def final_marks(word: str) -> str:
+    """The diacritics on a word's last letter, in whatever order they were typed."""
+    return word[len(word.rstrip("".join(DIACRITICS))) :]
+
+
 def strip_weightless(text: str) -> str:
     """Remove do-chashmi he and noon ghunna, which carry no weight."""
     return text.translate(_NO_ASPIRATE_OR_GHUNNA)

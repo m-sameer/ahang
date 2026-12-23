@@ -47,6 +47,13 @@ class UrduScansionEngine:
             self._matcher.rank(line, r, config) for line, r in zip(lines, readings, strict=True)
         ]
         bahr = _poem_dominant(ranked)
+        if bahr is not None:
+            for i, candidates in enumerate(ranked):
+                if any(map(_is_exact, candidates)):
+                    continue
+                found = self._matcher.with_unwritten_izafat(lines[i], readings[i], bahr, config)
+                if found is not None:
+                    ranked[i] = [found, *candidates]
         return tuple(
             self._matcher.result(line, r, _lead_with(bahr, candidates), config)
             for line, r, candidates in zip(lines, readings, ranked, strict=True)

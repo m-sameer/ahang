@@ -25,7 +25,7 @@ from aruuz.core import (
     WordReading,
 )
 
-from .licenses import LicenseRules, Option, shortened_final, word_options
+from .licenses import LicenseRules, Option, shortened_final, with_unwritten_izafat, word_options
 from .nearest import NearestMeters
 from .registry import MeterForm, TrieNode, YamlMeterRegistry
 
@@ -38,14 +38,19 @@ _SPECIFICITY: Final = {
     MeterCategory.ZAMZAMA: 3,
 }
 
-_Cost = tuple[float, int, int]  # penalties, alternative readings, optional licenses
+# penalties, alternative readings, optional licenses, and longer words whose
+# final vowel is scanned short
+_Cost = tuple[float, int, int, int]
+# A trie node; whether the line so far ends in a short of its own; whether the
+# last word was joined to the article of the next one, which must then follow.
+_State = tuple["TrieNode", bool, bool]
 
 
 @dataclass(frozen=True)
 class _Step:
     """The cheapest way to have read the line up to some word."""
 
-    cost: _Cost = (0.0, 0, 0)
+    cost: _Cost = (0.0, 0, 0, 0)
     ends_short: bool = False  # last weight is short by itself, not a flexible one
     previous: _Step | None = None
     licenses: tuple[LicenseUsed, ...] = ()
@@ -99,31 +104,60 @@ class TrieMeterMatcher:
         if not matches:
             return self._nearest.rank(options, config)
 
-        def key(match: _Match) -> tuple[float, int, int, int, int, int]:
+        def key(match: _Match) -> tuple[float, int, int, int, int, int, int]:
             meter = self._registry.by_slug(match.form.slug)
-            _, alternatives, optional = match.step.cost
+            _, alternatives, optional, elided = match.step.cost
             return (
                 -self._score(match, config),
                 _SPECIFICITY[meter.category],
                 alternatives,
                 optional,
                 -meter.usage,
+                elided,
                 self._registry.order[meter.slug],
             )
 
         return [
-            MeterCandidate(
-                meter=self._registry.by_slug(match.form.slug),
-                rank=rank,
-                score=self._score(match, config),
-                feet_found=match.form.feet,
-                matched_feet=len(match.form.feet),
-                total_feet=len(match.form.feet),
-                licenses=match.step.all_licenses(),
-                word_weights=match.step.word_weights(),
-            )
+            self._candidate(match, rank, config)
             for rank, match in enumerate(sorted(matches, key=key), 1)
         ]
+
+    def with_unwritten_izafat(
+        self,
+        line: NormalizedLine,
+        readings: tuple[WordReading, ...],
+        slug: str,
+        config: ScoringConfig,
+    ) -> MeterCandidate | None:
+        """The line in the meter ``slug``, if one izafat the printer left out
+        brings it there.  Only for a meter that is known otherwise: tried against
+        every meter, such an izafat finds a wrong one as often as the right one.
+        A meter of free count fits too much for the izafat to mean anything."""
+        category = self._registry.by_slug(slug).category
+        if category in (MeterCategory.HINDI, MeterCategory.ZAMZAMA):
+            return None
+        options = word_options(line, readings, self._rules)
+        found = [
+            match
+            for changed in with_unwritten_izafat(line, readings, options, self._rules)
+            for match in self._exact(line, changed, config)
+            if match.form.slug == slug
+        ]
+        if not found:
+            return None
+        return self._candidate(min(found, key=lambda m: m.step.cost), 1, config)
+
+    def _candidate(self, match: _Match, rank: int, config: ScoringConfig) -> MeterCandidate:
+        return MeterCandidate(
+            meter=self._registry.by_slug(match.form.slug),
+            rank=rank,
+            score=self._score(match, config),
+            feet_found=match.form.feet,
+            matched_feet=len(match.form.feet),
+            total_feet=len(match.form.feet),
+            licenses=match.step.all_licenses(),
+            word_weights=match.step.word_weights(),
+        )
 
     @staticmethod
     def result(
@@ -155,12 +189,14 @@ class TrieMeterMatcher:
         for shatr, root in self._registry.tries():
             # Keyed by whether the line so far ends in a short of its own:
             # only such a short may be the extra one of an overlong ending.
-            frontier: dict[tuple[TrieNode, bool], _Step] = {(root, False): _Step()}
+            frontier: dict[_State, _Step] = {(root, False, False): _Step()}
             for word, final in zip(options, finals, strict=True):
                 frontier = _advance(frontier, word, final, shatr, config)
                 if not frontier:
                     break
-            for (node, ends_short), step in frontier.items():
+            for (node, ends_short, joining), step in frontier.items():
+                if joining:
+                    continue
                 for ending in node.endings:
                     if ending.overlong_final and not ends_short:
                         continue
@@ -171,17 +207,19 @@ class TrieMeterMatcher:
 
 
 def _advance(
-    frontier: dict[tuple[TrieNode, bool], _Step],
+    frontier: dict[_State, _Step],
     word: Sequence[Option],
     final: LicenseUsed | None,
     shatr: int | None,
     config: ScoringConfig,
-) -> dict[tuple[TrieNode, bool], _Step]:
-    reached: dict[tuple[TrieNode, bool], _Step] = {}
+) -> dict[_State, _Step]:
+    reached: dict[_State, _Step] = {}
     for option in word:
         weights = option.weights
         is_flexible = weights[-1:] == (WEIGHT_FLEX,)
-        for (start, ended_short), step in frontier.items():
+        for (start, ended_short, joining), step in frontier.items():
+            if joining != option.is_joined:
+                continue
             ends_short = weights[-1] == WEIGHT_SHORT if weights else ended_short
             for node, used in _walk(start, weights):
                 if (
@@ -192,15 +230,18 @@ def _advance(
                 ):
                     continue  # the word runs over the shatr break
                 licenses = option.licenses
+                is_elided = False
                 if is_flexible and used[-1] == WEIGHT_SHORT and final is not None:
+                    is_elided = len(weights) > 1  # one syllable is free either way
                     licenses = (*licenses, final)
-                penalty, alternatives, optional = step.cost
+                penalty, alternatives, optional, elided = step.cost
                 cost = (
                     penalty + sum(config.license_penalties.get(u.kind, 0.0) for u in licenses),
                     alternatives + option.is_alternative,
                     optional + option.optional_licenses,
+                    elided + is_elided,
                 )
-                key = (node, ends_short)
+                key = (node, ends_short, option.joins_next)
                 known = reached.get(key)
                 if known is None or cost < known.cost:
                     reached[key] = _Step(cost, ends_short, step, licenses, used)
