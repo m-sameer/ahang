@@ -542,6 +542,20 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   legacy names still resolve. Id 55 مخلع → مرفوع (رفع on فاعلن), ids 94–95
   محجوف → مجحوف (from جحف), id 119 محذوف → مجبوب (it ends in فَعَل). The foot
   legacy spells فِعْل (`=-`) is فَعْلُ in v2.
+* **C-20** — dictionary weights and the nasal split corrected (user ruling
+  2026-12-23: جلوہ is `=x`). (a) Legacy makes every two-letter syllable group
+  flexible; v2 makes a closed one (جَل) long (for open ones see C-22). A noon before an aspirate in a word that is neither Arabic nor Persian
+  (اندھیرے) stays flexible, because it may only nasalize. (b) Legacy keeps the
+  final he of Arabic words long; v2 makes it flexible after a zabar
+  (he-e-mukhtafi: جَلْوَہ) and long where it is pronounced (تَوَجُّہ). (c) The nasal
+  split no longer cuts after an opening alif (انجمن) or leaves one consonant
+  alone (آنگن).
+* **C-21** — ids 31 (رمل مثمن مشکول مسکّن) and 63 (مضارع مثمن اخرب) have the
+  same pattern. Legacy prefers 31; v2 prefers 63 (user ruling 2026-12-23, after
+  the Pritchett set) by giving 31 `usage: 0`. Both stay among the candidates.
+* **C-22** — in a dictionary word only a final vowel can shorten (user ruling
+  2026-12-23): نالہ is `=x`, where legacy has `xx`. A silent he inside a compound
+  stays flexible.
 
 ## 14. Golden seed (12 canonical couplets)
 

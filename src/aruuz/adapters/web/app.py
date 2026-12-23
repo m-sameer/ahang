@@ -1,0 +1,448 @@
+"""Routes.  Each one parses input, calls a port and shapes the answer."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager
+from http import HTTPStatus
+from pathlib import Path
+from typing import Annotated, Any
+
+from fastapi import FastAPI, Form, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
+from starlette.exceptions import HTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from aruuz.core import Meter
+
+from ..analysis import Agreement, LineRecord, analyse
+from ..bootstrap import Services
+from ..corpus import Book, Corpus
+from ..golden import GoldenLine, GoldenReport, Outcome, summarise
+from ..legacy import LegacyLine, Verified
+from ..limits import InputError, poem_lines, require_words, single_line
+from ..poems import PoemScan, scan_poem
+from ..reports import CorpusReports, Problem
+from ..serialize import meter_to_dict, poem_to_dict, result_to_dict
+from . import labels
+from .view import poem_view
+
+_HERE = Path(__file__).parent
+_SAMPLE = "آہ کو چاہیے اک عمر اثر ہونے تک\nکون جیتا ہے تری زلف کے سر ہونے تک"
+_PAGE_SIZE = 100
+_GOLDEN = "/kalam/tajziya/pritchett"
+_SECURITY_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
+    "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
+
+
+class LineBody(BaseModel):
+    line: str
+
+
+class PoemBody(BaseModel):
+    text: str
+
+
+def create_app(
+    services: Services,
+    corpus: Corpus,
+    legacy: Mapping[str, Sequence[LegacyLine]] | None = None,
+    verified: Verified | None = None,
+    golden: Sequence[GoldenLine] = (),
+) -> FastAPI:
+    """All but the first two feed the comparison pages, and may be missing."""
+    reports = CorpusReports(services, corpus, legacy or {})
+    scored = GoldenReport(services, golden) if golden else None
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        started = [r for r in (scored, reports) if r is not None]
+        for report in started:
+            report.start()
+        yield
+        for report in started:
+            report.stop()
+
+    # The interactive API docs load scripts from a CDN, so they stay off.
+    app = FastAPI(title="aruuz-nigar", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.mount("/static", StaticFiles(directory=_HERE / "static"), name="static")
+    templates = Jinja2Templates(directory=_HERE / "templates")
+    templates.env.filters["urdu"] = labels.urdu_digits
+    templates.env.globals["terms"] = services.terms
+    templates.env.globals["labels"] = labels
+    templates.env.globals["share"] = labels.share
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next: Any) -> Response:
+        response = await call_next(request)
+        response.headers.update(_SECURITY_HEADERS)
+        return response
+
+    _add_error_pages(app, templates)
+    _add_api(app, services)
+    if scored is not None:  # before the corpus pages, whose paths would match too
+        _add_golden(app, services, golden, scored, templates)
+    _add_analysis(app, corpus, reports, templates, set(legacy or {}), verified, scored)
+    _add_pages(app, services, corpus, reports, templates)
+    _add_poem_page(app, services, corpus, reports, templates)
+    return app
+
+
+# --- errors -------------------------------------------------------------------
+
+
+def _add_error_pages(app: FastAPI, templates: Jinja2Templates) -> None:
+    def answer(request: Request, status: int, code: str, english: str, urdu: str) -> Response:
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"error": {"code": code, "message": english}}, status)
+        fragment = "HX-Request" in request.headers
+        page = "_alert.html" if fragment else "error.html"
+        return templates.TemplateResponse(request, page, {"message": urdu}, status)
+
+    @app.exception_handler(InputError)
+    async def bad_text(request: Request, error: InputError) -> Response:
+        urdu = labels.ERRORS.get(error.code, labels.BAD_REQUEST)
+        return answer(request, 422, error.code, str(error), urdu)
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(request: Request, error: RequestValidationError) -> Response:
+        first = error.errors()[0]
+        place = ".".join(str(part) for part in first["loc"])
+        return answer(request, 422, "invalid", f"{place}: {first['msg']}", labels.BAD_REQUEST)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, error: HTTPException) -> Response:
+        code = "not_found" if error.status_code == 404 else "http_error"
+        urdu = labels.NOT_FOUND if error.status_code == 404 else labels.BAD_REQUEST
+        return answer(request, error.status_code, code, str(error.detail), urdu)
+
+    @app.exception_handler(Exception)
+    async def failure(request: Request, _: Exception) -> Response:
+        response = answer(request, 500, "internal", "the scan failed", labels.FAILED)
+        response.headers.update(_SECURITY_HEADERS)  # runs outside the middleware
+        return response
+
+
+def _not_found() -> HTTPException:
+    return HTTPException(HTTPStatus.NOT_FOUND, "nothing has this name")
+
+
+# --- JSON API -----------------------------------------------------------------
+
+
+def _find_meter(services: Services, slug: str) -> Meter:
+    try:
+        return services.registry.by_slug(slug)
+    except KeyError:
+        raise _not_found() from None
+
+
+def _find_book(corpus: Corpus, slug: str) -> Book:
+    book = corpus.book(slug)
+    if book is None:
+        raise _not_found()
+    return book
+
+
+def _scan_text(services: Services, text: str) -> PoemScan:
+    scanned = scan_poem(services, poem_lines(text))
+    require_words(scanned.results)
+    return scanned
+
+
+def _add_api(app: FastAPI, services: Services) -> None:
+    terms = services.terms
+
+    @app.post("/api/scan")
+    def api_scan(body: LineBody) -> dict[str, Any]:
+        result = services.engine.scan(single_line(body.line), services.config)
+        require_words([result])
+        return result_to_dict(result, terms)
+
+    @app.post("/api/poem")
+    def api_poem(body: PoemBody) -> dict[str, Any]:
+        scanned = _scan_text(services, body.text)
+        return poem_to_dict(scanned.results, scanned.meter, scanned.followed, terms)
+
+    @app.get("/api/meters")
+    def api_meters() -> dict[str, Any]:
+        return {"meters": [meter_to_dict(m, terms) for m in services.registry.meters()]}
+
+    @app.get("/api/meters/{slug}")
+    def api_meter(slug: str) -> dict[str, Any]:
+        return meter_to_dict(_find_meter(services, slug), terms)
+
+
+def _page_of[T](lines: Sequence[T], number: int) -> tuple[Sequence[T], int]:
+    """The lines on page ``number``, and how many pages there are."""
+    pages = max(1, -(-len(lines) // _PAGE_SIZE))
+    if not 1 <= number <= pages:
+        raise _not_found()
+    return lines[(number - 1) * _PAGE_SIZE : number * _PAGE_SIZE], pages
+
+
+# --- pages --------------------------------------------------------------------
+
+
+def _add_pages(
+    app: FastAPI,
+    services: Services,
+    corpus: Corpus,
+    reports: CorpusReports,
+    templates: Jinja2Templates,
+) -> None:
+    def page(request: Request, name: str, status: int = 200, **context: Any) -> HTMLResponse:
+        return templates.TemplateResponse(request, name, context, status)
+
+    def scan_context(text: str) -> dict[str, Any]:
+        scanned = _scan_text(services, text)
+        return {"lines": poem_view(scanned, services.terms), "meter": scanned.meter}
+
+    @app.get("/")
+    def home(request: Request) -> HTMLResponse:
+        return page(request, "scan.html", text=_SAMPLE, **scan_context(_SAMPLE))
+
+    @app.post("/")
+    def scan(request: Request, text: Annotated[str, Form()] = "") -> HTMLResponse:
+        fragment = "HX-Request" in request.headers
+        try:
+            context = scan_context(text)
+        except InputError as error:
+            message = labels.ERRORS.get(error.code, labels.BAD_REQUEST)
+            name = "_alert.html" if fragment else "scan.html"
+            return page(request, name, 422, text=text, message=message)
+        return page(request, "_result.html" if fragment else "scan.html", text=text, **context)
+
+    @app.get("/buhur")
+    def meters(request: Request) -> HTMLResponse:
+        groups = [
+            (title, [m for m in services.registry.meters() if m.category is category])
+            for category, title in labels.CATEGORIES.items()
+        ]
+        return page(request, "meters.html", groups=groups)
+
+    @app.get("/buhur/{slug}")
+    def meter(request: Request, slug: str) -> HTMLResponse:
+        return page(request, "meter.html", meter=_find_meter(services, slug))
+
+    @app.get("/kalam")
+    def books(request: Request) -> HTMLResponse:
+        return page(request, "books.html", books=corpus.books)
+
+    @app.get("/kalam/{slug}")
+    def book(request: Request, slug: str) -> HTMLResponse:
+        found = _find_book(corpus, slug)
+        return page(request, "book.html", book=found, report=reports.get(slug), Problem=Problem)
+
+    @app.get("/kalam/{slug}/masail")
+    def problems(
+        request: Request, slug: str, qism: Problem = Problem.UNMATCHED, safha: int = 1
+    ) -> HTMLResponse:
+        found, report = _find_book(corpus, slug), reports.get(slug)
+        lines = report.problems(qism) if report else []
+        shown, pages = _page_of(lines, safha)
+        return page(
+            request,
+            "problems.html",
+            book=found,
+            report=report,
+            Problem=Problem,
+            kind=qism,
+            lines=shown,
+            number=safha,
+            pages=pages,
+        )
+
+
+def _add_poem_page(
+    app: FastAPI,
+    services: Services,
+    corpus: Corpus,
+    reports: CorpusReports,
+    templates: Jinja2Templates,
+) -> None:
+    @app.get("/kalam/{slug}/{poem_id}")
+    def poem(request: Request, slug: str, poem_id: str) -> HTMLResponse:
+        book = _find_book(corpus, slug)
+        found = book.poem(poem_id)
+        if found is None:
+            raise _not_found()
+        scanned = scan_poem(services, found.lines)
+        report = reports.get(slug)
+        # Where legacy read a line differently, by line number.
+        legacy = {
+            r.number: r.legacy_name
+            for r in (report.poems[poem_id].records if report else ())
+            if r.agreement in (Agreement.DIFFERENT, Agreement.ONLY_LEGACY)
+        }
+        context = {
+            "book": book,
+            "poem": found,
+            "lines": poem_view(scanned, services.terms),
+            "meter": scanned.meter,
+            "legacy": legacy,
+        }
+        return templates.TemplateResponse(request, "poem.html", context)
+
+
+# --- comparison and statistics ------------------------------------------------
+
+
+def _add_analysis(
+    app: FastAPI,
+    corpus: Corpus,
+    reports: CorpusReports,
+    templates: Jinja2Templates,
+    compared: set[str],
+    verified: Verified | None,
+    scored: GoldenReport | None,
+) -> None:
+    def select(slug: str | None) -> tuple[list[Book], list[LineRecord] | None, bool]:
+        """Books asked for, their lines (``None`` while scanning), legacy known."""
+        books = [_find_book(corpus, slug)] if slug else list(corpus.books)
+        done = [reports.get(b.slug) for b in books]
+        ready = [r for r in done if r is not None]
+        records = [line for r in ready for line in r.records] if len(ready) == len(done) else None
+        return books, records, bool(books) and all(b.slug in compared for b in books)
+
+    @app.get("/kalam/tajziya")
+    def analysis(request: Request, kitab: str | None = None) -> HTMLResponse:
+        books, records, has_legacy = select(kitab)
+        context = {
+            "all_books": corpus.books,
+            "books": books,
+            "scope": kitab,
+            "has_legacy": has_legacy,
+            "verified": verified if not kitab else None,
+            "found": analyse(records) if records is not None else None,
+            "golden_path": _GOLDEN if scored else None,
+            "golden": summarise(scored.records) if scored and scored.records else None,
+        }
+        return templates.TemplateResponse(request, "analysis.html", context)
+
+    @app.get("/kalam/tajziya/misre")
+    def compared_lines(
+        request: Request,
+        farq: Agreement | None = None,
+        lafz: str | None = None,
+        kitab: str | None = None,
+        safha: int = 1,
+    ) -> HTMLResponse:
+        _, records, has_legacy = select(kitab)
+        if farq and not has_legacy:
+            raise _not_found()
+        lines = [
+            r
+            for r in records or []
+            if (farq is None or r.agreement is farq) and (lafz is None or lafz in r.broken)
+        ]
+        shown, pages = _page_of(lines, safha)
+        context = {
+            "lines": shown,
+            "total": len(lines),
+            "kind": farq,
+            "word": lafz,
+            "scope": kitab,
+            "number": safha,
+            "pages": pages,
+            "query": {k: v for k, v in request.query_params.items() if k != "safha"},
+            "has_legacy": has_legacy,
+            "ready": records is not None,
+        }
+        return templates.TemplateResponse(request, "compared.html", context)
+
+
+def _add_golden(
+    app: FastAPI,
+    services: Services,
+    lines: Sequence[GoldenLine],
+    scored: GoldenReport,
+    templates: Jinja2Templates,
+) -> None:
+    poets = tuple(dict.fromkeys(line.poet for line in lines))
+
+    def page(request: Request, template: str, **context: Any) -> HTMLResponse:
+        return templates.TemplateResponse(request, template, {"base": _GOLDEN, **context})
+
+    def known(poet: str | None) -> None:
+        if poet is not None and poet not in poets:
+            raise _not_found()
+
+    @app.get(_GOLDEN)
+    def golden(request: Request, shair: str | None = None) -> HTMLResponse:
+        known(shair)
+        records = scored.records
+        found = (
+            None
+            if records is None
+            else summarise([r for r in records if shair is None or r.line.poet == shair])
+        )
+        return page(request, "golden.html", found=found, poet=shair, poets=poets)
+
+    @app.get(_GOLDEN + "/misre")
+    def golden_lines(
+        request: Request,
+        qism: Outcome | None = None,
+        ghair: bool = False,  # every line that is not right
+        bahr: str | None = None,
+        mili: str | None = None,
+        lafz: str | None = None,
+        shair: str | None = None,
+        safha: int = 1,
+    ) -> HTMLResponse:
+        known(shair)
+        expected = _find_meter(services, bahr) if bahr else None
+        given = _find_meter(services, mili) if mili else None
+        chosen = [
+            r
+            for r in scored.records or []
+            if (qism is None or r.outcome is qism)
+            and not (ghair and r.outcome is Outcome.RIGHT)
+            and (expected is None or expected == r.line.expected[0])
+            and (given is None or given == r.current)
+            and (lafz is None or lafz in r.broken)
+            and (shair is None or r.line.poet == shair)
+        ]
+        shown, pages = _page_of(chosen, safha)
+        titles = [
+            labels.OUTCOMES[qism] if qism else "",
+            expected.name_urdu if expected else "",
+            f"«{lafz}» پر ٹوٹنے والے مصرعے" if lafz else "",
+        ]
+        return page(
+            request,
+            "golden_lines.html",
+            heading="، ".join(t for t in titles if t) or "سب مصرعے",
+            records=shown,
+            total=len(chosen),
+            ready=scored.records is not None,
+            poet=shair,
+            number=safha,
+            pages=pages,
+            query={k: v for k, v in request.query_params.items() if k != "safha"},
+        )
+
+    @app.get(_GOLDEN + "/{poet}/{number}")
+    def golden_ghazal(request: Request, poet: str, number: str) -> HTMLResponse:
+        ghazal = [x for x in lines if (x.poet, x.ghazal) == (poet, number)]
+        if not ghazal:
+            raise _not_found()
+        scanned = scan_poem(services, [x.text for x in ghazal])
+        return page(
+            request,
+            "golden_ghazal.html",
+            title=labels.ghazal(poet, number),
+            poet=poet,
+            expected=list(dict.fromkeys(x.expected[0] for x in ghazal)),
+            lines=poem_view(scanned, services.terms),
+            meter=scanned.meter,
+        )

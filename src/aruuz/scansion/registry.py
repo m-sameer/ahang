@@ -104,6 +104,16 @@ class YamlMeterRegistry:
         """Roman foot name → Urdu foot name."""
         return MappingProxyType({r.roman: r.urdu for r in self._data.arkan.values()})
 
+    @property
+    def rukn_weights(self) -> Mapping[str, tuple[int, ...]]:
+        """Weights of each foot, keyed by the roman name used in ``Meter.feet``."""
+        return MappingProxyType({r.roman: r.weights for r in self._data.arkan.values()})
+
+    @property
+    def zihaf_names(self) -> Mapping[str, str]:
+        """Urdu name of each zihaf, keyed by the slug used in ``Meter.lineage``."""
+        return MappingProxyType({slug: z.urdu for slug, z in self._data.zihafat.items()})
+
     @cached_property
     def order(self) -> Mapping[str, int]:
         """Canonical position of each meter, the last-resort tie-break."""

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}تقطیع{% endblock %}
+{% block main %}
+<form class="scan" method="post" action="/" hx-post="/" hx-target="#result" hx-disabled-elt="find button">
+  <h1><label for="text">شعر لکھیے، تقطیع دیکھیے</label></h1>
+  <textarea id="text" name="text" rows="3" dir="rtl" lang="ur" spellcheck="false" aria-describedby="hint">{{ text }}</textarea>
+  <div class="row">
+    <button type="submit">تقطیع کیجیے</button>
+    <p id="hint">ہر مصرع نئی سطر میں۔ پوری غزل بھی لکھ سکتے ہیں۔</p>
+  </div>
+</form>
+<div id="result" class="sheet" aria-live="polite">
+  {% if message %}{% include "_alert.html" %}{% else %}{% include "_result.html" %}{% endif %}
+</div>
+{% endblock %}

@@ -319,6 +319,10 @@ class MeterCandidate:
 
     ``licenses`` are the licenses applied *for this candidate* —
     different candidates may require different licenses.
+
+    ``word_weights[i]`` is the weights ``line.words[i]`` has in this
+    candidate: only WEIGHT_SHORT and WEIGHT_LONG, and empty for a word whose
+    syllables all went to a neighbour.  Joined, they are the whole line.
     """
 
     meter: Meter
@@ -329,6 +333,7 @@ class MeterCandidate:
     total_feet: int
     divergences: tuple[Divergence, ...] = ()
     licenses: tuple[LicenseUsed, ...] = ()
+    word_weights: tuple[tuple[int, ...], ...] = ()
 
 
 @dataclass(frozen=True)

@@ -18,11 +18,14 @@ from .letters import (
     ALIF,
     ALIF_MADD,
     DIACRITICS,
+    DO_CHASHMI_HE,
+    HE,
     JAZM,
     NOON,
     SHADD,
     SHORT_VOWEL_MARKS,
     VOWELS_AND_HE,
+    ZABAR,
     strip_marks,
     strip_weightless,
 )
@@ -97,13 +100,39 @@ def weigh_dictionary_word(word: str, taqti: str, language: str = "") -> Weights:
     letters = parse_letters(word)
     if len(letters) <= 2:
         return weigh_word(word)
+    written = [part for part in re.split(r"[+\s]+", taqti) if part]
+    parts = [parse_letters(part) for part in written]
     weights: list[int] = []
-    for part in re.split(r"[+\s]+", taqti):
-        weights.extend(_weigh_fragment(parse_letters(part)))
+    for i, part in enumerate(parts):
+        following = written[i + 1] if i + 1 < len(written) else ""
+        if language not in (_ARABIC, _PERSIAN) and _may_nasalize(part, following):
+            weights.append(X)
+        else:
+            weights.extend(_weigh_fragment(part))
     if weights and weights[-1] != S and letters[-1][0] in VOWELS_AND_HE:
-        keeps_length = language == _ARABIC or (language == _PERSIAN and letters[-1][0] == ALIF)
+        keeps_length = (language == _ARABIC and not _ends_in_silent_he(parts)) or (
+            language == _PERSIAN and letters[-1][0] == ALIF
+        )
         weights[-1] = L if keeps_length else X
     return tuple(weights)
+
+
+def _may_nasalize(part: Sequence[Letter], following: str) -> bool:
+    """Whether a noon may only nasalize its short vowel: before an aspirate.
+
+    Indic words do this (اندھیرا, سنبھلنا), and the spelling does not show it.
+    """
+    aspirate = strip_marks(following)[1:2] == DO_CHASHMI_HE
+    return aspirate and len(part) == 2 and part[0][0] != ALIF_MADD and part[1][0] == NOON
+
+
+def _ends_in_silent_he(parts: Sequence[Sequence[Letter]]) -> bool:
+    """Whether a word ends in he-e-mukhtafi: he after a zabar (جَلْوَہ).
+
+    After any other vowel the he is pronounced (تَوَجُّہ, اللہ).
+    """
+    last = next((part for part in reversed(parts) if part), ())
+    return len(last) > 1 and last[-1][0] == HE and ZABAR in last[-2][1]
 
 
 def ends_in_vowel(word: str) -> bool:
@@ -128,12 +157,13 @@ def _marked(letters: Sequence[Letter]) -> bool:
 
 
 def _weigh_fragment(letters: Sequence[Letter]) -> Weights:
-    """A dictionary syllable group; a two-letter one is flexible unless it
-    has an inherent long vowel."""
+    """A dictionary syllable group.  A two-letter one is long, whether a
+    consonant (جَل) or a long vowel (نا) ends it; after a he it is flexible.
+    The caller loosens a word-final vowel."""
     if len(letters) == 2:
         if letters[0][0] == ALIF_MADD:
             return (L, S)
-        return (L,) if any(c in _GLIDES for c, _ in letters) else (X,)
+        return (X,) if letters[1][0] == HE and letters[0][0] not in _GLIDES else (L,)
     return _weigh(letters)
 
 

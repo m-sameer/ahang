@@ -8,6 +8,10 @@
 | `licenses.yaml` | the licenses the engine applies, with their conditions |
 | `aruuz_nigar.db` | read-only SQLite lexicon with precompiled weights |
 
+`corpus/` (not in git) holds the poems of Ghalib and Iqbal for the corpus
+pages, from github.com/m-sameer/nusakh (CC0 1.0):
+`uv run python scripts/fetch_corpus.py`.
+
 **Rule:** meters compile from these files to a deterministic trie at startup.
 The `1`/`2` weights are only the compiled runtime representation; the YAML
 speaks classical terms (AGENTS.md invariant 5). A foot that its zihafat do not

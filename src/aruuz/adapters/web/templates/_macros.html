@@ -1,0 +1,74 @@
+{% macro feet_strip(meter) %}
+<span class="strip">{% for name in meter.feet %}<span class="rukn">{{ terms.rukn_names[name] }}</span> {% endfor %}</span>
+{% endmacro %}
+
+{% macro marks(weights) %}{% for w in weights %}<i class="{{ 'long' if w == 2 else 'short' }}"></i>{% endfor %}{% endmacro %}
+
+{% macro taqti(t) %}
+<div class="scroll" tabindex="0" role="group" aria-label="تقطیع">
+<table class="taqti{% if not t.feet %} broken{% endif %}">
+  <tr class="words">{% for c in t.words %}<td colspan="{{ c.width }}">{% if c.marked %}<mark>{{ c.text }}</mark>{% else %}{{ c.text }}{% endif %}</td>{% endfor %}</tr>
+  <tr class="syllables">{% for c in t.syllables %}<td class="{{ 'even' if c.foot % 2 else 'odd' }}{% if not loop.first and c.foot != loop.previtem.foot %} cut{% endif %}"><i class="{{ 'long' if c.text == 'بلند' else 'short' }}"></i><span class="unseen">{{ c.text }}</span></td>{% endfor %}</tr>
+  {% if t.feet %}<tr class="feet">{% for c in t.feet %}<td colspan="{{ c.width }}" class="{{ 'even' if c.foot % 2 else 'odd' }}{% if not loop.first %} cut{% endif %}">{{ c.text }}</td>{% endfor %}</tr>{% endif %}
+</table>
+</div>
+{% endmacro %}
+
+{% macro bar(percent, kind) %}<svg class="bar {{ kind }}" aria-hidden="true"><rect x="{{ 100 - percent }}%" width="{{ percent }}%" height="100%" rx="3"/></svg>{% endmacro %}
+
+{% macro pager(number, pages, query) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="صفحے">
+  {% if number > 1 %}<a href="?{{ dict(query, safha=number - 1) | urlencode }}">پچھلا صفحہ</a>{% endif %}
+  <span>صفحہ {{ number | urdu }} از {{ pages | urdu }}</span>
+  {% if number < pages %}<a href="?{{ dict(query, safha=number + 1) | urlencode }}">اگلا صفحہ</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro details(line, meter) %}
+{% if line.taqti %}{{ taqti(line.taqti) }}{% endif %}
+{% if line.meter %}
+  {% if line.meter.slug != (meter.slug if meter) %}<p class="note">اس مصرعے کی بحر: <a href="/buhur/{{ line.meter.slug }}">{{ line.meter.name_urdu }}</a></p>{% endif %}
+  {% if line.licenses %}<p class="note">رعایتیں: {{ line.licenses | join("، ") }}</p>{% endif %}
+  {% if line.others %}<p class="note">اس وزن پر بھی پڑھا جا سکتا ہے: {% for m in line.others %}<a href="/buhur/{{ m.slug }}">{{ m.name_urdu }}</a>{% if not loop.last %}، {% endif %}{% endfor %}</p>{% endif %}
+{% elif line.nearest %}
+  <p class="note">قریب ترین بحریں:</p>
+  <ul class="nearest">
+    {% for near in line.nearest %}
+    <li><a href="/buhur/{{ near.meter.slug }}">{{ near.meter.name_urdu }}</a> {{ feet_strip(near.meter) }}
+      <ul>{% for problem in near.problems %}<li>{{ problem }}</li>{% endfor %}</ul></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endmacro %}
+
+{% macro poem(lines, meter, open, legacy={}) %}
+{% if meter %}
+<div class="bahr">
+  <h2><a href="/buhur/{{ meter.slug }}">{{ meter.name_urdu }}</a></h2>
+  {{ feet_strip(meter) }}
+</div>
+{% else %}
+<p class="bahr none">کسی مصرعے کی بحر نہیں ملی۔ ہجے اور اضافتیں دیکھ لیجیے۔</p>
+{% endif %}
+<ol class="poem">
+  {% for line in lines %}
+  <li id="misra-{{ line.number }}">
+    {% if line.has_words %}
+    <details{% if open or not line.follows %} open{% endif %}>
+      <summary>
+        <p class="misra">{% for text, marked in line.pieces %}{% if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}</p>
+        {% if not line.meter %}<span class="flag">بحر نہیں ملی</span>{% elif not line.follows %}<span class="flag soft">بحر مختلف ہے</span>{% endif %}
+      </summary>
+      {{ details(line, meter) }}
+      {% if legacy[line.number] %}<p class="note">پرانے انجن کے مطابق: {{ legacy[line.number] }}</p>{% endif %}
+    </details>
+    {% else %}
+    <p class="misra">{{ line.pieces[0][0] }}</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+<p class="legend"><i class="long"></i> بلند ہجا <i class="short"></i> کوتاہ ہجا</p>
+{% endmacro %}

@@ -15,7 +15,7 @@ behavioral oracle** — never modify it. Its behavior is frozen in
 |---|---|---|
 | 1 | Audit, `LEGACY_SPEC.md`, scaffold, core contracts (`models.py`, `protocols.py`, `ScoringConfig`), baseline exporter, golden eval loop | **done — contract signed off 2026-12-23** |
 | 2 | `data/` YAML (arkan-e-asli, usul, zihafat, buhur, licenses) → deterministic trie/WFST compilation at startup; read-only SQLite lexicon (`aruuz_nigar.db`, replaces `kafiya_index.pkl`); `aruuz/scansion` engine; parity vs baseline | **done — signed off 2026-12-23** |
-| 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | planned |
+| 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | **built 2026-12-23 — awaiting user review** |
 | 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio + SSE, in-process) | planned |
 
 ## Architecture (hexagonal)
@@ -59,11 +59,17 @@ as of 2026-12-23 (Phase 1). Any change requires:
 2. a note in `docs/LEGACY_SPEC.md` if it affects the legacy cross-reference,
 3. explicit user sign-off before the change is made.
 
+`tests/golden/pritchett.jsonl` is locked the same way. A change to it needs
+the user's sign-off, a row below and the new checksum in
+`tests/test_eval_golden.py`.
+
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-23 | Initial lock: models.py, protocols.py, ScoringConfig | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | Phase 1 audit fixes (per user feedback): qafiya anatomy = the 9 huruf-e-qafiya + radif, rawi = harf-e-rawi (a letter, not a word); `ita`/`sinad` moved out of anatomy into `QafiyaFaultKind`/`QafiyaFault` on `KafiyaResult.faults`; `KafiyaKind` → MUQAYYAD/MUTLAQ; `KafiyaResult.rawis` → `qafiyas`. `MeterCandidate.licenses` per-candidate (`ScanResult.licenses` now a property). `LicenseKind`: `ARAF_ATAF` → `WAW_E_ATF`, + `ISHBA`, `TASHDID`. `WordReading.alternatives` validated. `Meter.legacy_id` optional + `mora_equivalence` hook. `ScoringConfig.meter_priors` empty by default, slug-keyed (C-8). Protocols: `by_legacy_id` → `tuple[Meter, ...]`, `KafiyaMatcher.analyze(Sequence[NormalizedLine])`, `Lexicon.query_by_weights`, `ScansionEngine.scan_lines`. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-23 | `KafiyaKind` docstring: muqayyad / mutlaq defined by the rawi's vowel (sakin / mutaharrik), not by the radif. Description only; members and values unchanged. | Mohammad Sameer — 2026-12-23 |
+| 2026-12-23 | `MeterCandidate.word_weights` added (default `()`): the weights each word has in that candidate, so adapters can show them without prosody logic. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
+| 2026-12-23 | `tests/golden/pritchett.jsonl` added as the golden dataset and locked (SHA-256 `b4aa1d98…`). | Mohammad Sameer — 2026-12-23 |
 
 ## Terminology
 
@@ -87,8 +93,12 @@ Classical terminology is the source of truth:
 * `tests/golden/baseline.jsonl` — **machine-generated** by
   `scripts/export_legacy_baseline.py`. Never hand-edit.
 * `tests/golden/verified.jsonl` — **hand-audited by the user**. The only
-  source of truth for "correctness". Entries are `candidate` until the
-  user flips them to `verified`.
+  hand-checked truth. Entries are `candidate` until the user flips them
+  to `verified`.
+* `tests/golden/pritchett.jsonl` — **the golden dataset, LOCKED** (user,
+  2026-12-23): 10,498 lines of Ghalib and Mir with the meter Frances
+  Pritchett gives each ghazal. Never edit or regenerate it without the
+  user's say-so; the edit hook blocks it and a test pins its SHA-256.
 * `scripts/eval_golden.py` — reports meter accuracy (dominant + candidate),
   foot alignment, and ms/line (mean/median/p95).
 

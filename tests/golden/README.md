@@ -33,6 +33,13 @@
     tracking but outside the classical-meter contract (counted as
     pending, never as accuracy).
 
+* `pritchett.jsonl` — **the golden dataset, locked** (never edit or
+  regenerate without the user's sign-off). 10,498 lines of Ghalib and Mir,
+  same schema, `status: sourced`, `key` = `poet|ghazal.verse.line`. The meter
+  is the one Frances Pritchett gives the ghazal. The Urdu spelling was
+  generated from her transliteration, and where a meter has several forms the
+  form was chosen by scansion; `note` says so.
+
 ## Workflow
 
 1. Open `verified.jsonl`. For each `candidate`: read the sher aloud,

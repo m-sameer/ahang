@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<div class="sheet">
+  <p class="up"><a href="{{ base }}?shair={{ poet }}">{{ labels.GOLDEN }}</a></p>
+  <h1>{{ title }}</h1>
+  <p class="note">پریچٹ کے مطابق بحر: {% for each in expected %}<a href="/buhur/{{ each.slug }}">{{ each.name_urdu }}</a>{% if not loop.last %}، {% endif %}{% endfor %}</p>
+  <p class="note">انجن کے مطابق:</p>
+  {{ m.poem(lines, meter, false) }}
+</div>
+{% endblock %}

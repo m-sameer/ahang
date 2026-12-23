@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}کلام{% endblock %}
+{% block main %}
+<div class="sheet">
+  <h1>کلام</h1>
+  {% if books %}
+  <ul class="books">
+    {% for book in books %}
+    <li><a href="/kalam/{{ book.slug }}">{{ book.title }}</a> <span class="count">{{ book.poems | length | urdu }} نظمیں اور غزلیں</span></li>
+    {% endfor %}
+  </ul>
+  <h2><a href="/kalam/tajziya">تجزیہ: اعداد و شمار، اور پرانے اور نئے انجن کا موازنہ</a></h2>
+  {% else %}
+  <p>کلام ابھی اس کمپیوٹر پر نہیں ہے۔ یہ حکم چلائیے، پھر پروگرام دوبارہ شروع کیجیے:</p>
+  <p dir="ltr"><code>uv run python scripts/fetch_corpus.py</code></p>
+  {% endif %}
+</div>
+{% endblock %}

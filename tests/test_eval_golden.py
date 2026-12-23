@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
+
+from aruuz.adapters.bootstrap import build_services
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -57,3 +61,39 @@ def test_fail_under_applies_to_v2() -> None:
     )
     assert run.returncode == 1, run.stderr
     assert "22/22" in run.stdout
+
+
+# --- the Pritchett set ----------------------------------------------------------
+
+
+def test_the_pritchett_set_is_locked() -> None:
+    """The user's golden data: a change must be the user's, with a new checksum here."""
+    body = (ROOT / "tests" / "golden" / "pritchett.jsonl").read_bytes()
+    assert hashlib.sha256(body).hexdigest() == (
+        "b4aa1d9858f4784d9177c3f755701dc83531579bae341c40876d0f394c3fba06"
+    )
+
+
+def test_the_edit_hook_guards_the_golden_files() -> None:
+    for name in ("tests/golden/pritchett.jsonl", "src/aruuz/core/models.py"):
+        run = subprocess.run(
+            [sys.executable, str(ROOT / ".claude/hooks/lock-contracts.py")],
+            input=json.dumps({"tool_input": {"file_path": str(ROOT / name)}}),
+            env={"CLAUDE_PROJECT_DIR": str(ROOT)},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert run.returncode == 2, name
+
+
+def test_the_ghazal_can_correct_a_line_read_alone(tmp_path: Path) -> None:
+    first = eval_golden.PRITCHETT.read_text(encoding="utf-8").splitlines()[:20]
+    path = tmp_path / "part.jsonl"
+    path.write_text("\n".join(first), encoding="utf-8")
+    report = eval_golden.evaluate_sourced(build_services(ROOT / "data"), path)
+    alone, together = report["line_alone"], report["whole_ghazal"]
+    assert alone["total"] == together["total"] == 20
+    assert alone["ok"] <= together["ok"]
+    assert sum(m["total"] for m in report["by_meter"]) == 20
+    assert len(report["misses"]) == report["no_meter"] + report["wrong_meter"]

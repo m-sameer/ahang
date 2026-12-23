@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Block Edit/Write to locked core contracts while .claude/CONTRACT_LOCKED exists."""
+"""Block Edit/Write to the locked core contracts and golden data while
+.claude/CONTRACT_LOCKED exists."""
 
 import json
 import os
@@ -9,6 +10,7 @@ from pathlib import Path
 PROTECTED = {
     "src/aruuz/core/models.py",
     "src/aruuz/core/protocols.py",
+    "tests/golden/pritchett.jsonl",
 }
 
 project_dir = Path(os.environ.get("CLAUDE_PROJECT_DIR", ".")).resolve()

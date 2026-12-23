@@ -387,7 +387,7 @@ meters:
     name_roman: Ramal Musamman Mashkūl Musakkan
     category: regular
     bahr: ramal
-    usage: 1
+    usage: 0  # same pattern as mudari_musamman_akhrab, which wins (C-21)
     legacy:
       - {id: 31, name_urdu: رمل مثمن مشکول مسکّن}
     shatr_after: 2

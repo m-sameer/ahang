@@ -8,6 +8,8 @@ SHADD: Final = "\u0651"
 ZER: Final = "\u0650"
 JAZM: Final = "\u0652"
 ZABAR: Final = "\u064e"
+HE: Final = "ہ"
+DO_CHASHMI_HE: Final = "ھ"
 PESH: Final = "\u064f"
 HAMZA_ABOVE: Final = "\u0654"
 

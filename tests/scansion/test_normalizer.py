@@ -79,6 +79,15 @@ def test_nasal_split_keeps_the_aspirate_with_its_stop() -> None:
     assert [w.surface for w in N.normalize("باندھنا").words] == ["باندھ", "نا"]
 
 
+def test_nasal_split_leaves_other_noons_alone() -> None:
+    # An opening alif only carries a short vowel, so this noon is a full letter.
+    for word in ("انجمن", "انگشت", "انجم", "اندر"):
+        assert [w.surface for w in N.normalize(word).words] == [word]
+    # One letter alone is no syllable: aan-gan, not aang + n.
+    assert [w.surface for w in N.normalize("آنگن").words] == ["آنگن"]
+    assert [w.surface for w in N.normalize("چاندنی").words] == ["چاند", "نی"]
+
+
 def test_curly_quotes_and_honorifics_are_punctuation() -> None:
     line = N.normalize("“نبیؐ”")
     assert [w.surface for w in line.words] == ["نبی"]
@@ -118,6 +127,7 @@ def test_tokens_match_the_legacy_engine_over_the_corpus(baseline: list[dict[str,
     # Rows with input the legacy cleaner does not know (C-16) are out of scope;
     # the rest may differ only through a split nasal coda (C-15) or because the
     # baseline omits words that lost all their weight (e.g. و after atf).
+    # Legacy also cuts انجمن and آنگن, which we keep whole (C-20).
     compared = equal = 0
     for row in baseline:
         if not set("ۀﷲ“”«»\u0610").isdisjoint(row["raw"]):
@@ -127,4 +137,4 @@ def test_tokens_match_the_legacy_engine_over_the_corpus(baseline: list[dict[str,
         compared += 1
         equal += ours == legacy
     assert compared > 16_000
-    assert equal / compared > 0.98
+    assert equal / compared > 0.97

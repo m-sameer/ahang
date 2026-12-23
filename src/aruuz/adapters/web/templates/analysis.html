@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}تجزیہ{% endblock %}
+
+{% macro pair(label, now, old, whole) %}
+<tr class="first"><th scope="rowgroup" rowspan="2">{{ label }}</th><td class="plot">{{ m.bar(share(now, whole), "now") }}</td><td class="figure"><span class="unseen">نیا انجن</span> {{ share(now, whole) | urdu }}٪</td><td class="figure count">{{ now | urdu }}</td></tr>
+<tr><td class="plot">{{ m.bar(share(old, whole), "old") }}</td><td class="figure"><span class="unseen">پرانا انجن</span> {{ share(old, whole) | urdu }}٪</td><td class="figure count">{{ old | urdu }}</td></tr>
+{% endmacro %}
+
+{% block main %}
+{% set of = "&kitab=" ~ scope if scope else "" %}
+<div class="sheet">
+  <p class="up"><a href="/kalam">کلام</a></p>
+  <h1>تجزیہ</h1>
+  <nav class="kinds" aria-label="کتاب">
+    <a href="/kalam/tajziya"{% if not scope %} aria-current="page"{% endif %}>دونوں کتابیں</a>
+    {% for book in all_books %}<a href="/kalam/tajziya?kitab={{ book.slug }}"{% if scope == book.slug %} aria-current="page"{% endif %}>{{ book.title }}</a>{% endfor %}
+    {% if golden_path %}<a href="{{ golden_path }}">{{ labels.GOLDEN }}</a>{% endif %}
+  </nav>
+
+  {% if not found %}
+  <p class="wait" hx-get="{{ request.url.path }}{% if scope %}?kitab={{ scope }}{% endif %}" hx-trigger="every 2s" hx-target="#main" hx-select="#main > *">سب مصرعوں کی تقطیع ہو رہی ہے۔ تجزیہ تھوڑی دیر میں یہاں آ جائے گا۔</p>
+  {% else %}
+  <p data-ready>{{ found.lines | urdu }} مصرعے، {{ found.poems.values() | sum | urdu }} نظمیں اور غزلیں</p>
+
+  {% if golden and not scope %}
+  <section>
+    <h2>{{ labels.GOLDEN }}</h2>
+    <p class="note">غالب اور میر کے {{ golden.lines | urdu }} مصرعے، جن کی بحر فرانسس پریچٹ کی بتائی ہوئی ہے۔ نئے انجن نے کتنوں کی بحر درست بتائی:</p>
+    <table class="stats">
+      {% for label, count in [("ہر مصرع اکیلا", golden.right), ("پوری غزل ایک ساتھ", golden.right_in_ghazal)] %}
+      <tr><th scope="row">{{ label }}</th><td class="plot">{{ m.bar(share(count, golden.lines), "now") }}</td><td class="figure">{{ share(count, golden.lines) | urdu }}٪</td><td class="figure count">{{ count | urdu }}</td></tr>
+      {% endfor %}
+    </table>
+    <p><a href="{{ golden_path }}">ہر بحر کا نتیجہ اور غلط مصرعے دیکھیے</a></p>
+  </section>
+  {% endif %}
+
+  {% if has_legacy %}
+  <section>
+    <h2>پرانا اور نیا انجن</h2>
+    <p class="note">یہاں ہر مصرع اکیلا پڑھا گیا ہے، کیونکہ پرانے انجن کا ریکارڈ اسی طرح بنا تھا۔ بحر مل جانے کا مطلب یہ نہیں کہ وہ درست بھی ہے۔</p>
+    <p class="legend key"><i class="now"></i> نیا انجن <i class="old"></i> پرانا انجن</p>
+    <table class="stats pairs">
+      {{ pair("بحر ملی", found.current.found, found.legacy.found, found.lines) }}
+      {{ pair("مصرع اسی بحر میں ہے جو نظم کے اکثر مصرعوں کی ہے", found.current.consistent, found.legacy.consistent, found.lines) }}
+      {{ pair("صرف ایک بحر ملی، کوئی ابہام نہیں", found.current.single, found.legacy.single, found.lines) }}
+      {{ pair("بحرِ ہندی یا زمزمہ ملی، جن میں بہت سے وزن سما جاتے ہیں", found.current.flexible, found.legacy.flexible, found.lines) }}
+      {% if verified %}{{ pair("آپ کے تصدیق شدہ " ~ (verified.lines | urdu) ~ " مصرعوں میں درست", verified.current, verified.legacy, verified.lines) }}{% endif %}
+    </table>
+    <p>ایک مصرعے کا درمیانی وقت: نیا انجن {{ found.current.median_ms | round(2) | urdu }} ملی سیکنڈ، پرانا انجن {{ found.legacy.median_ms | round(1) | urdu }} ملی سیکنڈ۔</p>
+  </section>
+
+  <section>
+    <h2>دونوں کا اتفاق اور اختلاف</h2>
+    <p class="note">کسی سطر پر جائیے تو اس کے مصرعے کھل جائیں گے۔</p>
+    <table class="stats">
+      {% for kind, count in found.agreement.items() %}
+      <tr><th scope="row"><a href="/kalam/tajziya/misre?farq={{ kind.value }}{{ of }}">{{ labels.AGREEMENT[kind] }}</a></th><td class="plot">{{ m.bar(share(count, found.lines), "one") }}</td><td class="figure">{{ share(count, found.lines) | urdu }}٪</td><td class="figure count">{{ count | urdu }}</td></tr>
+      {% endfor %}
+    </table>
+    {% if found.verdict.lines %}
+    <h3>اختلاف میں نظم کس کے ساتھ ہے؟</h3>
+    <p class="note">{{ found.verdict.lines | urdu }} مصرعوں پر دونوں کا اختلاف ہے، مگر پوری نظم کی بحر پر دونوں متفق ہیں۔ ان مصرعوں میں نظم کی بحر کس نے بتائی:</p>
+    <table class="stats">
+      {% for label, count in [("نئے انجن نے", found.verdict.current), ("پرانے انجن نے", found.verdict.legacy), ("کسی نے نہیں", found.verdict.neither)] %}
+      <tr><th scope="row">{{ label }}</th><td class="plot">{{ m.bar(share(count, found.verdict.lines), "one") }}</td><td class="figure">{{ share(count, found.verdict.lines) | urdu }}٪</td><td class="figure count">{{ count | urdu }}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+  </section>
+  {% else %}
+  <p class="note">پرانے انجن کا ریکارڈ اس متن کے لیے موجود نہیں، اس لیے یہاں صرف نئے انجن کے اعداد ہیں۔</p>
+  {% endif %}
+
+  <section>
+    <h2>اکیلا مصرع یا پوری نظم</h2>
+    <p class="note">نیا انجن پوری نظم ایک ساتھ پڑھے تو {{ found.changed_by_poem | urdu }} مصرعوں کی بحر بدل جاتی ہے۔ نظم کے اکثر مصرعوں کی بحر میں آنے والے مصرعے:</p>
+    <table class="stats">
+      {% for label, count in [("ہر مصرع اکیلا", found.current.consistent), ("پوری نظم ایک ساتھ", found.consistent_in_poem)] %}
+      <tr><th scope="row">{{ label }}</th><td class="plot">{{ m.bar(share(count, found.lines), "one") }}</td><td class="figure">{{ share(count, found.lines) | urdu }}٪</td><td class="figure count">{{ count | urdu }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>کون سی بحر کتنی نظموں میں</h2>
+    <p class="note">ہر کتاب کی نظموں اور غزلوں کا فیصد۔ سب سے عام پندرہ بحریں؛ سب سے لمبی لکیر سب سے بڑے فیصد کی ہے۔</p>
+    {% set peak = namespace(value=1) %}
+    {% for meter, count in found.meters[:15] %}{% for book in books %}{% set peak.value = [peak.value, share(count.get(book.slug, 0), found.poems[book.slug])] | max %}{% endfor %}{% endfor %}
+    <table class="stats meters-by-book">
+      <thead><tr><th scope="col">بحر</th>{% for book in books %}<th scope="col" colspan="2">{{ book.title }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for meter, count in found.meters[:15] %}
+      <tr><th scope="row">{% if meter.category.value == "rubai" %}رباعی کے اوزان{% else %}<a href="/buhur/{{ meter.slug }}">{{ meter.name_urdu }}</a>{% endif %}</th>
+        {% for book in books %}{% set part = share(count.get(book.slug, 0), found.poems[book.slug]) %}<td class="plot">{{ m.bar(100 * part / peak.value, "one") }}</td><td class="figure">{{ part | urdu }}٪</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>کتاب کے حصے</h2>
+    <p class="note">ہر حصے میں کتنے فیصد مصرعوں کی بحر ملی۔</p>
+    <table class="stats plain">
+      <thead><tr><th scope="col">حصہ</th><th scope="col">مصرعے</th><th scope="col">نیا انجن</th>{% if has_legacy %}<th scope="col">پرانا انجن</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for part in found.sections %}
+      <tr><th scope="row">{{ part.heading }}</th><td class="figure">{{ part.lines | urdu }}</td><td class="figure">{{ share(part.current, part.lines) | urdu }}٪</td>{% if has_legacy %}<td class="figure">{{ share(part.legacy, part.lines) | urdu }}٪</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>رعایتوں کا استعمال</h2>
+    <p class="note">جن مصرعوں کی بحر ملی، ان میں نئے انجن نے ہر رعایت کتنی بار برتی۔</p>
+    <table class="stats">
+      {% for kind, count in found.licenses %}
+      <tr><th scope="row">{{ labels.LICENSES[kind] }}</th><td class="plot">{{ m.bar(share(count, found.licenses[0][1]), "one") }}</td><td class="figure">{{ count | urdu }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  {% if found.broken_words %}
+  <section>
+    <h2>جن لفظوں پر مصرع ٹوٹتا ہے</h2>
+    <p class="note">بحر نہ ملنے والے مصرعوں میں قریب ترین بحر ان لفظوں پر بگڑتی ہے۔ لغت میں ان کا وزن دیکھنا مفید ہو گا۔</p>
+    <ul class="words-cloud">
+      {% for word, count in found.broken_words[:40] %}<li><a href="/kalam/tajziya/misre?lafz={{ word | urlencode }}{{ of }}">{{ word }}</a> <span class="count">{{ count | urdu }}</span></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

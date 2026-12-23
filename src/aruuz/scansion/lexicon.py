@@ -12,6 +12,7 @@ import unicodedata
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Lock
 
 from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT, LexiconEntry, legacy_glyph_to_weight
 
@@ -45,6 +46,9 @@ class SqliteLexicon:
             raise FileNotFoundError(f"lexicon not found: {path} (run scripts/build_lexicon.py)")
         uri = f"{path.resolve().as_uri()}?mode=ro&immutable=1"
         self._db = sqlite3.connect(uri, uri=True, check_same_thread=False)
+        # Threads that run the same cached statement at once corrupt each
+        # other's rows, so a query is executed and read under this lock.
+        self._lock = Lock()
         patterns = self._db.execute("SELECT DISTINCT weights FROM readings")
         self._patterns = tuple(p for (p,) in patterns)
 
@@ -59,13 +63,14 @@ class SqliteLexicon:
         return tuple(self._fetch(where, wanted))
 
     def _fetch(self, where: str, args: Sequence[str]) -> Iterator[LexiconEntry]:
-        rows = self._db.execute(
+        query = (
             "SELECT w.surface, w.muarrab, w.language, w.is_plural, w.is_varied,"
             " (SELECT group_concat(weights) FROM"
             "   (SELECT weights FROM readings WHERE word_id = w.id ORDER BY rank))"
-            f" FROM words w WHERE {where} ORDER BY w.id",
-            args,
+            f" FROM words w WHERE {where} ORDER BY w.id"
         )
+        with self._lock:
+            rows = self._db.execute(query, args).fetchall()
         for surface, muarrab, language, plural, varied, readings in rows:
             yield LexiconEntry(
                 surface=surface,

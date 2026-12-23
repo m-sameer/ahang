@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -107,8 +108,8 @@ def test_reverse_weight_query(lexicon: SqliteLexicon) -> None:
 
     assert found("=") == {"اور"}
     assert found("=--=") == set()
-    # نظروں is stored as xx: a flexible position matches either weight
-    assert found("-=") == {"عمر", "نظر", "نظروں", "بلا"}
+    # نظروں is stored as =x: a flexible position matches either weight
+    assert found("-=") == {"عمر", "نظر", "بلا"}
     assert found("==") == {"نظروں", "بلا", "بیدا"}
     assert found("x-") == {"عمر", "نظر", "نظروں", "نجر", "اور", "بلا", "بیدا"}
 
@@ -134,3 +135,13 @@ def test_shipped_lexicon() -> None:
     entry = lexicon.lookup("خواہش")
     assert entry is not None and entry.readings
     assert len(lexicon.query_by_weights(w("=-=="))) > 100
+
+
+def test_threads_can_share_one_lexicon() -> None:
+    lexicon = SqliteLexicon(Path(__file__).resolve().parents[2] / "data" / "aruuz_nigar.db")
+    words = ["کو", "عمر", "اثر", "تک", "کون", "زلف", "نقش", "تصویر"]
+    expected = [lexicon.lookup(w) for w in words]
+    assert None not in expected
+    with ThreadPoolExecutor(8) as pool:
+        found = list(pool.map(lexicon.lookup, words * 250))
+    assert found == expected * 250

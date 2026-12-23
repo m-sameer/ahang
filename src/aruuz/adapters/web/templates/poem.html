@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ poem.title }}{% endblock %}
+{% block main %}
+<div class="sheet">
+  <p class="up"><a href="/kalam/{{ book.slug }}">{{ book.title }}</a>، {{ poem.heading }}</p>
+  <h1>{{ poem.title }}</h1>
+  {{ m.poem(lines, meter, false, legacy) }}
+</div>
+{% endblock %}

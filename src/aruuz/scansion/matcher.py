@@ -49,6 +49,15 @@ class _Step:
     ends_short: bool = False  # last weight is short by itself, not a flexible one
     previous: _Step | None = None
     licenses: tuple[LicenseUsed, ...] = ()
+    weights: tuple[int, ...] = ()  # of the last word read
+
+    def word_weights(self) -> tuple[tuple[int, ...], ...]:
+        words: list[tuple[int, ...]] = []
+        step = self
+        while step.previous is not None:
+            words.append(step.weights)
+            step = step.previous
+        return tuple(reversed(words))
 
     def all_licenses(self) -> tuple[LicenseUsed, ...]:
         parts: list[tuple[LicenseUsed, ...]] = []
@@ -111,6 +120,7 @@ class TrieMeterMatcher:
                 matched_feet=len(match.form.feet),
                 total_feet=len(match.form.feet),
                 licenses=match.step.all_licenses(),
+                word_weights=match.step.word_weights(),
             )
             for rank, match in enumerate(sorted(matches, key=key), 1)
         ]
@@ -173,7 +183,7 @@ def _advance(
         is_flexible = weights[-1:] == (WEIGHT_FLEX,)
         for (start, ended_short), step in frontier.items():
             ends_short = weights[-1] == WEIGHT_SHORT if weights else ended_short
-            for node, last in _walk(start, weights):
+            for node, used in _walk(start, weights):
                 if (
                     shatr is not None
                     and node.depth == shatr + 1
@@ -182,7 +192,7 @@ def _advance(
                 ):
                     continue  # the word runs over the shatr break
                 licenses = option.licenses
-                if is_flexible and last == WEIGHT_SHORT and final is not None:
+                if is_flexible and used[-1] == WEIGHT_SHORT and final is not None:
                     licenses = (*licenses, final)
                 penalty, alternatives, optional = step.cost
                 cost = (
@@ -193,18 +203,20 @@ def _advance(
                 key = (node, ends_short)
                 known = reached.get(key)
                 if known is None or cost < known.cost:
-                    reached[key] = _Step(cost, ends_short, step, licenses)
+                    reached[key] = _Step(cost, ends_short, step, licenses, used)
     return reached
 
 
-def _walk(node: TrieNode, weights: tuple[int, ...]) -> Iterator[tuple[TrieNode, int]]:
-    """Nodes reachable through ``weights``, with the weight finally used."""
-    nodes = [(node, WEIGHT_FLEX)]
+def _walk(
+    node: TrieNode, weights: tuple[int, ...]
+) -> Iterator[tuple[TrieNode, tuple[int, ...]]]:
+    """Nodes reachable through ``weights``, with the weights used to get there."""
+    nodes: list[tuple[TrieNode, tuple[int, ...]]] = [(node, ())]
     for weight in weights:
         choices = (WEIGHT_LONG, WEIGHT_SHORT) if weight == WEIGHT_FLEX else (weight,)
         nodes = [
-            (child, w)
-            for n, _ in nodes
+            (child, (*used, w))
+            for n, used in nodes
             for w in choices
             if (child := n.children.get(w)) is not None
         ]

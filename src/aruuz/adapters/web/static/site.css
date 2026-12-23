@@ -1,0 +1,193 @@
+@font-face {
+  font-family: "Gulzar";
+  src: url("vendor/Gulzar-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --kaghaz: #ffffff;
+  --neel: #1b2a5e; /* blue-black ink: all text */
+  --neel-soft: #55618c;
+  --firozi: #bfe3df; /* odd feet */
+  --zafran: #f7dc8b; /* even feet */
+  --anar: #b3204d; /* only for what breaks */
+  --rakh: #e4e8f1;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--kaghaz);
+  color: var(--neel);
+  font: 1.125rem/2.3 "Gulzar", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+}
+
+h1, h2, p, ul, ol { margin: 0; padding: 0; font-weight: normal; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration-color: var(--firozi); text-decoration-thickness: 3px; text-underline-offset: .55em; }
+a:hover { text-decoration-color: var(--neel); }
+:focus-visible { outline: 3px solid var(--anar); outline-offset: 2px; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.4rem; }
+mark { background: none; color: var(--anar); }
+code { font-size: 1rem; }
+
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; inset-inline-start: 1rem; top: -6rem; background: var(--zafran); padding: 0 1rem; z-index: 1; }
+.skip:focus { top: 0; }
+
+/* Ink ground: the header, and on the first page the form that grows out of it */
+.site, .scan {
+  background: var(--neel);
+  color: var(--kaghaz);
+  padding-inline: max(var(--gutter), (100% - 60rem) / 2);
+}
+.site { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2.5rem; padding-block: .4rem; }
+.site .name { font-size: 1.6rem; text-decoration: none; }
+.site nav { display: flex; gap: 1.5rem; }
+.site nav a { text-decoration-color: transparent; }
+.site nav a:hover { text-decoration-color: var(--firozi); }
+.site nav a[aria-current] { text-decoration-color: var(--zafran); }
+
+.scan { padding-block: .5rem 2rem; }
+.scan textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: .3rem 1.25rem 1rem;
+  background: var(--kaghaz);
+  color: var(--neel);
+  font: inherit;
+  font-size: 1.6rem;
+  resize: vertical;
+  field-sizing: content;
+  min-height: 4.6em;
+  max-height: 60vh;
+}
+.scan .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1rem; }
+.scan button {
+  border: 0;
+  padding: 1.1rem 2rem .3rem;
+  background: var(--zafran);
+  color: var(--neel);
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1.8;
+  cursor: pointer;
+}
+.scan button:hover { background: var(--firozi); }
+.scan button:disabled { opacity: .6; }
+.scan :focus-visible { outline-color: var(--zafran); outline-offset: 4px; }
+
+.sheet { max-width: calc(60rem + 2 * var(--gutter)); margin-inline: auto; padding: 1rem var(--gutter) 5rem; }
+
+/* The poem and its cut */
+.bahr { padding-block: 1rem .5rem; }
+.bahr h2 { font-size: 1.7rem; }
+.strip { color: var(--neel-soft); }
+.strip .rukn { display: inline-block; margin-inline-end: .7rem; }
+.poem > li { border-top: 1px solid var(--rakh); padding-block: .3rem .6rem; }
+.poem summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; cursor: pointer; }
+.poem summary::marker { content: ""; }
+.poem summary::-webkit-details-marker { display: none; }
+.poem summary::after { /* opens downwards */
+  content: "";
+  align-self: center;
+  margin-inline-start: auto;
+  border: 7px solid transparent;
+  border-top-color: var(--neel-soft);
+  border-bottom-width: 0;
+}
+.poem [open] > summary::after { transform: rotate(180deg); }
+.poem > li:target { background: linear-gradient(var(--zafran), var(--zafran)) top right / 4rem 4px no-repeat; }
+.misra { font-size: 1.5rem; }
+.flag { color: var(--anar); }
+.flag.soft { color: var(--neel-soft); }
+
+.scroll { overflow-x: auto; padding-block: .3rem .6rem; }
+.taqti { border-collapse: separate; border-spacing: 0; width: 100%; text-align: center; }
+.taqti td { padding: 0 .25rem; white-space: nowrap; }
+.taqti .words td { font-size: 1.35rem; padding-inline: .5rem; border-inline-start: 1px solid var(--rakh); }
+.taqti .words td:first-child { border-inline-start: 0; }
+.taqti .syllables td { height: 1.7rem; position: relative; line-height: 0; }
+.taqti .feet td { line-height: 2.2; padding-bottom: .35rem; }
+.taqti:not(.broken) .odd, .arkan .odd { background: var(--firozi); }
+.taqti:not(.broken) .even, .arkan .even { background: var(--zafran); }
+.taqti .cut { border-inline-start: 6px solid var(--kaghaz); }
+.taqti.broken .syllables td { background: var(--rakh); }
+
+i.long, i.short { display: inline-block; vertical-align: middle; background: var(--neel); }
+i.long { width: 1.5rem; height: 5px; }
+i.short { width: 7px; height: 7px; border-radius: 50%; }
+
+.note { color: var(--neel-soft); }
+.note a { color: var(--neel); }
+.nearest > li { padding-block: .2rem; }
+.nearest ul { padding-inline-start: 1.5rem; }
+.legend { margin-top: 1.5rem; color: var(--neel-soft); }
+.legend i:nth-of-type(2) { margin-inline-start: 1.5rem; }
+.alert { padding: .2rem 1.25rem .7rem; border-inline-start: 6px solid var(--anar); font-size: 1.3rem; }
+.bahr.none { color: var(--anar); font-size: 1.3rem; }
+
+/* Lists */
+.count { color: var(--neel-soft); font-size: 1rem; }
+.up { padding-top: .5rem; color: var(--neel-soft); }
+.meters li, .poems li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 2rem; border-top: 1px solid var(--rakh); }
+.meters a, .poems a { text-decoration-color: transparent; }
+.meters a:hover, .poems a:hover { text-decoration-color: var(--neel); }
+.poems a { font-size: 1.25rem; }
+.of { color: var(--neel-soft); }
+.books a { font-size: 1.7rem; }
+.section > summary { cursor: pointer; padding-block: .4rem; }
+.section > summary h2 { display: inline; }
+.kinds, .pager { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 2rem; padding-block: .5rem 1rem; }
+.kinds a[aria-current] { text-decoration-color: var(--zafran); }
+.wait { color: var(--neel-soft); }
+
+.arkan { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 1rem 1.5rem; }
+.arkan li { padding: .2rem 1.6rem .6rem; font-size: 1.5rem; text-align: center; }
+.arkan .marks { display: flex; justify-content: center; align-items: center; gap: .4rem; height: 1.6rem; }
+.zihafat { display: flex; flex-wrap: wrap; gap: 0 2rem; font-size: 1.25rem; }
+
+/* Statistics: one colour per engine, a neutral one where there is one series */
+.sheet section { padding-top: 1.8rem; }
+h3 { margin: .8rem 0 0; font-size: 1.2rem; font-weight: normal; }
+.stats { width: 100%; border-collapse: collapse; }
+.stats th { font-weight: normal; text-align: start; padding-inline-end: 1.5rem; }
+.stats tr { border-top: 1px solid var(--rakh); }
+.stats .plot { width: 45%; }
+.stats .plot.narrow { width: 25%; }
+.stats .figure { white-space: nowrap; padding-inline-start: 1rem; }
+.stats a, .words-cloud a { text-decoration-color: var(--firozi); }
+.pairs tr:not(.first) { border-top: 0; }
+.pairs td { line-height: 1.7; }
+.meters-by-book .plot { width: 20%; }
+.plain .figure { text-align: start; }
+.bar { display: block; width: 100%; height: 14px; }
+.bar.now { fill: #3a55b8; }
+.bar.old { fill: #b87d00; }
+.bar.one { fill: var(--neel-soft); }
+.key i { display: inline-block; width: 1.4rem; height: 14px; border-radius: 3px; vertical-align: middle; }
+.key .now { background: #3a55b8; }
+.key .old { background: #b87d00; }
+.legend.key { margin-top: 0; }
+.words-cloud { display: flex; flex-wrap: wrap; gap: .2rem 2rem; font-size: 1.25rem; }
+.compared .of { text-align: end; }
+
+@media (max-width: 40rem) {
+  .stats .plot { width: 30%; }
+  .meters-by-book .plot { width: 14%; }
+  .stats th { padding-inline-end: .6rem; }
+  .stats .figure { padding-inline-start: .5rem; }
+  body { font-size: 1rem; }
+  .misra { font-size: 1.25rem; }
+  .scan textarea { font-size: 1.3rem; padding-inline: .75rem; }
+  .taqti .words td { font-size: 1.05rem; padding-inline: .3rem; }
+  .taqti td { padding-inline: .15rem; }
+  .taqti .feet td { font-size: .95rem; }
+  i.long { width: 1rem; }
+}

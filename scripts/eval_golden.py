@@ -14,8 +14,11 @@ Metrics:
   * ms/line                    — mean / median / p95 engine time from the
                                  baseline (cold engine, per-line instance)
 
-With ``--engine v2`` the v2 engine scans the verified lines (and the baseline
-corpus, unless ``--no-corpus``) and is compared by meter slug, because the v2
+With ``--engine v2`` the v2 engine scans the verified lines and, unless
+``--no-corpus``, two larger sets: the golden dataset
+``tests/golden/pritchett.jsonl`` (Ghalib and Mir, with the meter Frances
+Pritchett gives each ghazal; scored by line and by ghazal) and the baseline
+corpus.  Results are compared by meter slug, because the v2
 registry unifies meters that legacy listed under several names.
 
 Usage:
@@ -33,12 +36,15 @@ import time
 from pathlib import Path
 from typing import Any
 
+from aruuz.adapters.bootstrap import Services, build_services
+from aruuz.adapters.golden import Outcome, load_golden, score, summarise
 from aruuz.core import ScanResult, ScoringConfig
 from aruuz.scansion.compose import build_stack
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BASELINE = PROJECT_ROOT / "tests" / "golden" / "baseline.jsonl"
 VERIFIED = PROJECT_ROOT / "tests" / "golden" / "verified.jsonl"
+PRITCHETT = PROJECT_ROOT / "tests" / "golden" / "pritchett.jsonl"
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -224,6 +230,47 @@ def evaluate_v2(
     }
 
 
+def evaluate_sourced(services: Services, path: Path) -> dict[str, Any]:
+    """Score the Pritchett set, exactly as the web page about it does."""
+    records = [r for ghazal in score(services, load_golden(path, services)) for r in ghazal]
+    found = summarise(records)
+    return {
+        "line_alone": ratio(found.right, found.lines),
+        "line_candidate": ratio(found.offered, found.lines),
+        "whole_ghazal": ratio(found.right_in_ghazal, found.lines),
+        "no_meter": found.outcomes[Outcome.NONE],
+        "wrong_meter": found.outcomes[Outcome.WRONG],
+        "by_meter": [
+            {"meter": m.meter.name_urdu, **ratio(m.right, m.lines)} for m in found.meters
+        ],
+        "misses": [
+            {
+                "ghazal": f"{r.line.poet}|{r.line.ghazal}",
+                "line": r.line.number,
+                "raw": r.line.text,
+                "got": r.current.slug if r.current else None,
+                "expected": sorted(m.slug for m in r.line.expected),
+            }
+            for r in records
+            if r.outcome is not Outcome.RIGHT
+        ],
+    }
+
+
+def print_sourced(report: dict[str, Any]) -> None:
+    def line(label: str, value: dict[str, Any]) -> None:
+        print(f"{label:<34}{value['ok']}/{value['total']} ({value['pct']:.1f}%)")
+
+    print("== Pritchett set (Ghalib and Mir) ==")
+    line("line alone, dominant:", report["line_alone"])
+    line("line alone, candidate:", report["line_candidate"])
+    line("whole ghazal, dominant:", report["whole_ghazal"])
+    print(f"{'line alone, misses:':<34}{report['no_meter']} without a meter,"
+          f" {report['wrong_meter']} with another meter")
+    for each in report["by_meter"]:
+        print(f"  {each['ok']:>5}/{each['total']:<5} {each['pct']:5.1f}%  {each['meter']}")
+
+
 def print_v2(report: dict[str, Any], legacy: dict[str, Any]) -> None:
     def line(label: str, value: dict[str, Any], note: str = "") -> None:
         print(f"{label:<34}{value['ok']}/{value['total']} ({value['pct']:.1f}%){note}")
@@ -268,7 +315,7 @@ def main() -> None:
     )
     ap.add_argument("--engine", choices=("legacy", "v2"), default="legacy")
     ap.add_argument(
-        "--no-corpus", action="store_true", help="v2 only: skip the baseline corpus"
+        "--no-corpus", action="store_true", help="v2 only: verified lines alone"
     )
     args = ap.parse_args()
 
@@ -281,10 +328,16 @@ def main() -> None:
     if args.engine == "v2":
         corpus = [] if args.no_corpus else baseline_rows
         v2 = evaluate_v2(V2Engine(), entries, corpus)
+        sourced = PRITCHETT.is_file() and not args.no_corpus
+        if sourced:
+            services = build_services(PROJECT_ROOT / "data")
+            v2["pritchett"] = evaluate_sourced(services, PRITCHETT)
         if args.json:
             print(json.dumps(v2, ensure_ascii=False, indent=2))
         else:
             print_v2(v2, evaluate(baseline, entries) if baseline else {})
+            if sourced:
+                print_sourced(v2["pritchett"])
         if entries and v2["meter_accuracy_dominant"]["pct"] / 100.0 < args.fail_under:
             raise SystemExit(1)
         return

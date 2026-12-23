@@ -5,8 +5,9 @@ description: The golden evaluation loop for aruuz-nigar v2 — exporting the leg
 
 # Golden evaluation loop
 
-The only source of truth for "correctness" is `tests/golden/verified.jsonl`
-(hand-audited). Everything else is a regression signal.
+The truth for "correctness" is `tests/golden/pritchett.jsonl` (the golden
+dataset, locked) and `tests/golden/verified.jsonl` (hand-audited). The legacy
+baseline is only a regression signal.
 
 ## The loop
 
@@ -20,7 +21,7 @@ uv run python scripts/eval_golden.py
 uv run python scripts/eval_golden.py --json      # machine-readable
 uv run python scripts/eval_golden.py --fail-under 0.9
 
-# 3. Evaluate the v2 engine (scans live, ~20 s; --no-corpus for golden only).
+# 3. Evaluate the v2 engine (scans live, ~20 s; --no-corpus for verified only).
 uv run python scripts/eval_golden.py --engine v2
 ```
 
@@ -36,6 +37,10 @@ uv run python scripts/eval_golden.py --engine v2
   `expected_feet` (optional), `status` (`candidate` → `verified`), `note`.
   Only `verified` entries count toward accuracy; `candidate` entries are
   reported separately as pending.
+* `tests/golden/pritchett.jsonl` — **locked**; same schema, `status` is
+  `sourced`. The meter is Pritchett's; the Urdu spelling, and which form of a
+  meter a line uses, were derived by a script (see each `note`). Scored with
+  `--engine v2`, by line and by whole ghazal.
 * `key` formats: `corpus|<corpus_id>|<xml_id>|<line_n>` (corpus rows) and
   `golden|<idx>` (golden-set rows, scanned from verified.jsonl itself).
 

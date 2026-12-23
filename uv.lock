@@ -67,36 +67,43 @@ mcp = [
 web = [
     { name = "fastapi" },
     { name = "jinja2" },
+    { name = "pydantic" },
+    { name = "python-multipart" },
+    { name = "pyyaml" },
     { name = "typer" },
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "pydantic" },
+    { name = "aruuz-nigar", extra = ["web"] },
+    { name = "httpx2" },
     { name = "pyright" },
     { name = "pytest" },
-    { name = "pyyaml" },
     { name = "ruff" },
     { name = "types-pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "aruuz-nigar", extras = ["data"], marker = "extra == 'web'" },
     { name = "fastapi", marker = "extra == 'web'" },
     { name = "fastmcp", marker = "extra == 'mcp'" },
     { name = "jinja2", marker = "extra == 'web'" },
     { name = "pydantic", marker = "extra == 'data'", specifier = ">=2" },
+    { name = "python-multipart", marker = "extra == 'web'" },
     { name = "pyyaml", marker = "extra == 'data'" },
     { name = "typer", marker = "extra == 'web'" },
+    { name = "uvicorn", marker = "extra == 'web'" },
 ]
 provides-extras = ["data", "web", "mcp"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pydantic", specifier = ">=2" },
+    { name = "aruuz-nigar", extras = ["web"] },
+    { name = "httpx2" },
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8" },
-    { name = "pyyaml" },
     { name = "ruff", specifier = ">=0.5" },
     { name = "types-pyyaml" },
 ]

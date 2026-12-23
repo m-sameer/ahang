@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ meter.name_urdu }}{% endblock %}
+{% block main %}
+<div class="sheet">
+  <h1>{{ meter.name_urdu }}</h1>
+  <ol class="arkan">
+    {% for name in meter.feet %}
+    <li class="{{ loop.cycle('odd', 'even') }}"><span class="marks" aria-hidden="true">{{ m.marks(terms.rukn_weights[name]) }}</span>{{ terms.rukn_names[name] }}</li>
+    {% endfor %}
+  </ol>
+  <h2>زحافات</h2>
+  {% if meter.lineage %}
+  <ul class="zihafat">
+    {% for name in meter.lineage | map(attribute="zihafat") | unique %}<li>{{ terms.zihaf_names[name] }}</li>{% endfor %}
+  </ul>
+  {% else %}
+  <p>اس بحر میں کوئی زحاف درج نہیں۔</p>
+  {% endif %}
+  <p class="legend"><i class="long"></i> بلند ہجا <i class="short"></i> کوتاہ ہجا</p>
+</div>
+{% endblock %}

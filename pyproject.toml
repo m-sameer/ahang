@@ -11,17 +11,27 @@ dependencies = []
 # Phase 2 (data): YAML meter declarations + schema validation at load (never in core)
 data = ["pydantic>=2", "pyyaml"]
 # Phase 3 (adapters): thin FastAPI/HTMX web layer + Typer CLI
-web = ["fastapi", "jinja2", "typer"]
+web = [
+    "aruuz-nigar[data]",
+    "fastapi",
+    "jinja2",
+    "python-multipart",
+    "typer",
+    "uvicorn",
+]
 # Phase 4 (MCP): in-process FastMCP server (stdio + SSE)
 mcp = ["fastmcp"]
 
+[project.scripts]
+aruuz = "aruuz.adapters.cli:main"
+
 [dependency-groups]
 dev = [
+    "aruuz-nigar[web]",
+    "httpx2",
     "pytest>=8",
     "ruff>=0.5",
     "pyright>=1.1.390",
-    "pydantic>=2",
-    "pyyaml",
     "types-pyyaml",
 ]
 

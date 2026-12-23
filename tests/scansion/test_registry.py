@@ -78,8 +78,17 @@ def test_every_regular_meter_is_reachable_by_legacy_id(registry: YamlMeterRegist
         shatr = len(weights(code.split("+")[0])) if "+" in code else None
         assert form.shatr_break == shatr
         # a unified meter keeps the usage flag of its main form; Khafīf's was mixed
-        if meter.legacy_id == int(ident) and int(ident) != 92:
+        # and id 31 gives way to its twin, see the test below
+        if meter.legacy_id == int(ident) and int(ident) not in (31, 92):
             assert meter.usage == int(usage)
+
+
+def test_mudari_wins_over_ramal_with_the_same_pattern(registry: YamlMeterRegistry) -> None:
+    meters = {m.slug: m for m in registry.meters()}
+    ramal = meters["ramal_musamman_mashkul_musakkan"]
+    mudari = meters["mudari_musamman_akhrab"]
+    assert ramal.pattern == mudari.pattern
+    assert (ramal.usage, mudari.usage) == (0, 1)
 
 
 def test_rubai_meters_cover_the_classical_24(registry: YamlMeterRegistry) -> None:

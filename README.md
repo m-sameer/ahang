@@ -7,7 +7,7 @@ This is a rewrite of the legacy `aruuz-nigar` engine (kept read-only at
 `../aruuz-nigar`). The behavioral contract of the legacy engine is frozen in
 [`docs/LEGACY_SPEC.md`](docs/LEGACY_SPEC.md).
 
-## Status: Phase 2 (scansion)
+## Status: Phase 3 (web app and command line)
 
 - `src/aruuz/core/` — frozen models, protocols, `ScoringConfig` (locked)
 - `docs/LEGACY_SPEC.md` — full legacy behavior spec
@@ -30,8 +30,22 @@ result = engine.scan("کون جیتا ہے تری زلف کے سر ہونے تک
 print(result.dominant.meter.name_urdu)
 ```
 
-Later phases add the rhyme engine and thin adapters (FastAPI/HTMX, FastMCP,
-Typer). See `AGENTS.md` for the phase plan and invariants.
+- `src/aruuz/adapters/` — the `aruuz` command, a JSON API and the Urdu web pages
+
+```sh
+uv run python scripts/fetch_corpus.py   # once: Ghalib and Iqbal, for the corpus pages
+uv run aruuz serve                      # http://127.0.0.1:8000, this computer only
+uv run aruuz scan "کون جیتا ہے تری زلف کے سر ہونے تک"
+uv run aruuz poem ghazal.txt --json
+```
+
+JSON API: `POST /api/scan {"line"}`, `POST /api/poem {"text"}`,
+`GET /api/meters`, `GET /api/meters/{slug}`.
+
+The pages ship HTMX (0BSD) and the Gulzar font (OFL); both licenses are in
+`src/aruuz/adapters/web/static/vendor/`.
+
+Phase 4 adds the rhyme engine and the MCP server. See `AGENTS.md` for the phase plan and invariants.
 
 ## Getting started
 

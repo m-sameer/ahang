@@ -49,9 +49,19 @@ def test_word_weights(word: str, code: str) -> None:
         ("عمر", "عُمْر", "", "=-"),
         ("غزل", "غَزَل", "عربی", "-="),
         ("اجالا", "اُجا + لا", "", "-=x"),  # indigenous final vowel: flexible
-        ("دنیا", "دُن + یا", "عربی", "x="),  # Arabic final vowel stays long
+        ("دنیا", "دُن + یا", "عربی", "=="),  # Arabic final vowel stays long
+        ("جلوہ", "جَل + وَہ", "عربی", "=x"),  # a closed syllable is always long
+        ("پردہ", "پَر + دَہ", "فارسی", "=x"),
+        ("کعبہ", "کَع + بَہ", "عربی", "=x"),  # silent he, after zabar: flexible
+        ("مشابہ", "مُشا + بِہ", "عربی", "-=="),  # he pronounced: long
+        ("توجہ", "تَوَج + جُہ", "عربی", "-=="),
+        ("نالہ", "نا + لَہ", "فارسی", "=x"),  # only a final vowel can shorten
+        ("اندھیرے", "اَن + دھے + رے", "سنسکرت", "x=x"),  # the noon may only nasalize
+        ("اندر", "اَن + دَر", "سنسکرت", "=="),
+        ("بندہ", "بَن + دَہ", "فارسی", "=x"),
         ("کا", "کا", "", "x"),
-        ("قافیہ", "قا + فِیَہ", "فارسی", "x-x"),
+        ("قافیہ", "قا + فِیَہ", "فارسی", "=-x"),
+        ("آئینہ خانہ", "آ + ای + نَہ + خا + نَہ", "فارسی", "==x=x"),  # an inner silent he
     ],
 )
 def test_dictionary_weights(word: str, taqti: str, language: str, code: str) -> None:

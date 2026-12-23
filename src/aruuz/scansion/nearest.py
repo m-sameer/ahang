@@ -14,6 +14,7 @@ from math import inf
 
 from aruuz.core import (
     WEIGHT_FLEX,
+    WEIGHT_LONG,
     Divergence,
     DivergenceKind,
     LicenseUsed,
@@ -158,7 +159,7 @@ class NearestMeters:
         distance: float,
         config: ScoringConfig,
     ) -> MeterCandidate:
-        divergences, broken, licenses = _align(lattice, sequence, form, config)
+        divergences, broken, licenses, word_weights = _align(lattice, sequence, form, config)
         meter = self._registry.by_slug(form.slug)
         matched = len(form.feet) - len(broken)
         return MeterCandidate(
@@ -172,13 +173,16 @@ class NearestMeters:
             total_feet=len(form.feet),
             divergences=divergences,
             licenses=licenses,
+            word_weights=word_weights,
         )
 
 
 def _align(
     lattice: _Lattice, sequence: tuple[int, ...], form: MeterForm, config: ScoringConfig
-) -> tuple[tuple[Divergence, ...], set[int], tuple[LicenseUsed, ...]]:
-    """Trace the cheapest alignment: divergences, broken feet, licenses."""
+) -> tuple[
+    tuple[Divergence, ...], set[int], tuple[LicenseUsed, ...], tuple[tuple[int, ...], ...]
+]:
+    """Trace the cheapest alignment: divergences, broken feet, licenses, word weights."""
     rows = [_first_row(lattice, config)]
     for weight in sequence:
         rows.append(_next_row(lattice, rows[-1], weight, config))
@@ -216,6 +220,7 @@ def _align(
 
     divergences: list[Divergence] = []
     broken: set[int] = set()
+    words: list[list[int]] = [[] for _ in used]
     index = 0  # into the weights the line actually has
     for kind, expected, actual, word_index, meter_at in reversed(found):
         if kind is not None:
@@ -224,9 +229,12 @@ def _align(
             )
             broken.add(_foot_at(form, max(meter_at - 1, 0)))
         if kind is not DivergenceKind.MISSING_SYLLABLE:
+            # A flexible syllable counts as what the meter wants, and as long
+            # where the meter has no syllable to compare it with.
+            words[word_index].append(actual or expected or WEIGHT_LONG)
             index += 1
     licenses = tuple(u for part in reversed(used) for u in part)
-    return tuple(divergences), broken, licenses
+    return tuple(divergences), broken, licenses, tuple(map(tuple, words))
 
 
 _NOTES = {

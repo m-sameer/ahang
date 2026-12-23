@@ -20,5 +20,8 @@ dist/
 *.log
 logs/
 
+# Downloaded by scripts/fetch_corpus.py
+data/corpus/
+
 # Pages cached by prichett_golden.py
 .pritchett_cache/

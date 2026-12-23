@@ -10,7 +10,7 @@ from typing import Final
 
 from aruuz.core.models import CharSpan, NormalizedLine, WordToken
 
-from .letters import DIACRITICS, VOWELS
+from .letters import ALIF_MADD, DIACRITICS, DO_CHASHMI_HE, VOWELS
 
 _STRIPPED: Final = frozenset(
     ",\"*'-۔،?!ؔ؟‘()؛;\u200b\u200c\u200d\ufeff.ؒ؎=ؑؓ\ufdfd\ufdfa:’"
@@ -18,7 +18,6 @@ _STRIPPED: Final = frozenset(
 )
 _NASALS: Final = frozenset("نں")
 _STOPS: Final = frozenset("کگتدپبچج")
-_DO_CHASHMI_HE: Final = "ھ"
 _VARIANTS: Final = (
     ("ا\u0653", "آ"),
     ("\u06c2", "ہ\u0654"),
@@ -35,10 +34,14 @@ def _split_nasal_coda(word: _Chars) -> list[_Chars]:
     for i in range(1, len(text) - 2):
         if text[i] not in _NASALS or text[i + 1] not in _STOPS or text[i - 1] not in VOWELS:
             continue
-        cut = i + 3 if text[i + 2] == _DO_CHASHMI_HE else i + 2  # an aspirate is one consonant
+        if i == 1 and text[0] != ALIF_MADD:
+            continue  # an opening alif only carries a short vowel (انجمن)
+        cut = i + 3 if text[i + 2] == DO_CHASHMI_HE else i + 2  # an aspirate is one consonant
         rest = text[cut:]
         if all(c in DIACRITICS for c in rest):
             continue  # nothing, or only an izafat mark, follows (C-15)
+        if sum(c not in DIACRITICS for c in rest) == 1 and rest[0] not in VOWELS:
+            continue  # one consonant is no syllable of its own (آنگن)
         if rest[0] not in VOWELS:  # otherwise the stop opens the next syllable
             return [word[:cut], word[cut:]]
     return [word]

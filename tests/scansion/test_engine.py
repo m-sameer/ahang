@@ -10,6 +10,9 @@ from typing import Any
 import pytest
 
 from aruuz.core import (
+    WEIGHT_FLEX,
+    WEIGHT_LONG,
+    WEIGHT_SHORT,
     DivergenceKind,
     LicenseKind,
     MeterCategory,
@@ -19,6 +22,7 @@ from aruuz.core import (
     ScoringConfig,
 )
 from aruuz.scansion.compose import ScansionStack, build_stack
+from aruuz.scansion.taqti import split_feet
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 CONFIG = ScoringConfig()
@@ -205,3 +209,45 @@ def test_categories_reachable(stack: ScansionStack, golden: list[dict[str, Any]]
         d.meter.category for e in golden if (d := scan(stack, e["raw"]).dominant) is not None
     }
     assert found == set(MeterCategory)
+
+
+# --- weights of each word ----------------------------------------------------
+
+
+def test_word_weights_spell_out_the_matched_meter(
+    stack: ScansionStack, golden: list[dict[str, Any]]
+) -> None:
+    for entry in golden:
+        result = scan(stack, entry["raw"])
+        for candidate in result.candidates:
+            assert len(candidate.word_weights) == len(result.line.words)
+            if candidate.divergences:
+                continue
+            line = [w for word in candidate.word_weights for w in word]
+            assert WEIGHT_FLEX not in line
+            feet = split_feet(candidate, stack.registry.rukn_weights)
+            assert [w for foot in feet for w in foot] == line, entry["raw"]
+
+
+def test_word_weights_show_the_reading_that_was_used(stack: ScansionStack) -> None:
+    result = scan(stack, AAH)
+    assert result.dominant is not None
+    by_word = dict(
+        zip([w.surface for w in result.line.words], result.dominant.word_weights, strict=True)
+    )
+    assert by_word["آہ"] == (WEIGHT_LONG, WEIGHT_SHORT)
+    assert by_word["چاہیے"] == (WEIGHT_LONG, WEIGHT_SHORT, WEIGHT_SHORT)
+
+
+def test_word_weights_of_a_near_miss_agree_with_its_divergences(stack: ScansionStack) -> None:
+    result = scan(stack, NEAR_MISS)
+    assert result.dominant is None
+    for candidate in result.candidates:
+        words = candidate.word_weights
+        assert len(words) == len(result.line.words)
+        line = [(w, i) for i, word in enumerate(words) for w in word]
+        assert WEIGHT_FLEX not in [w for w, _ in line]
+        for d in candidate.divergences:
+            if d.kind is not DivergenceKind.MISSING_SYLLABLE:
+                weight, word = line[d.position]
+                assert (word, weight) == (d.word_index, d.actual or weight)
