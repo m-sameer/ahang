@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# uv
+uv.lock
+
+# Typecheck
+.pyright/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local artifacts (keep golden JSONL in version control, not these)
+*.log
+logs/

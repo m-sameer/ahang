@@ -1,0 +1,53 @@
+[project]
+name = "aruuz-nigar"
+version = "0.2.0"
+description = "Classical Perso-Urdu prosody (ilm-e-aruz) and rhyme (ilm-e-qafiya) — clean-sheet v2"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Aruuz Team" }]
+dependencies = []
+
+[project.optional-dependencies]
+# Phase 3 (adapters): thin FastAPI/HTMX web layer + Typer CLI
+web = ["fastapi", "jinja2", "typer"]
+# Phase 4 (MCP): in-process FastMCP server (stdio + SSE)
+mcp = ["fastmcp"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.5",
+    "pyright>=1.1.390",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aruuz"]
+
+# ---------------------------------------------------------------------------
+# Lint / typecheck / test configuration
+# Gates (must all pass at every milestone):
+#   uv run ruff check .
+#   uv run pyright
+#   uv run pytest
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["tests/golden"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+include = ["src", "scripts", "tests"]
+extraPaths = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
