@@ -215,7 +215,7 @@ class TrieMeterMatcher:
         if not readings:
             return None
         options = word_options(line, readings, self._rules)
-        return next(iter(self._nearest.rank(options, config, target.whole)), None)
+        return next(iter(self._nearest.rank(options, config, target.whole, drafting=True)), None)
 
     def _candidate(self, match: _Match, rank: int, config: ScoringConfig) -> MeterCandidate:
         return MeterCandidate(

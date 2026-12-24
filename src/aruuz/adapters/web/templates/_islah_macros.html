@@ -1,0 +1,32 @@
+{# What a line looks like folded: its words, red where they leave the meter, and how it stands. #}
+{% macro state(number, each, oob=false) %}
+<span class="state" id="misra-{{ number }}-hal"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <span class="misra">
+    {%- if each and each.comparison -%}
+    {%- for c in each.comparison.words %}{% if c.marked %}<mark>{{ c.text }}</mark>{% else %}{{ c.text }}{% endif %} {% endfor -%}
+    {%- elif each %}{{ each.text }}{% else %}…{% endif -%}
+  </span>
+  {% if each and each.fits %}<span class="flag fits">وزن میں ہے</span>
+  {% elif each and each.comparison %}<span class="flag">وزن سے باہر</span>{% endif %}
+</span>
+{% endmacro %}
+
+{% macro sign(weight, blank, said) %}<span aria-hidden="true">{{ blank if weight is none else "=" if weight == 2 else "-" }}</span><span class="unseen">{{ said if weight is none else labels.weight(weight) }}</span>{% endmacro %}
+
+{% macro body(each, message="") %}
+{% if message %}<p class="note">{{ message }}</p>
+{% elif not each.comparison %}<p class="note">اس سطر میں کوئی اردو لفظ نہیں۔</p>
+{% else %}
+{% set c = each.comparison %}
+<div class="scroll" tabindex="0" role="group" aria-label="تقطیع اور بحر کا موازنہ">
+<table class="compare">
+  <tr class="words"><th scope="row">الفاظ</th>{% for w in c.words %}<td colspan="{{ w.width }}">{% if w.marked %}<mark>{{ w.text }}</mark>{% else %}{{ w.text }}{% endif %}</td>{% endfor %}</tr>
+  <tr class="weights taqti"><th scope="row">تقطیع</th>{% for x in c.columns %}<td{% if x.differs %} class="off"{% endif %}>{{ sign(x.taqti, "؟", "ہجا کم ہے") }}</td>{% endfor %}</tr>
+  <tr class="weights wazn"><th scope="row">بحر</th>{% for x in c.columns %}<td class="{{ 'off' if x.differs else 'even' if x.foot % 2 else 'odd' }}">{{ sign(x.wazn, "×", "ہجا زائد ہے") }}</td>{% endfor %}</tr>
+  <tr class="feet"><th scope="row">ارکان</th>{% for f in c.feet %}<td colspan="{{ f.width }}" class="{{ 'even' if f.foot % 2 else 'odd' }}">{{ f.text }}</td>{% endfor %}</tr>
+</table>
+</div>
+{% if not each.fits and not c.differs %}<p class="note">ہجے پورے ہیں، مگر مصرع بحر کے درمیانی وقفے پر نہیں ٹھہرتا۔</p>{% endif %}
+{% if each.izafats %}<p class="note">وزن میں ہے، بشرطیکہ {% for w in each.izafats %}«{{ w }}»{% if not loop.last %} اور {% endif %}{% endfor %} پر اضافت پڑھی جائے۔</p>{% endif %}
+{% endif %}
+{% endmacro %}

@@ -33,9 +33,11 @@ print(result.dominant.meter.name_urdu)
 - `src/aruuz/rhyme/` — radif, qafiya words, harf-e-rawi and the letters around
   it, faults (ita, shaygan, sinad, iqwa, ikfa, ghulu) and notes; its endings,
   thresholds and same-sound letters are in `data/qafiya.yaml`
-- `src/aruuz/islah/` — small repairs for a line that leaves its meter: another
-  form of a word, an izafat, a small word dropped, words moved. They are checked
-  for meter, never for sense; its word lists are in `data/islah.yaml`
+- `src/aruuz/islah/` — a poet's draft held against its meter. The page `/islah`
+  shows the weights of each line over those of the meter, checks a line again as it
+  is edited, and suggests nothing. The CLI, API and MCP tool also offer small
+  repairs (another form of a word, an izafat, a small word dropped), checked for
+  meter, never for sense; their word lists are in `data/islah.yaml`
 - `src/aruuz/adapters/` — the `ahang` command, a JSON API, the Urdu web pages and
   the MCP server
 

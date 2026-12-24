@@ -301,7 +301,6 @@ def _damaged(
         r.text
         for r in repairs(text, lexicon, data)
         if r.kind is kind and (kind is not RepairKind.IZAFAT or len(r.after) < len(r.before))
-        and r.size <= 1
     ]
     return pick.choice(changes) if changes else None
 
@@ -316,7 +315,7 @@ def evaluate_islah(services: Services, path: Path, wanted: int = 200) -> dict[st
         x
         for x in load_golden(path, services)
         if x.expected[0].category is MeterCategory.REGULAR
-        and services.islah([x.text], x.expected[0].slug).lines[0].fits
+        and services.islah([x.text], x.expected[0].slug, False).lines[0].fits
     ]
     pick.shuffle(pool)
     report: dict[str, Any] = {}
@@ -329,7 +328,7 @@ def evaluate_islah(services: Services, path: Path, wanted: int = 200) -> dict[st
             if broken is None:
                 continue
             start = time.perf_counter()
-            (review,) = services.islah([broken], line.expected[0].slug).lines
+            (review,) = services.islah([broken], line.expected[0].slug, True).lines
             if review.fits and not review.suggestions:
                 continue  # still in the meter as it stands
             times.append((time.perf_counter() - start) * 1000)

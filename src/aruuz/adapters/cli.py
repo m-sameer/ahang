@@ -209,9 +209,10 @@ def islah(
 
 def _show_islah(review: Review, terms: Terms) -> None:
     if review.meter is None:
-        typer.echo("No line has a meter; name the one you mean with --meter.\n")
+        typer.echo("No line is near a meter; name the one you mean with --meter.\n")
     else:
-        typer.echo(f"Meter: {review.meter.name_urdu}  [{review.meter.slug}]\n")
+        which = "Nearest meter" if review.is_nearest else "Meter"
+        typer.echo(f"{which}: {review.meter.name_urdu}  [{review.meter.slug}]\n")
         if not review.repairable:
             typer.echo("This meter accepts too much for repairs to mean anything.\n")
     for line in review.lines:

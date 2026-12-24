@@ -67,6 +67,5 @@ izafat_words: [
     وصل, ہجران, ہنر, یاران, یوسف
   ]
 
-# Words that lean on the one before or after them, and move only with it.
+# Words that lean on the one before them, and so take no izafat.
 lean_back: [کا, کے, کی, کو, سے, میں, پر, پہ, نے, تک, تلک, ہی, بھی, تو, سا, سی]
-lean_forward: [نہ, مت, ہر, اے, بے, بہ, در]

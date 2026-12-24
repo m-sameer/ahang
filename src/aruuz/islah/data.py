@@ -29,7 +29,6 @@ class IslahData(_Strict):
     izafat_languages: frozenset[str]
     izafat_words: frozenset[str]  # whatever the dictionary says of them
     lean_back: frozenset[str]
-    lean_forward: frozenset[str]
 
     @cached_property
     def other_forms(self) -> Mapping[str, tuple[str, ...]]:

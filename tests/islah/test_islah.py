@@ -72,6 +72,7 @@ def test_a_line_that_needs_an_unwritten_izafat_stands_but_is_told(engine: IslahE
     naqsh, kaghaz = "نقش فریادی ہے کس کی شوخیِ تحریر کا", "کاغذی ہے پیرہن ہر پیکرِ تصویر کا"
     found = third(engine.review([naqsh, kaghaz, kaghaz.replace("پیکرِ", "پیکر")], CONFIG))
     assert found.fits
+    assert found.unwritten == (4,)
     assert [(s.kind, s.text) for s in found.suggestions] == [(RepairKind.IZAFAT, kaghaz)]
 
 
@@ -83,16 +84,6 @@ def test_the_sign_of_an_izafat_suits_the_last_letter() -> None:
 def test_an_izafat_joins_only_persian_and_arabic_words(engine: IslahEngine) -> None:
     for kind, text in repairs(engine, "کون جیتا ہے گھر آنگن کے سر ہونے تک"):
         assert kind is not RepairKind.IZAFAT, text
-
-
-def test_a_word_out_of_place(engine: IslahEngine) -> None:
-    broken = "تری کون جیتا ہے زلف کے سر ہونے تک"
-    assert (RepairKind.MOVE, KAUN) in repairs(engine, broken)
-
-
-def test_what_belongs_together_moves_together(engine: IslahEngine) -> None:
-    for kind, text in repairs(engine, "ہے کون جیتا تری زلف کے سر ہونے تک"):
-        assert kind is not RepairKind.MOVE or "زلف کے" in text
 
 
 def test_the_last_word_carries_the_rhyme_and_stays(engine: IslahEngine) -> None:
@@ -130,13 +121,6 @@ def test_the_poet_may_name_the_meter(engine: IslahEngine) -> None:
     assert review.lines[0].suggestions[0].text == AAH
     with pytest.raises(KeyError):
         engine.review([AAH], CONFIG, "no-such-meter")
-
-
-def test_without_a_meter_there_is_nothing_to_aim_at(engine: IslahEngine) -> None:
-    review = engine.review(["کون جیتا ہے تری زلف"], CONFIG)
-    if review.meter is None:
-        assert not any(line.suggestions for line in review.lines)
-        assert review.lines[0].result.candidates
 
 
 def test_free_count_meters_get_no_suggestions(engine: IslahEngine) -> None:
@@ -179,3 +163,55 @@ def test_a_line_far_from_the_meter_is_not_searched(
     monkeypatch.setattr(engine, "_suggestions", lambda *_: pytest.fail("searched"))
     far = third(engine.review([AAH, KAUN, f"{KAUN} {KAUN}"], CONFIG))
     assert (far.fits, far.suggestions) == (False, ())
+
+
+def test_words_are_never_moved(engine: IslahEngine) -> None:
+    assert "move" not in {kind.value for kind in RepairKind}
+    for _, text in repairs(engine, "تری کون جیتا ہے زلف کے سر ہونے تک"):
+        assert text != KAUN
+
+
+def test_a_line_however_short_or_long_is_held_against_the_meter(engine: IslahEngine) -> None:
+    for line in ("کون", f"{KAUN} {KAUN}"):
+        found = third(engine.review([AAH, KAUN, line], CONFIG))
+        assert not found.fits
+        assert found.result.candidates[0].divergences
+
+
+def test_when_no_line_scans_the_nearest_meter_is_used(engine: IslahEngine) -> None:
+    cut = "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم"
+    review = engine.review([cut], CONFIG)
+    known = engine.review([f"{cut} نکلے"], CONFIG)
+    assert known.meter is not None
+    assert not known.is_nearest
+    assert review.is_nearest
+    assert review.meter is not None
+    assert review.meter.slug == "hazaj_musamman_mahzuf"
+
+
+def test_repairs_are_looked_for_only_if_asked(
+    engine: IslahEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(engine, "_suggestions", lambda *_: pytest.fail("searched"))
+    broken = AAH.replace("اک عمر", "اب اک عمر")
+    found = third(engine.review([AAH, KAUN, broken], CONFIG, suggest=False))
+    assert (found.fits, found.suggestions) == (False, ())
+
+
+def test_all_before_the_break_is_in_the_meter(engine: IslahEngine) -> None:
+    """Of the places that could be blamed, the last: a half-written line lacks its end."""
+    found = third(engine.review([AAH, KAUN, "کون جیتا ہے تری زلف کے سر"], CONFIG))
+    candidate = found.result.candidates[0]
+    own = sum(map(len, candidate.word_weights))
+    assert [d.position for d in candidate.divergences] == [own] * 3
+
+
+def test_a_line_that_does_not_fit_always_shows_where(engine: IslahEngine) -> None:
+    """The extra short a misra may end in is a short of its own, not a weakened vowel."""
+    line = "قاتل اگر رقیب ہے تو تم گواہ ہو"
+    slug = "mudari_musamman_akhrab_makfuf_mahzuf"
+    assert engine.review([line], CONFIG, slug).lines[0].fits
+    (found,) = engine.review([f"{line} ہو"], CONFIG, slug).lines
+    assert not found.fits
+    kinds = [d.kind for d in found.result.candidates[0].divergences]
+    assert kinds == [DivergenceKind.EXTRA_SYLLABLE]

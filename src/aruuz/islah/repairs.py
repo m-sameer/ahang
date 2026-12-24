@@ -33,19 +33,16 @@ class RepairKind(StrEnum):
     FORM = "form"  # another form of the same word (یہاں, یاں)
     IZAFAT = "izafat"  # an izafat written or taken away
     DROP = "drop"  # a small word taken out
-    MOVE = "move"  # words put in another place
 
 
 @dataclass(frozen=True)
 class Repair:
-    """``before`` became ``after``.  A word that is dropped leaves ``after``
-    empty; for one that moves it is the word it now follows, empty at the start."""
+    """``before`` became ``after``.  A word that is dropped leaves ``after`` empty."""
 
     kind: RepairKind
     text: str
     before: str
     after: str
-    size: int = 0  # how far words moved
 
 
 @dataclass(frozen=True)
@@ -95,7 +92,6 @@ def repairs(line: str, lexicon: Lexicon, data: IslahData) -> Iterator[Repair]:
     yield from _forms(pieces, data)
     yield from _izafats(pieces, lexicon, data)
     yield from _drops(pieces, data)
-    yield from _moves(pieces, data)
 
 
 def _replaced(pieces: Sequence[_Piece], i: int, word: str) -> str:
@@ -157,37 +153,3 @@ def _drops(pieces: Sequence[_Piece], data: IslahData) -> Iterator[Repair]:
     for i, piece in enumerate(pieces[:-1]):
         if piece.bare in data.spare and not piece.lead and not piece.trail:
             yield Repair(RepairKind.DROP, _join([*pieces[:i], *pieces[i + 1 :]]), piece.word, "")
-
-
-def _phrases(pieces: Sequence[_Piece], data: IslahData) -> list[list[_Piece]]:
-    """Words that only move together: دلِ ناداں, رنج و غم, زلف کے."""
-    found: list[list[_Piece]] = []
-    for piece in pieces:
-        last = found[-1][-1] if found else None
-        if last is not None and (
-            last.izafat
-            or _WAW in (last.bare, piece.bare)
-            or last.bare in data.lean_forward
-            or piece.bare in data.lean_back
-        ):
-            found[-1].append(piece)
-        else:
-            found.append([piece])
-    return found
-
-
-def _moves(pieces: Sequence[_Piece], data: IslahData) -> Iterator[Repair]:
-    *phrases, last = _phrases(pieces, data)
-    for i, phrase in enumerate(phrases):
-        rest = [*phrases[:i], *phrases[i + 1 :]]
-        for at in range(len(rest) + 1):
-            if at == i:
-                continue
-            order = [*rest[:at], phrase, *rest[at:], last]
-            yield Repair(
-                RepairKind.MOVE,
-                _join([p for each in order for p in each]),
-                " ".join(p.word for p in phrase),
-                rest[at - 1][-1].word if at else "",
-                abs(at - i),
-            )

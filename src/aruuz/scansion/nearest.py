@@ -15,6 +15,7 @@ from math import inf
 from aruuz.core import (
     WEIGHT_FLEX,
     WEIGHT_LONG,
+    WEIGHT_SHORT,
     Divergence,
     DivergenceKind,
     LicenseUsed,
@@ -42,6 +43,7 @@ class _Lattice:
 
     def __init__(self, options: Sequence[Sequence[Option]]) -> None:
         self.incoming: list[list[_Edge]] = [[]]
+        self.ends_short = False  # whether the line can end in a short of its own
         # Where words meet, by whether the next one is joined to the last by
         # its article; the plain boundary comes last, so it ends the line.
         boundary = {False: 0}
@@ -55,6 +57,9 @@ class _Lattice:
                     self.incoming.append([_Edge(at, weight, word, option)])
                     at = len(self.incoming) - 1
                 ends[option.joins_next].append(_Edge(at, None, word, option))
+            # A word without syllables leaves the ending to the one before it.
+            if any(option.weights for option in choices):
+                self.ends_short = any(o.weights[-1:] == (WEIGHT_SHORT,) for o in choices)
             boundary = {}
             for joining, edges in ends.items():
                 if edges:
@@ -121,9 +126,15 @@ class NearestMeters:
         options: Sequence[Sequence[Option]],
         config: ScoringConfig,
         root: TrieNode | None = None,
+        drafting: bool = False,
     ) -> list[MeterCandidate]:
         """The ``top_k`` nearest meters within ``max_edit_distance``, of all of
-        them or of those under ``root``."""
+        them or of those under ``root``.
+
+        ``drafting``: for a line still being written.  Of equal alignments the one
+        that breaks last is given, so that all before the break is in the meter; and,
+        as in the matcher, the extra short a line may end in must be a short of its
+        own, not a weakened vowel."""
         lattice = _Lattice(options)
         best: dict[str, tuple[float, tuple[int, ...], MeterForm]] = {}
         # Distances of the current top_k, worst first, to prune the search.
@@ -140,6 +151,8 @@ class NearestMeters:
             node, row, path = stack.pop()
             distance = row[-1]
             for ending in node.endings if distance <= limit() else ():
+                if drafting and ending.overlong_final and not lattice.ends_short:
+                    continue
                 slug = ending.form.slug
                 if slug not in best:
                     heapq.heappush(worst, -distance)
@@ -156,7 +169,7 @@ class NearestMeters:
         order = self._registry.order
         nearest = sorted(best.items(), key=lambda item: (item[1][0], order[item[0]]))
         candidates = [
-            self._candidate(lattice, sequence, form, distance, config)
+            self._candidate(lattice, sequence, form, distance, config, drafting)
             for _, (distance, sequence, form) in nearest[: config.top_k]
         ]
         candidates.sort(key=lambda c: -c.score)  # stable: nearest first on equal scores
@@ -169,8 +182,11 @@ class NearestMeters:
         form: MeterForm,
         distance: float,
         config: ScoringConfig,
+        late: bool,
     ) -> MeterCandidate:
-        divergences, broken, licenses, word_weights = _align(lattice, sequence, form, config)
+        divergences, broken, licenses, word_weights = _align(
+            lattice, sequence, form, config, late
+        )
         meter = self._registry.by_slug(form.slug)
         matched = len(form.feet) - len(broken)
         return MeterCandidate(
@@ -189,11 +205,17 @@ class NearestMeters:
 
 
 def _align(
-    lattice: _Lattice, sequence: tuple[int, ...], form: MeterForm, config: ScoringConfig
+    lattice: _Lattice,
+    sequence: tuple[int, ...],
+    form: MeterForm,
+    config: ScoringConfig,
+    late: bool,
 ) -> tuple[
     tuple[Divergence, ...], set[int], tuple[LicenseUsed, ...], tuple[tuple[int, ...], ...]
 ]:
-    """Trace the cheapest alignment: divergences, broken feet, licenses, word weights."""
+    """Trace the cheapest alignment: divergences, broken feet, licenses, word weights.
+
+    It is traced from the end; ``late`` takes a break there as soon as it can."""
     rows = [_first_row(lattice, config)]
     for weight in sequence:
         rows.append(_next_row(lattice, rows[-1], weight, config))
@@ -210,8 +232,10 @@ def _align(
             position, word = edge.source, edge.word
             continue
         edge = edges[0] if edges else None
-        if edge is not None and edge.weight is not None:
-            if at:
+        lacks = at > 0 and rows[at - 1][position] + config.missing_syllable_cost == here
+        if edge is not None and edge.weight is not None and not (late and lacks):
+            is_extra = rows[at][edge.source] + config.extra_syllable_cost == here
+            if at and not (late and is_extra):
                 expected = sequence[at - 1]
                 same = edge.weight in (expected, WEIGHT_FLEX)
                 step = 0.0 if same else config.mismatch_cost
@@ -220,7 +244,7 @@ def _align(
                     found.append((kind, expected, edge.weight, edge.word, at))
                     at, position = at - 1, edge.source
                     continue
-            if rows[at][edge.source] + config.extra_syllable_cost == here:
+            if is_extra:
                 found.append(
                     (DivergenceKind.EXTRA_SYLLABLE, WEIGHT_FLEX, edge.weight, edge.word, at)
                 )

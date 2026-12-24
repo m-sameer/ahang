@@ -12,6 +12,7 @@
   --firozi: #bfe3df; /* odd feet */
   --zafran: #f7dc8b; /* even feet */
   --anar: #b3204d; /* only for what breaks */
+  --sabz: #1c7049; /* only for what fits */
   --rakh: #e4e8f1;
   --gutter: clamp(1rem, 4vw, 2.5rem);
 }
@@ -149,10 +150,41 @@ i.short { width: 7px; height: 7px; border-radius: 50%; }
 .alert { padding: .2rem 1.25rem .7rem; border-inline-start: 6px solid var(--anar); font-size: 1.3rem; }
 .bahr.none { color: var(--anar); font-size: 1.3rem; }
 
-/* Islah: what to change, then the line as it would read */
-.repairs { margin-block: .3rem .6rem; }
-.repairs > li { border-inline-start: 6px solid var(--firozi); padding-inline-start: 1.25rem; margin-block: .5rem; }
-.repairs .change { color: var(--neel-soft); }
+/* Islah: the line's weights over the meter's, red where they part */
+.folds { display: flex; gap: 1.5rem; }
+.folds[hidden] { display: none; }
+.folds button { border: 0; padding: 0; background: none; color: var(--neel); font: inherit; cursor: pointer; text-decoration: underline 3px var(--firozi); text-underline-offset: .55em; }
+.folds button:hover { text-decoration-color: var(--neel); }
+.draft summary { flex-wrap: nowrap; }
+.draft .state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; }
+.flag.fits { color: var(--sabz); }
+.draft input {
+  display: block;
+  width: 100%;
+  margin-block: .3rem .6rem;
+  border: 2px solid var(--rakh);
+  border-radius: 0;
+  padding: .1rem 1rem .5rem;
+  background: var(--kaghaz);
+  color: var(--neel);
+  font: inherit;
+  font-size: 1.4rem;
+}
+.draft input:focus { border-color: var(--neel); outline: 0; }
+.draft .edited input { border-inline-start: 6px solid var(--zafran); }
+.compare { width: 100%; border-collapse: separate; border-spacing: 2px; text-align: center; }
+.compare th { width: 1%; padding-inline: 0 1rem; font-weight: normal; text-align: start; color: var(--neel-soft); white-space: nowrap; }
+.compare td { padding: 0 .25rem; white-space: nowrap; }
+.compare .words td { font-size: 1.35rem; color: var(--sabz); border-inline-start: 1px solid var(--rakh); }
+.compare .weights td, .legend b { font: 700 1.4rem/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.compare .taqti td { background: var(--rakh); }
+.compare .odd { background: var(--firozi); }
+.compare .even { background: var(--zafran); }
+.compare .weights .off { background: var(--anar); color: var(--kaghaz); }
+.compare .feet td { line-height: 2.2; padding-bottom: .35rem; }
+.legend b { margin-inline-start: 1.2rem; }
+.legend b:first-child { margin-inline-start: 0; }
+.legend b.off { color: var(--anar); }
 
 /* Qafiya: the word stands out in one colour, the radif in the other */
 .rhymed { margin-top: 1rem; }
@@ -222,6 +254,11 @@ h3 { margin: .8rem 0 0; font-size: 1.2rem; font-weight: normal; }
   .scan textarea { font-size: 1.3rem; padding-inline: .75rem; }
   .taqti .words td { font-size: 1.05rem; padding-inline: .3rem; }
   .taqti td { padding-inline: .15rem; }
+  .compare .words td { font-size: 1.05rem; }
+  .compare .weights td { font-size: 1.1rem; padding: 0; }
+  .compare .feet td { font-size: .95rem; }
+  .compare th { padding-inline-end: .4rem; font-size: .9rem; }
+  .draft input { font-size: 1.15rem; }
   .taqti .feet td { font-size: .95rem; }
   i.long { width: 1rem; }
 }

@@ -12,7 +12,7 @@ from aruuz.core import (
 )
 
 from ..analysis import Agreement
-from ..bootstrap import TAWJIH, Form, RepairKind
+from ..bootstrap import TAWJIH, Form
 from ..golden import Outcome
 
 LICENSES = {
@@ -121,16 +121,6 @@ def divergence(kind: DivergenceKind, expected: int, actual: int, word: str | Non
     if kind is DivergenceKind.MISSING_SYLLABLE:
         return f"{place}: یہاں ایک {weight(expected)} ہجا کم ہے"
     return f"{place}: {weight(expected)} ہجا چاہیے، {weight(actual)} آیا ہے"
-
-
-def repair(kind: RepairKind, before: str, after: str) -> str:
-    if kind is RepairKind.DROP:
-        return f"«{before}» نکال کر"
-    if kind is RepairKind.MOVE:
-        return f"«{before}» کو «{after}» کے بعد لا کر" if after else f"«{before}» کو شروع میں لا کر"
-    if kind is RepairKind.IZAFAT:
-        return f"اضافت: «{before}» کی جگہ «{after}»"
-    return f"«{before}» کی جگہ «{after}»"
 
 
 def urdu_digits(number: float | str) -> str:

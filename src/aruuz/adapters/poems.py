@@ -34,8 +34,8 @@ def scan_poem(services: Services, lines: Sequence[str]) -> PoemScan:
     )
 
 
-def review_text(services: Services, text: str, slug: str | None) -> Review:
+def review_text(services: Services, text: str, slug: str | None, suggest: bool = True) -> Review:
     """Islah of a poem as typed.  ``KeyError`` if no meter is called ``slug``."""
-    review = services.islah(islah_lines(text), slug or None)
+    review = services.islah(islah_lines(text), slug or None, suggest)
     require_words(line.result for line in review.lines)
     return review

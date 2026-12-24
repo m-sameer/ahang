@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}اصلاح{% endblock %}
+{% block scripts %}<script src="/static/islah.js" defer></script>{% endblock %}
 {% block main %}
 <form class="scan" method="post" action="/islah" hx-post="/islah" hx-target="#result" hx-disabled-elt="find button">
-  <h1><label for="text">اپنا کلام لکھیے، اصلاح دیکھیے</label></h1>
+  <h1><label for="text">اپنا کلام لکھیے، وزن دیکھیے</label></h1>
   <textarea id="text" name="text" rows="4" dir="rtl" lang="ur" spellcheck="false" aria-describedby="hint">{{ text }}</textarea>
   <p class="choice">
     <label for="bahr">بحر</label>

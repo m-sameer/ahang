@@ -38,7 +38,7 @@ from ..serialize import (
     result_to_dict,
 )
 from . import labels
-from .islah_view import islah_view
+from .islah_view import islah_view, line_of
 from .qafiya_view import qafiya_view
 from .view import poem_view
 
@@ -185,9 +185,9 @@ def _find_book(corpus: Corpus, slug: str) -> Book:
     return book
 
 
-def _review(services: Services, text: str, slug: str | None) -> Review:
+def _review(services: Services, text: str, slug: str | None, suggest: bool = True) -> Review:
     try:
-        return review_text(services, text, slug)
+        return review_text(services, text, slug, suggest)
     except KeyError:
         raise _not_found() from None
 
@@ -357,7 +357,7 @@ def _add_islah_page(app: FastAPI, services: Services, templates: Jinja2Templates
         return templates.TemplateResponse(request, name, context, status)
 
     def found(text: str, bahr: str) -> dict[str, Any]:
-        return {"found": islah_view(_review(services, text, bahr), services.terms)}
+        return {"found": islah_view(_review(services, text, bahr, False), services.terms)}
 
     @app.get("/islah")
     def sample(request: Request) -> HTMLResponse:
@@ -379,6 +379,22 @@ def _add_islah_page(app: FastAPI, services: Services, templates: Jinja2Templates
         return page(
             request, "_islah_result.html" if fragment else "islah.html", text, bahr, **context
         )
+
+    @app.post("/islah/misra")
+    def one_line(
+        request: Request,
+        bahr: Annotated[str, FormField()],
+        misra: Annotated[str, FormField()] = "",
+        number: Annotated[int, FormField(ge=1)] = 1,
+    ) -> HTMLResponse:
+        """One line again, in the meter the draft already has, as it is being typed."""
+        context: dict[str, Any] = {"number": number}
+        try:
+            review = _review(services, misra, bahr, False)
+            context["each"] = line_of(number, review.lines[0], services.terms)
+        except InputError as error:
+            context["message"] = labels.ERRORS.get(error.code, labels.BAD_REQUEST)
+        return templates.TemplateResponse(request, "_misra.html", context)
 
 
 def _add_poem_page(

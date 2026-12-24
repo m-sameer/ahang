@@ -1,48 +1,31 @@
 {% import "_macros.html" as m with context %}
+{% import "_islah_macros.html" as i with context %}
 {% if found.meter %}
 <div class="bahr">
+  {% if found.is_nearest %}<p class="note">کوئی مصرع پورا وزن میں نہیں۔ قریب ترین بحر یہ ہے:</p>{% endif %}
   <h2><a href="/buhur/{{ found.meter.slug }}">{{ found.meter.name_urdu }}</a></h2>
   {{ m.feet_strip(found.meter) }}
+  {% if found.is_free %}<p class="note">یہ بحر لچک دار ہے، اور بہت سے مصرعے اس میں سما جاتے ہیں۔ آپ کسی اور بحر میں لکھ رہے ہیں تو اسے اوپر سے چن لیجیے۔</p>{% endif %}
 </div>
-{% if not found.repairable %}<p class="note">یہ بحر اتنی لچک دار ہے کہ اس میں تجویز دینا بے معنی ہے۔ صرف وہ جگہ دکھائی گئی ہے جہاں مصرع ٹوٹتا ہے۔</p>{% endif %}
-{% else %}
-<p class="bahr none">کسی مصرعے کی بحر نہیں ملی۔ اوپر سے وہ بحر چن لیجیے جس میں آپ لکھ رہے ہیں۔</p>
-{% endif %}
-<ol class="poem">
+<p class="folds" hidden>
+  <button type="button" data-fold="open"><span aria-hidden="true">+</span> سب کھولیے</button>
+  <button type="button" data-fold="shut"><span aria-hidden="true">−</span> سب بند کیجیے</button>
+</p>
+<ol class="poem draft">
   {% for each in found.lines %}
-  {% set line = each.line %}
-  <li id="misra-{{ line.number }}">
-    {% if not line.has_words or (each.fits and not each.suggestions) %}
-    <p class="misra">{{ line.pieces | map(attribute=0) | join }}</p>
-    {% else %}
-    <p class="misra">{% for text, marked in line.pieces %}{% if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}</p>
-    {% if each.fits %}
-    <p class="note">مصرع وزن میں ہے، بشرطیکہ اضافت پڑھی جائے۔ اسے لکھ دینا بہتر ہے۔</p>
-    {% else %}
-    {% for near in line.nearest %}
-    {% if not found.meter %}<p class="note">قریب کی بحر: <a href="/buhur/{{ near.meter.slug }}">{{ near.meter.name_urdu }}</a></p>{% endif %}
-    <ul class="note">{% for problem in near.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
-    {% endfor %}
-    {% endif %}
-    {% if each.suggestions %}
-    <ul class="repairs" aria-label="تجویزیں">
-      {% for s in each.suggestions %}
-      <li>
-        <p class="change">{{ s.change }}</p>
-        <details>
-          <summary><p class="misra">{{ s.line.pieces | map(attribute=0) | join }}</p></summary>
-          {{ m.taqti(s.line.taqti) }}
-        </details>
-        {% if s.is_izafat %}<p class="note">اضافت سے معنی بدل جاتے ہیں۔</p>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-    {% elif found.meter and found.repairable %}
-    <p class="note">کوئی ایک چھوٹی تبدیلی اس مصرعے کو وزن میں نہیں لاتی۔</p>
-    {% endif %}
-    {% endif %}
+  <li id="misra-{{ each.number }}">
+    <details{% if not each.fits %} open{% endif %}>
+      <summary>{{ i.state(each.number, each) }}</summary>
+      <label class="unseen" for="misra-{{ each.number }}-matn">مصرع {{ each.number | urdu }} بدلیے</label>
+      <input id="misra-{{ each.number }}-matn" name="misra" type="text" dir="rtl" lang="ur" autocomplete="off" spellcheck="false" maxlength="300" value="{{ each.text }}"
+        hx-post="/islah/misra" hx-trigger="input changed delay:250ms" hx-sync="this:replace" hx-target="#misra-{{ each.number }}-wazn"
+        hx-vals='{{ {"bahr": found.meter.slug, "number": each.number} | tojson }}'>
+      <div id="misra-{{ each.number }}-wazn">{{ i.body(each) }}</div>
+    </details>
   </li>
   {% endfor %}
 </ol>
-<p class="note">تجویزیں صرف وزن دیکھ کر دی گئی ہیں۔ معنی اور محاورہ آپ خود دیکھ لیجیے۔</p>
-<p class="legend"><i class="long"></i> بلند ہجا <i class="short"></i> کوتاہ ہجا</p>
+<p class="legend"><b aria-hidden="true">=</b> بلند ہجا <b aria-hidden="true">-</b> کوتاہ ہجا <b class="off" aria-hidden="true">؟</b> ہجا کم ہے <b class="off" aria-hidden="true">×</b> ہجا زائد ہے</p>
+{% else %}
+<p class="bahr none">کسی مصرعے کی بحر نہیں ملی۔ اوپر سے وہ بحر چن لیجیے جس میں آپ لکھ رہے ہیں۔</p>
+{% endif %}

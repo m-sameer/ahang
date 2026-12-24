@@ -63,8 +63,8 @@ def create_mcp(services: Services) -> FastMCP:
     def islah(text: str, meter: str | None = None) -> dict[str, Any]:
         """Hold a poet's draft, one misra per line, against its own bahr or the one
         named by slug.  For each line that leaves it: where, and small repairs that
-        bring it back (another form of a word, an izafat, a small word dropped,
-        words moved).  Repairs are checked for meter only, never for sense."""
+        bring it back (another form of a word, an izafat, a small word dropped).
+        Repairs are checked for meter only, never for sense."""
 
         def answer() -> dict[str, Any]:
             try:

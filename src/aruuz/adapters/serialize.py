@@ -134,6 +134,7 @@ def islah_to_dict(review: Review, terms: Terms) -> dict[str, Any]:
     """Every line held against ``meter``, with repairs that bring it there."""
     return {
         "meter": meter_to_dict(review.meter, terms) if review.meter else None,
+        "is_nearest": review.is_nearest,
         "repairable": review.repairable,
         "lines": [
             {

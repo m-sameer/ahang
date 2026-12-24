@@ -1,16 +1,20 @@
 """Holds a poem against one meter, and offers repairs for the lines that leave it.
 
-A repair is offered only if the line then scans in that meter.  Whether it still
-says what the poet means is for the poet to judge.
+Every line is laid against the meter, however far from it.  Repairs, if asked for,
+are offered only if the line then scans; whether it still says what the poet means
+is for the poet to judge.
 """
 
 from __future__ import annotations
 
+import sys
+from collections import Counter
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from aruuz.core import (
     Lexicon,
+    LicenseKind,
     Meter,
     MeterCandidate,
     NormalizedLine,
@@ -21,6 +25,7 @@ from aruuz.core import (
     WordReading,
     WordScanner,
 )
+from aruuz.scansion.licenses import has_izafat
 from aruuz.scansion.matcher import FREE_COUNT, Target, TrieMeterMatcher
 from aruuz.scansion.registry import YamlMeterRegistry
 from aruuz.scansion.taqti import meter_family, poem_meter
@@ -52,11 +57,13 @@ class LineReview:
     fits: bool
     result: ScanResult
     suggestions: tuple[Suggestion, ...] = ()
+    unwritten: tuple[int, ...] = ()  # words that fit only if read with an izafat
 
 
 @dataclass(frozen=True)
 class Review:
-    meter: Meter | None  # None: no line has a meter and the poet named none
+    meter: Meter | None  # None: no line has, or is near, a meter
+    is_nearest: bool  # no line scans; this is the meter they come nearest to
     repairable: bool  # whether repairs mean anything in this meter
     lines: tuple[LineReview, ...]
 
@@ -83,17 +90,23 @@ class IslahEngine:
         self._data = data
 
     def review(
-        self, raw_lines: Sequence[str], config: ScoringConfig, slug: str | None = None
+        self,
+        raw_lines: Sequence[str],
+        config: ScoringConfig,
+        slug: str | None = None,
+        suggest: bool = True,
     ) -> Review:
-        """Review a poem in the meter ``slug``, or in the one most lines have.
+        """Review a poem in the meter ``slug``, or in the one most lines have or
+        come nearest to.  Repairs are searched for only if ``suggest``.
 
         Raises ``KeyError`` for a slug that names no meter.
         """
         named = self._registry.by_slug(slug) if slug is not None else None
         scanned = self._scansion.scan_lines(raw_lines, config) if named is None else ()
-        meter = named or poem_meter(scanned)
+        own = named or poem_meter(scanned)
+        meter = own or _nearest_meter(scanned)
         if meter is None:
-            return Review(None, False, tuple(LineReview(False, r) for r in scanned))
+            return Review(None, False, False, tuple(LineReview(False, r) for r in scanned))
         repairable = meter.category not in FREE_COUNT
         family = meter_family(meter)
         target = self._matcher.target(
@@ -101,12 +114,16 @@ class IslahEngine:
         )
         return Review(
             meter,
+            own is None,
             repairable,
-            tuple(self._line(raw, meter, target, repairable, config) for raw in raw_lines),
+            tuple(
+                self._line(raw, meter, target, suggest and repairable, config)
+                for raw in raw_lines
+            ),
         )
 
     def _line(
-        self, raw: str, meter: Meter, target: Target, repairable: bool, config: ScoringConfig
+        self, raw: str, meter: Meter, target: Target, suggest: bool, config: ScoringConfig
     ) -> LineReview:
         line, readings = self._read(raw)
         fit = self._matcher.fit(line, readings, target, config)
@@ -117,30 +134,34 @@ class IslahEngine:
         # An izafat that is not written, or a rare reading: the line stands, but
         # it is worth saying where the izafat belongs.
         rare = self._matcher.within_meter(line, readings, meter.slug, config)
-        near = self._matcher.nearest(line, readings, target, config)
         # A line too far from the meter for a nearest one is past a single repair.
-        search = repairable and near is not None
+        search = suggest and self._matcher.nearest(line, readings, target, config) is not None
         found = self._suggestions(raw, target, config) if search else iter(())
         if rare is not None:
             written = [s for s in found if s.kind is RepairKind.IZAFAT]
             return LineReview(
-                True, _result(line, readings, rare), tuple(written[: self._data.most])
+                True,
+                _result(line, readings, rare),
+                tuple(written[: self._data.most]),
+                tuple(
+                    u.word_index
+                    for u in rare.licenses
+                    if u.kind is LicenseKind.IZAFAT
+                    and not has_izafat(line.words[u.word_index].surface)
+                ),
             )
+        near = self._matcher.nearest(line, readings, target, _any_distance(config))
         return LineReview(
             False,
-            _result(line, readings, near),
+            _result(line, readings, near, fits=False),
             tuple(s for _, s in zip(range(self._data.most), found, strict=False)),
         )
 
     def _suggestions(
         self, raw: str, target: Target, config: ScoringConfig
     ) -> Iterator[Suggestion]:
-        order = list(RepairKind)
         seen = {raw}
-        ranked = sorted(
-            repairs(raw, self._lexicon, self._data), key=lambda r: (order.index(r.kind), r.size)
-        )
-        for repair in ranked:
+        for repair in repairs(raw, self._lexicon, self._data):
             if repair.text in seen:
                 continue
             seen.add(repair.text)
@@ -155,13 +176,29 @@ class IslahEngine:
         return line, self._scanner.read(line, self._lexicon)
 
 
+def _any_distance(config: ScoringConfig) -> ScoringConfig:
+    """For a line that is being written: half a misra is far from every meter."""
+    return replace(config, max_edit_distance=sys.maxsize, top_k=1)
+
+
+def _nearest_meter(scanned: Sequence[ScanResult]) -> Meter | None:
+    """The meter most lines come nearest to; of equals, the earlier line's."""
+    near = [r.candidates[0].meter for r in scanned if r.candidates]
+    if not near:
+        return None
+    slug, _ = Counter(m.slug for m in near).most_common(1)[0]
+    return next(m for m in near if m.slug == slug)
+
+
 def _result(
-    line: NormalizedLine, readings: tuple[WordReading, ...], found: MeterCandidate | None
+    line: NormalizedLine,
+    readings: tuple[WordReading, ...],
+    found: MeterCandidate | None,
+    fits: bool = True,
 ) -> ScanResult:
-    exact = found is not None and not found.divergences
     return ScanResult(
         line=line,
         readings=readings,
-        dominant=found if exact else None,
+        dominant=found if fits else None,
         candidates=(found,) if found is not None else (),
     )

@@ -143,7 +143,7 @@ def word_options(
         if al is not None and al.article is not None:
             _absorb_article(words, options, i, al.article, sure=has_article[i + 1])
     for i, word in enumerate(words):
-        if LicenseKind.IZAFAT in rules and _has_izafat(word.surface):
+        if LicenseKind.IZAFAT in rules and has_izafat(word.surface):
             joining = [o for o in options[i] if o.joins_next]
             plain = [o for o in options[i] if not o.joins_next]
             izafat = _izafat(word, i, plain, in_lexicon[i])
@@ -256,7 +256,7 @@ def _absorb_article(
         options[i + 1] = [*joined, *options[i + 1]]
 
 
-def _has_izafat(surface: str) -> bool:
+def has_izafat(surface: str) -> bool:
     return surface[-1:] in IZAFAT_MARKS or ZER in final_marks(surface)
 
 
