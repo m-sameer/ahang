@@ -416,7 +416,7 @@ def _grafted(
     # (رو, نے) counts only with its zabar written.
     is_glide = not rule.glides.isdisjoint((bare, words[i].surface))
     # The he of نگاہ is sounded; after a consonant it may be silent (جلوہ).
-    is_sounded_he = words[i].surface[-1] == HE and bare[-2:-1] in _LONG_VOWELS
+    is_sounded_he = words[i].surface[-1] == HE and bare[-2:-1] in {*_LONG_VOWELS, "آ"}
     if bare[-1] in VOWELS_AND_HE and not is_glide and not is_sounded_he:
         return []
     if words[i + 1].surface[:1] not in rule.initial_letters:

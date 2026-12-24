@@ -13,7 +13,7 @@ from aruuz.scansion.licenses import Option, load_license_rules, word_options
 DATA = Path(__file__).resolve().parents[2] / "data"
 CONFIG = ScoringConfig()
 FLEXIBLE = "وہ یہ تو جو میں کا کے کی کو سے نے سا سی بھی ہی یوں دو ہے ہیں ہو ہوں تھا تھی تھے تھیں"
-LONG = "تا گو یا جا رو مے طے پے ضو آ اے واں یاں ہاں ماں جاں خوں خود خوش کیوں جیوں تیوں"
+LONG = "تا گو یا جا رو مے طے پے ضو آ اے واں یاں ہاں ماں جاں خوں خود خوش کیوں تیوں"
 CLOSED = "کچھ دکھ سکھ بھر پھر گھر رکھ چکھ پھل کھل"
 
 
@@ -136,3 +136,9 @@ def test_mai_asham(stack: ScansionStack) -> None:
     assert best.meter.slug == "ramal_musamman_makhbun_mahzuf"
     assert best.word_weights[5] == (1,)
     assert LicenseKind.WORD_GRAFTING in {u.kind for u in best.licenses if u.word_index == 5}
+
+
+def test_jiyon_is_also_a_word_of_two_syllables(stack: ScansionStack) -> None:
+    """jyuuN, "like", and jiyoN, "lives" (C-35)."""
+    (reading,) = stack.engine.scan("جیوں", CONFIG).readings
+    assert (reading.weights, *reading.alternatives) == ((2,), (1, 0))

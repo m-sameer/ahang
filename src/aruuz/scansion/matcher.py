@@ -104,6 +104,10 @@ class TrieMeterMatcher:
         self._rare = rare  # by word: readings tried only within a known meter
         self._nearest = NearestMeters(registry)
 
+    @property
+    def canonical(self) -> frozenset[str]:
+        return self._registry.canonical
+
     def match(
         self, line: NormalizedLine, readings: tuple[WordReading, ...], config: ScoringConfig
     ) -> ScanResult:

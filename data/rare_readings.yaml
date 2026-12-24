@@ -1,8 +1,13 @@
 # Words with a second reading that is real but rare.  It is tried only where a
-# line fits no meter, and only to reach the meter the rest of its poem is in:
-# offered to every line it finds wrong meters (LEGACY_SPEC §13, C-34).
+# line fits no meter, or none but a Hindi or zamzama one, and only to reach the
+# meter the rest of its poem is in: offered to every line it finds wrong meters
+# (LEGACY_SPEC §13, C-34, C-36).
 # Rows are as in corrections.yaml, but give only the rare readings.
 readings:
   # The preposition is ba.  This is bah, the stem of بہنا (bah jaa'e gaa), and
   # the Persian for "better", whose he is sounded.
   - {word: بہ, marks: [بَہْ], weights: ["="], status: approved}
+  # The verb stem ro of رونا; the face (رُو) and the pace (رَو) are always long.
+  - {word: رو, weights: ["-"], status: approved}
+  # koy: three lines of Mir (3, 508, 1701).  Everywhere else it is ko-ii, xx.
+  - {word: کوئی, weights: ["="], status: approved}

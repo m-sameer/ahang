@@ -1,6 +1,9 @@
 # Meters in classical terms (LEGACY_SPEC §4). `feet` lists one misra; a foot
 # that differs from its bahr's base rukn must name the zihafat that produce it.
 # `legacy` keeps the old index and name for cross-reference only.
+# `canonical: true` marks a classical meter that whole poems are written in: where
+# a poem fits two classical meters equally well, it is in the canonical one.  The
+# marks were counted on the books of data/corpus, not on the Pritchett set.
 buhur:
   - {slug: hazaj, urdu: ہزج, cycle: [mafaeelun]}
   - {slug: rajaz, urdu: رجز, cycle: [mustafilun]}
@@ -28,6 +31,7 @@ meters:
     name_roman: Hazaj Musamman Sālim
     category: regular
     bahr: hazaj
+    canonical: true
     usage: 1
     legacy:
       - {id: 0, name_urdu: ہزج مثمن سالم}
@@ -107,6 +111,7 @@ meters:
     name_roman: Hazaj Musamman Akhrab Sālim
     category: regular
     bahr: hazaj
+    canonical: true
     usage: 1
     legacy:
       - {id: 6, name_urdu: ہزج مثمن اخرب سالم}
@@ -121,6 +126,7 @@ meters:
     name_roman: Hazaj Musamman Akhrab Makfūf Maḥdhūf
     category: regular
     bahr: hazaj
+    canonical: true
     usage: 1
     legacy:
       - {id: 7, name_urdu: ہزج مثمن اخرب مکفوف محذوف}
@@ -172,6 +178,7 @@ meters:
     name_roman: Hazaj Musaddas Maḥdhūf
     category: regular
     bahr: hazaj
+    canonical: true
     usage: 1
     legacy:
       - {id: 12, name_urdu: ہزج مسدس محذوف}
@@ -184,6 +191,7 @@ meters:
     name_roman: Hazaj Musaddas Akhrab Maqbūz Maḥdhūf / Akhram Ashtar Maḥdhūf
     category: regular
     bahr: hazaj
+    canonical: true
     usage: 1
     legacy:
       - {id: 13, name_urdu: ہزج مسدس اخرب مقبوض محذوف}
@@ -243,6 +251,7 @@ meters:
     name_roman: Rajaz Musamman Sālim
     category: regular
     bahr: rajaz
+    canonical: true
     usage: 1
     legacy:
       - {id: 18, name_urdu: رجز مثمن سالم}
@@ -269,6 +278,7 @@ meters:
     name_roman: Rajaz Musamman Maṭwī Makhbūn
     category: regular
     bahr: rajaz
+    canonical: true
     usage: 1
     legacy:
       - {id: 20, name_urdu: رجز مثمن مطوی مخبون}
@@ -334,6 +344,7 @@ meters:
     name_roman: Ramal Musamman Maḥdhūf
     category: regular
     bahr: ramal
+    canonical: true
     usage: 1
     legacy:
       - {id: 25, name_urdu: رمل مثمن محذوف}
@@ -347,6 +358,7 @@ meters:
     name_roman: Ramal Musamman Makhbūn Maḥdhūf / Maqṭūʿ
     category: regular
     bahr: ramal
+    canonical: true
     usage: 1
     # User ruling 2026-12-23: the last long-long foot is mora-equivalent to
     # short-short-long, as in khafif 90-93.
@@ -373,6 +385,7 @@ meters:
     name_roman: Ramal Musamman Mashkūl
     category: regular
     bahr: ramal
+    canonical: true
     usage: 1
     legacy:
       - {id: 30, name_urdu: رمل مثمن مشکول}
@@ -426,6 +439,7 @@ meters:
     name_roman: Ramal Musaddas Maḥdhūf
     category: regular
     bahr: ramal
+    canonical: true
     usage: 1
     legacy:
       - {id: 34, name_urdu: رمل مسدس محذوف}
@@ -474,6 +488,7 @@ meters:
     name_roman: Mutaqārib Musamman Sālim
     category: regular
     bahr: mutaqarib
+    canonical: true
     usage: 1
     legacy:
       - {id: 40, name_urdu: متقارب مثمن سالم}
@@ -504,6 +519,7 @@ meters:
     name_roman: Mutaqārib Musamman Maḥdhūf
     category: regular
     bahr: mutaqarib
+    canonical: true
     usage: 1
     legacy:
       - {id: 42, name_urdu: متقارب مثمن محذوف}
@@ -614,6 +630,7 @@ meters:
     name_roman: Mutaqārib Murabbaʿ Athlam Sālim Muḍāʿaf
     category: regular
     bahr: mutaqarib
+    canonical: true
     usage: 1
     legacy:
       - {id: 49, name_urdu: متقارب مربع اثلم سالم مضاعف}
@@ -734,6 +751,7 @@ meters:
     name_roman: Kāmil Musamman Sālim
     category: regular
     bahr: kamil
+    canonical: true
     usage: 1
     legacy:
       - {id: 56, name_urdu: کامل مثمن سالم}
@@ -822,6 +840,7 @@ meters:
     name_roman: Muḍāriʿ Musamman Akhrab
     category: regular
     bahr: mudari
+    canonical: true
     usage: 1
     legacy:
       - {id: 63, name_urdu: مضارع مثمن اخرب}
@@ -836,6 +855,7 @@ meters:
     name_roman: Muḍāriʿ Musamman Akhrab Makfūf Maḥdhūf / Akhrab Maḥdhūf
     category: regular
     bahr: mudari
+    canonical: true
     usage: 1
     legacy:
       - {id: 64, name_urdu: مضارع مثمن اخرب مکفوف محذوف}
@@ -920,6 +940,7 @@ meters:
     name_roman: Mujtathth Musamman Makhbūn Maḥdhūf / Musakkan
     category: regular
     bahr: mujtathth
+    canonical: true
     usage: 1
     # User ruling 2026-12-23: the last long-long foot is mora-equivalent to
     # short-short-long, as in khafif 90-93.
@@ -979,6 +1000,7 @@ meters:
     name_roman: Munsariḥ Musamman Maṭwī Maksūf
     category: regular
     bahr: munsarih
+    canonical: true
     usage: 1
     legacy:
       - {id: 79, name_urdu: منسرح مثمن مطوی مکسوف}
@@ -1117,6 +1139,7 @@ meters:
     name_roman: Khafīf Musaddas Makhbūn Maḥdhūf / Maqṭūʿ
     category: regular
     bahr: khafif
+    canonical: true
     usage: 1  # legacy: 1 for id 93, 0 for 90-92
     # User ruling 2026-12-23: ids 90-93 are one meter. The last long-long foot is
     # mora-equivalent to short-short-long; only its first long may split.
@@ -1368,6 +1391,7 @@ meters:
     name_roman: Jamīl Musamman Sālim
     category: regular
     bahr: jamil
+    canonical: true
     usage: 1
     legacy:
       - {id: 114, name_urdu: جمیل مثمن سالم}

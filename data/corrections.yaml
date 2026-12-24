@@ -568,10 +568,10 @@ corrections:
   - {word: سنبھالیں, weights: ["-=x"], status: approved}
 
   # ایک سناہٹا گذر جا ہے
-  - {word: سناہٹا, weights: ["==x"], status: approved}
+  - {word: سناہٹا, weights: ["==-x"], status: approved}
 
   # سناہٹے میں جان کے ہوش و حواس و دم نہ تھا
-  - {word: سناہٹے, weights: ["==x"], status: approved}
+  - {word: سناہٹے, weights: ["==-x"], status: approved}
 
   # بڑی کلول ٹلی ہے جان پر سے
   - {word: کلول, marks: [کَلْوَل], weights: ["=="], status: approved}
@@ -606,7 +606,7 @@ corrections:
   # کیا کیا اپنے لوہو پییں گے دم میں مریں گے دم میں جییں گے
   - {word: پییں, weights: ["-x", "=x"], status: approved}
 
-  # -- ruling C: the last reading is the contraction "paunch"; delete it if it is not real
+  # -- ruling C: the last reading is the contraction "paunch"
 
   # کہیں پہنچو بھی مجھ بے پا و سر تک
   - {word: پہنچو, weights: ["-=x", "-=-x", "=="], status: approved}
@@ -653,3 +653,59 @@ corrections:
   # now رَغَم -=; raghm, so that علی الرغم is a-lar-raghm -==-
   # علی الرغمِ دشمن شہیدِ وفا ہوں
   - {word: رغم, marks: [رَغْم], status: approved}
+
+  # --- from lines that got another meter than Pritchett's, approved by the user 2026-12-24
+
+  # کھٹکے ہیں خار ہو کر ہر شب دلِ چمن میں
+  - {word: کھٹکے, weights: ["=x"], status: approved}
+
+  # مدتیں گذریں کہ ہم چپ ہی رہا کرتے ہیں
+  - {word: مدتیں, marks: [مُدَّتیں], weights: ["=-x"], status: approved}
+
+  # پھروں چلوں تو ہوں پر میں وبال اپنا ہوں
+  - {word: چلوں, weights: ["-x"], status: approved}
+
+  # گرچہ لنکا سا تھا اس دیو کا گھر پانی میں
+  - {word: دیو, weights: ["=-"], status: approved}
+
+  # پہنچی نہ گوشِ گل تک آخر دعائے بلبل
+  - {word: پہنچی, weights: ["-=x", "=x"], status: approved}
+
+  # ہر دم جگروں میں کچھ کانٹے سے کھٹکتے ہیں
+  - {word: جگروں, weights: ["--x"], status: approved}
+
+  # ڈوبا لوہو میں پڑا تھا ہمگی پیکر میر
+  - {word: ہمگی, weights: ["--x"], status: approved}
+
+  # کبریت نمط جن نے لیا مجھ کو جلایا
+  - {word: کبریت, weights: ["==-"], status: approved}
+
+  # ننوشتہ نامہ آیا یہ کچھ ہمیں لکھا ہے
+  - {word: ننوشتہ, weights: ["==x"], status: approved}
+
+  # پیدا ہے کہ پنہاں تھی آتش نفسی میری
+  - {word: نفسی, marks: [نَفْسی, نَفَسی], weights: ["=x", "--x"], status: approved}
+
+  # شیخِ بے نفس کو نزلہ نہیں ہے ناک کی راہ
+  - {word: نفس, marks: [نَفَس, نَفْس], weights: ["-=", "=-"], status: approved}
+
+  # قوت کو پیرانہ سر دلی میں حیرانی ہوئی
+  - {word: قوت, marks: [قُوَّت, قُوت], weights: ["==", "=-"], status: approved}
+
+  # بال تیرے سر کے آگے تو جیوں کے ہیں وبال
+  - {word: جیوں, weights: ["=", "-x"], status: approved}
+
+  # ناامید اس زندگانی کرنے سے اکثر ہے اب
+  - {word: ناامید, weights: ["=-=-", "===-"], status: approved}
+
+  # دل بھی کیا لق و دق جنگل ہے
+  - {word: لق, marks: [لَقّ], weights: ["=", "=-"], status: approved}
+
+  # دل بھی کیا لق و دق جنگل ہے
+  - {word: دق, marks: [دَقّ], weights: ["=", "=-"], status: approved}
+
+  # کہتا ہے بن سنے ہی میں خوب جانتا ہوں
+  - {word: جانتا, marks: [جانْتا], weights: ["=-x"], status: approved}
+
+  # جب درد دل کا کہنا میں دل میں ٹھانتا ہوں
+  - {word: ٹھانتا, marks: [ٹھانْتا], weights: ["=-x"], status: approved}

@@ -118,6 +118,7 @@ class MeterDecl(_Feet):
     category: MeterCategory
     bahr: Slug
     usage: Literal[0, 1] = 1
+    canonical: bool = False  # whole poems are written in it; settles a tie for a poem
     shatr_after: int | None = None
     mora_equivalence: MoraEquivalence | None = None
     variants: tuple[Variant, ...] = ()
@@ -199,6 +200,8 @@ def _known(table: Mapping[str, object], name: str, where: str) -> None:
 def _check_meter(data: MeterData, meter: MeterDecl) -> None:
     where = f"meter {meter.slug}"
     _known(data.buhur, meter.bahr, where)
+    if meter.canonical and meter.category is not MeterCategory.REGULAR:
+        raise MeterDataError(f"{where}: only a regular meter can be canonical")
     if meter.shatr_after is not None and not 0 < meter.shatr_after < len(meter.feet):
         raise MeterDataError(f"{where}: shatr_after out of range")
     if (

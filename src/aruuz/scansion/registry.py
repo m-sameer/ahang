@@ -125,6 +125,11 @@ class YamlMeterRegistry:
     def tries(self) -> Iterable[tuple[int | None, TrieNode]]:
         return self._tries.items()
 
+    @cached_property
+    def canonical(self) -> frozenset[str]:
+        """Classical meters that a poem is taken to be in where another fits as well."""
+        return frozenset(decl.slug for decl in self._data.meters if decl.canonical)
+
     def rare_trie(self, slug: str) -> TrieNode | None:
         """Forms of a meter that are too loose to be offered to every line; not
         in :meth:`tries`."""

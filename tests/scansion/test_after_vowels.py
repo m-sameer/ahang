@@ -174,3 +174,17 @@ def test_the_share_is_a_setting() -> None:
     # one free-count meter has no such claim over another
     ranked = _poem("hindi", MeterCategory.HINDI, 3, 4)
     assert _poem_dominant(ranked, ScoringConfig()) == "zamzama"
+
+
+@pytest.mark.parametrize("word", ["آہ", "نگاہ", "راہ"])
+def test_a_sounded_he_joins_an_alif_after_either_alif(stack: ScansionStack, word: str) -> None:
+    result = stack.engine.scan(f"{word} اس سے", CONFIG)
+    options = word_options(result.line, result.readings, load_license_rules(DATA))
+    grafted = [o for o in options[0] if LicenseKind.WORD_GRAFTING in {u.kind for u in o.licenses}]
+    assert grafted
+
+
+def test_the_he_of_aah_is_carried_over(stack: ScansionStack) -> None:
+    result = stack.engine.scan("بے اختیار شاید آہ اس سے کھنچ گئی ہو", CONFIG)  # aa-hus-se
+    assert result.dominant is not None
+    assert result.dominant.meter.slug == "mudari_musamman_akhrab"

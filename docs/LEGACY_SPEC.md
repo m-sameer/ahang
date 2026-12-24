@@ -626,6 +626,17 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   never the last, and never so that three shorts meet. A `-=-` across two feet
   is not accepted: with it more than half of all shuffled lines would scan. Also,
   رغم is `=-`, so that علی الرغم is `-==-`; this holds everywhere.
+* **C-35** — rulings of the user, 2026-12-24. رو stays long; the short ro of رونا
+  is gated as in C-34 (offered to every line it gave four of them a wrong meter).
+  جانتا and ٹھانتا are only `=-x`: their noon is a full consonant. The he of آہ is
+  carried over to an alif as that of نگاہ is (C-32 b). جیوں is long, or `-x` as
+  the plural of جی; this replaces its place among the long words of C-30.
+* **C-36** — rulings of the user, 2026-12-24. (a) The gate of C-33 and C-34 also
+  opens for a line that fits only a Hindi or zamzama meter. A line that fits a
+  classical meter is left as it is, since a poem may change its meter. (b) Where a
+  poem fits two classical meters equally well, the one marked `canonical` in
+  `data/buhur.yaml` leads; Hindi and zamzama meters take no part. (c) کوئی is `xx`;
+  its contraction to one long syllable (koy) is gated.
 
 ## 14. Golden seed (12 canonical couplets)
 

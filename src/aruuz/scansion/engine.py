@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import replace
 
 from aruuz.core import (
@@ -46,10 +46,10 @@ class UrduScansionEngine:
         ranked = [
             self._matcher.rank(line, r, config) for line, r in zip(lines, readings, strict=True)
         ]
-        bahr = _poem_dominant(ranked, config)
+        bahr = _poem_dominant(ranked, config, self._matcher.canonical)
         if bahr is not None:
             for i, candidates in enumerate(ranked):
-                if any(map(_is_exact, candidates)):
+                if _is_settled(candidates, bahr):
                     continue
                 found = self._matcher.within_meter(lines[i], readings[i], bahr, config)
                 if found is not None:
@@ -64,10 +64,23 @@ def _is_exact(candidate: MeterCandidate) -> bool:
     return not candidate.divergences
 
 
+def _is_settled(candidates: Sequence[MeterCandidate], bahr: str) -> bool:
+    """Whether a line needs no rare reading: it is in the poem's meter, or in a
+    classical one, since a poem may change its meter.  That it fits a free-count
+    meter says little."""
+    return any(
+        c.meter.slug == bahr or c.meter.category not in FREE_COUNT
+        for c in filter(_is_exact, candidates)
+    )
+
+
 def _poem_dominant(
-    ranked: Sequence[Sequence[MeterCandidate]], config: ScoringConfig
+    ranked: Sequence[Sequence[MeterCandidate]],
+    config: ScoringConfig,
+    canonical: Collection[str] = (),
 ) -> str | None:
-    """The meter that fits most lines; ties go to the better-ranked one.
+    """The meter that fits most lines.  Of classical meters that fit as many, a
+    canonical one leads; other ties go to the better-ranked meter.
 
     A free-count meter fits nearly anything, so it leads only if no classical
     one fits the share of the scanned lines that the config asks for.
@@ -84,7 +97,11 @@ def _poem_dominant(
                 free.add(candidate.meter.slug)
     enough = config.poem_regular_share * scanned
     classical = [slug for slug, n in fits.items() if slug not in free and n >= enough]
-    return min(classical or fits, key=lambda slug: (-fits[slug], ranks[slug]), default=None)
+    best = min(classical or fits, key=lambda slug: (-fits[slug], ranks[slug]), default=None)
+    if best is None or best in free:
+        return best
+    tied = [slug for slug, n in fits.items() if n == fits[best] and slug not in free]
+    return min(tied, key=lambda slug: (slug not in canonical, ranks[slug]))
 
 
 def _lead_with(bahr: str | None, candidates: Sequence[MeterCandidate]) -> list[MeterCandidate]:
