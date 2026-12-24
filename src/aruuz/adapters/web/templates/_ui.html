@@ -48,6 +48,9 @@
 {# Opens the Urdu keyboard; keyboard.js shows it and does the work. #}
 {% macro keyboard() %}<button type="button" class="open-keyboard" data-keyboard aria-controls="keyboard" aria-expanded="false" hidden>اردو کی بورڈ</button>{% endmacro %}
 
+{# A line of verse, its marked stretches shown. #}
+{% macro words(pieces) %}{% for text, kinds in pieces %}{% if "off" in kinds %}<mark{% if kinds != "off" %} class="{{ kinds | replace("off", "") | trim }}"{% endif %}>{{ text }}</mark>{% elif kinds %}<span class="{{ kinds }}">{{ text }}</span>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}
+
 {# A vowel sign needs something to stand on. #}
 {% macro letter(char) %}{{ "◌" if char is combining }}{{ char }}{% endmacro %}
 

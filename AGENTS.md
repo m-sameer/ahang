@@ -130,7 +130,8 @@ Classical terminology is the source of truth:
   which the matcher forbids, so a line such as «قاتل اگر رقیب ہے تو تم گواہ ہو ہو» is
   given a meter with no divergence. Islah applies the rule (`drafting`). In ordinary
   taqti it would take the meter from 43 `nusakh` lines and mend 3 of Pritchett's in
-  their ghazal (one line loses its candidate); waits for the user's ruling.
+  their ghazal (one line loses its candidate).
+  Ruled out by the user, 2026-12-24: ordinary taqti stays as it is.
 * Qafiya: hidden ita, and ita where a compound is written as two words
   (درد مند), are not reported.
 * Four poems of Ghalib in the `nusakh` text print a ن among ں rhymes (شبستان

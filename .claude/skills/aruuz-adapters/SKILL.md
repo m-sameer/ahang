@@ -51,6 +51,8 @@ web app leaked state across requests — do not copy it).
   contrast in both themes and fail on undefined names and unused classes.
 * A license is a line under its word; hue and stroke together tell the kind, and a
   legend names those in the poem. A new `LicenseKind` needs its line in `verse.css`.
+* A poem's rhyme is shown in the lines of its taqti, never in a second copy. Where
+  the form is not known, `ghazal_qafiya` shows it only if the whole rhymes without fault.
 * The keyboard, the typing of a Latin keyboard and the map on `/tareeqa` are all
   drawn from `web/keys.py`. Latin letters appear only there, in `<kbd>`.
 * A state is a soft tag with words, never colour alone. Check pages in light and

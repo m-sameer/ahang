@@ -44,9 +44,18 @@
 {% endif %}
 {% endmacro %}
 
+{% macro colours() %}<span><i class="qafiya"></i> قافیہ</span> <span><i class="radif"></i> ردیف</span>{% endmacro %}
+
+{# What stands over a poem whose lines show the rhyme themselves #}
+{% macro brief(found) %}
+{% if found.single %}{{ groups(found) }}{% else %}
+<details class="more"><summary>ہر شعر کا قافیہ</summary>{{ groups(found) }}</details>
+{% endif %}
+{% endmacro %}
+
 {% macro lines(found) %}
 <ol class="lines rhymed">
-  {% for pieces in found.lines %}<li><span class="number">{{ loop.index | urdu }}</span><p class="misra">{% for text, kind in pieces %}{% if kind %}<span class="{{ kind }}">{{ text }}</span>{% else %}{{ text }}{% endif %}{% endfor %}</p></li>{% endfor %}
+  {% for pieces in found.lines %}<li><span class="number">{{ loop.index | urdu }}</span><p class="misra">{{ ui.words(pieces) }}</p></li>{% endfor %}
 </ol>
-<p class="legend"><span><i class="qafiya"></i> قافیہ</span> <span><i class="radif"></i> ردیف</span></p>
+<p class="legend">{{ colours() }}</p>
 {% endmacro %}

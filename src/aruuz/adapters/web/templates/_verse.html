@@ -1,5 +1,6 @@
 {# Lines of verse and their weights.  One notation everywhere: = long, - short. #}
 {% import "_ui.html" as ui %}
+{% import "_qafiya.html" as rhyme %}
 
 {% macro sign(weight, blank="", said="") %}<span aria-hidden="true">{{ blank if weight is none else "=" if weight == 2 else "-" }}</span><span class="unseen">{{ said if weight is none else labels.weight(weight) }}</span>{% endmacro %}
 
@@ -11,13 +12,11 @@
 
 {% macro feet(meter) %}<span class="feet-names">{% for name in meter.feet %}<span>{{ terms.rukn_names[name] }}</span> {% endfor %}</span>{% endmacro %}
 
-{% macro words(pieces) %}{% for text, marked in pieces %}{% if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}
-
 {# A license is a line under its word, of its own colour and stroke. #}
 {% macro license(kind, said=false) %}<i class="license" data-license="{{ kind.value }}"{% if said %} title="{{ labels.LICENSES[kind] }}"{% endif %}>{% if said %}<span class="unseen">{{ labels.LICENSES[kind] }}</span>{% endif %}</i>{% endmacro %}
 
-{% macro license_legend(kinds) %}
-{% if kinds %}<p class="legend licenses"><span>رعایتیں:</span>{% for kind in labels.LICENSES if kind in kinds %} <span>{{ license(kind) }} {{ labels.LICENSES[kind] }}</span>{% endfor %}</p>{% endif %}
+{% macro license_legend(kinds, rhymed=false) %}
+{% if kinds or rhymed %}<p class="legend licenses">{% if rhymed %}{{ rhyme.colours() }}{% endif %}{% if kinds %}<span>رعایتیں:</span>{% endif %}{% for kind in labels.LICENSES if kind in kinds %} <span>{{ license(kind) }} {{ labels.LICENSES[kind] }}</span>{% endfor %}</p>{% endif %}
 {% endmacro %}
 
 {# The meter's row is left out where it could only repeat the line's own. #}
@@ -75,21 +74,22 @@
 </dl>
 {% endmacro %}
 
-{% macro poem(lines, meter, open, legacy={}, restored={}) %}
+{% macro poem(lines, meter, open, qafiya=none, legacy={}, restored={}) %}
 {% set read = lines | selectattr("has_words") | list %}
 {% if meter %}
 {{ finding(meter, (read | length | urdu) ~ " میں سے " ~ (read | selectattr("follows") | list | length | urdu) ~ " مصرعے اس بحر میں ہیں") }}
 {% else %}
 <p class="empty">کسی مصرعے کی بحر نہیں ملی۔ ہجے اور اضافتیں دیکھ لیجیے۔</p>
 {% endif %}
+{% if qafiya %}{{ rhyme.brief(qafiya) }}{% endif %}
 {{ folds() }}
-{{ license_legend(lines | map(attribute="licenses") | sum(start=())) }}
+{{ license_legend(lines | map(attribute="licenses") | sum(start=()), qafiya and qafiya.marks | select | list) }}
 <ol class="lines">
   {% for each in lines %}
   {% if each.has_words %}
   {% call line(each.number, open or not each.follows) %}
   <summary>
-    <span class="misra">{{ words(each.pieces) }}</span>
+    <span class="misra">{{ ui.words(each.pieces) }}</span>
     {% if not each.meter %}{{ ui.tag("bad", "بحر نہیں ملی") }}{% elif not each.follows %}{{ ui.tag("odd", "بحر مختلف ہے") }}{% endif %}
   </summary>
   {% call reading(each, meter) %}
@@ -98,7 +98,7 @@
   {% endcall %}
   {% endcall %}
   {% else %}
-  <li id="misra-{{ each.number }}"><span class="number">{{ each.number | urdu }}</span><p class="misra">{{ words(each.pieces) }}</p></li>
+  <li id="misra-{{ each.number }}"><span class="number">{{ each.number | urdu }}</span><p class="misra">{{ ui.words(each.pieces) }}</p></li>
   {% endif %}
   {% endfor %}
 </ol>

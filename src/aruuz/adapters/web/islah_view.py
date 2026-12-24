@@ -8,14 +8,14 @@ from aruuz.core import Meter
 
 from ..bootstrap import LineReview, Review
 from ..serialize import Terms
-from .taqti import Taqti, pieces, raw_word, taqti
+from .taqti import Piece, Taqti, broken, pieces, raw_word, taqti
 
 
 @dataclass(frozen=True)
 class IslahLine:
     number: int
     text: str
-    pieces: tuple[tuple[str, bool], ...]
+    pieces: tuple[Piece, ...]
     fits: bool
     izafats: tuple[str, ...]  # words that fit only if read with an izafat
     taqti: Taqti | None  # None: the line has no Urdu words
@@ -44,7 +44,7 @@ def line_of(number: int, each: LineReview, terms: Terms) -> IslahLine:
     return IslahLine(
         number,
         line.raw,
-        pieces(line, first),
+        pieces(line.raw, broken(line, first)),
         each.fits,
         tuple(raw_word(line.raw, line.words[i]) for i in each.unwritten),
         taqti(line, first, terms) if first else None,

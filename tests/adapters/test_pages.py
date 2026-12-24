@@ -15,7 +15,9 @@ from aruuz.adapters.corpus import Corpus
 from aruuz.adapters.web import keys
 from aruuz.adapters.web.app import create_app
 from aruuz.adapters.web.labels import urdu_digits
+from aruuz.adapters.web.taqti import pieces
 from aruuz.core import LicenseKind
+from aruuz.core.models import CharSpan
 
 from .conftest import AAH, KAUN, LOCAL, NEAR_MISS, RESTORED
 
@@ -239,7 +241,7 @@ def test_text_stands_out_from_its_ground(theme: int) -> None:
         "paper": ("ink",),
         "good": ("paper", "good-wash"),
         "odd": ("odd-wash",),
-        "bad": ("paper", "wash", "bad-wash"),
+        "bad": ("paper", "wash", "bad-wash", "foot-0", "foot-1"),
         "on-off": ("off",),
     }.items():
         for ground in grounds:
@@ -292,3 +294,31 @@ def test_the_map_shows_every_key(client: TestClient) -> None:
     for key in (*(k for row in keys.ROWS for k in row), keys.COMMA, keys.STOP):
         assert key.char in shown[0] and key.shifted in shown[0], key
     assert 'href="/tareeqa#naqsha"' in client.get("/").text
+
+
+def test_a_ghazal_shows_its_rhyme_in_the_lines_of_its_taqti(client: TestClient) -> None:
+    html = client.post("/", data={"text": f"{AAH}\n{KAUN}"}).text
+    assert html.count('<span class="qafiya">') == html.count('<span class="radif">') == 2
+    assert re.findall(r'<span class="qafiya">([^<]*)<', html) == ["اثر", "سر"]
+
+
+def test_no_line_of_a_poem_is_printed_twice(client: TestClient) -> None:
+    html = client.get("/kalam/ghalib/p-1").text
+    assert '<span class="qafiya">' in html
+    assert "rhymed" not in html
+
+
+def test_lines_without_a_common_rhyme_are_left_plain(client: TestClient) -> None:
+    html = client.post("/", data={"text": f"{AAH}\nنقش فریادی ہے کس کی شوخیِ تحریر کا"}).text
+    assert 'class="qafiya"' not in html
+    assert "قافیہ نہیں" not in visible(html)
+
+
+def test_a_word_may_break_the_meter_and_rhyme() -> None:
+    marks = ((CharSpan(3, 6), "off"), (CharSpan(3, 6), "qafiya"), (CharSpan(7, 9), "radif"))
+    assert pieces("ab cde fg", marks) == (
+        ("ab ", ""),
+        ("cde", "off qafiya"),
+        (" ", ""),
+        ("fg", "radif"),
+    )

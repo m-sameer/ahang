@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from aruuz.core import LicenseKind, Meter, MeterCategory, ScanResult
@@ -11,13 +11,14 @@ from aruuz.core import LicenseKind, Meter, MeterCategory, ScanResult
 from ..poems import PoemScan
 from ..serialize import Terms
 from . import labels
-from .taqti import Taqti, pieces, raw_word, taqti
+from .qafiya_view import QafiyaView
+from .taqti import Mark, Piece, Taqti, broken, pieces, raw_word, taqti
 
 
 @dataclass(frozen=True)
 class LineView:
     number: int
-    pieces: tuple[tuple[str, bool], ...]  # the raw line, cut where words are marked
+    pieces: tuple[Piece, ...]  # the raw line, cut where words are marked
     has_words: bool
     follows: bool
     meter: Meter | None
@@ -35,18 +36,23 @@ class FootView:
     zihafat: tuple[str, ...]
 
 
-def poem_view(scanned: PoemScan, terms: Terms) -> list[LineView]:
-    pairs = zip(scanned.results, scanned.followed, strict=True)
-    return [line_view(n, result, follows, terms) for n, (result, follows) in enumerate(pairs, 1)]
+def poem_view(
+    scanned: PoemScan, terms: Terms, rhyme: QafiyaView | None = None
+) -> list[LineView]:
+    marks = rhyme.marks if rhyme else ((),) * len(scanned.results)
+    lines = zip(scanned.results, scanned.followed, marks, strict=True)
+    return [line_view(n, *line, terms) for n, line in enumerate(lines, 1)]
 
 
-def line_view(number: int, result: ScanResult, follows: bool, terms: Terms) -> LineView:
+def line_view(
+    number: int, result: ScanResult, follows: bool, marks: Sequence[Mark], terms: Terms
+) -> LineView:
     line, candidates, best = result.line, result.candidates, result.dominant
     first = candidates[0] if candidates else None
     split = terms.split_word(best) if best else None
     return LineView(
         number=number,
-        pieces=pieces(line, first),
+        pieces=pieces(line.raw, (*broken(line, first), *marks)),
         has_words=bool(line.words),
         follows=follows,
         meter=best.meter if best else None,

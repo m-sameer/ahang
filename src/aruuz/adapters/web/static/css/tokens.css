@@ -15,8 +15,8 @@
     --accent: light-dark(#8a5a00, #f0c95c); /* where you are */
 
     /* Feet: turquoise and saffron by turns */
-    --foot-0: light-dark(#c5e6e2, #1d5753);
-    --foot-1: light-dark(#f8e2a0, #665014);
+    --foot-0: light-dark(#c5e6e2, #194e4a);
+    --foot-1: light-dark(#f8e2a0, #594510);
 
     /* How a line stands; always beside words that say the same */
     --good: light-dark(#17633f, #8ddcb0);

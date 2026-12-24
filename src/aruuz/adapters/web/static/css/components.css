@@ -82,6 +82,8 @@
 
   .books a { font-size: var(--text-xl); }
 
+  .more > summary { color: var(--ink-soft); font-size: var(--text-s); cursor: pointer; }
+
   /* What is known of one thing, by name */
   .notes {
     font-size: var(--text-s);

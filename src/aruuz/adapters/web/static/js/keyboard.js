@@ -1,8 +1,7 @@
-// The Urdu keyboard: types into the field last used, and while it is open lets
-// a Latin keyboard type Urdu as well.  The layout is in keys.py.
+// Urdu typing.  A Latin keyboard types Urdu in every field; the keyboard on the
+// page stays closed until it is asked for, and types into the field last used.  The layout is in keys.py.
 
 const FIELDS = "textarea, input[type=text], input[type=search]";
-const STORED = "keyboard";
 
 const keyboard = document.getElementById("keyboard");
 const shift = keyboard.querySelector("[data-do=shift]");
@@ -38,7 +37,6 @@ const setOpen = (open) => {
   setShift(false);
   for (const each of document.querySelectorAll("[data-keyboard]")) each.setAttribute("aria-expanded", open);
   document.querySelectorAll(FIELDS).forEach(quiet);
-  localStorage.setItem(STORED, open ? "open" : "");
 };
 
 // execCommand, though old, is the one way to edit that undo still understands;
@@ -84,7 +82,7 @@ document.addEventListener("focusin", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (!isOpen() || !event.target.matches(FIELDS) || event.isComposing) return;
+  if (!event.target.matches(FIELDS) || event.isComposing) return;
   if (event.key === "Shift") setShift(true);
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   // With caps lock on, the letter still follows the shift key.
@@ -92,7 +90,7 @@ document.addEventListener("keydown", (event) => {
     ? event.shiftKey ? event.key.toUpperCase() : event.key.toLowerCase()
     : event.key;
   const char = typed.get(latin);
-  if (char === undefined) return;
+  if (char === undefined || char === latin) return;
   event.preventDefault();
   edit("insertText", char);
 });
@@ -102,4 +100,3 @@ document.addEventListener("keyup", (event) => {
 });
 
 for (const each of document.querySelectorAll("[data-keyboard]")) each.hidden = false;
-if (document.querySelector(FIELDS) && localStorage.getItem(STORED)) setOpen(true);

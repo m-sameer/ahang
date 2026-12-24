@@ -4,7 +4,7 @@
 
 {% macro state(number, each, oob=false) %}
 <span class="state" id="misra-{{ number }}-hal"{% if oob %} hx-swap-oob="true"{% endif %}>
-  <span class="misra">{% if each %}{{ verse.words(each.pieces) }}{% else %}…{% endif %}</span>
+  <span class="misra">{% if each %}{{ ui.words(each.pieces) }}{% else %}…{% endif %}</span>
   {% if each and each.fits %}{{ ui.tag("good", "وزن میں ہے") }}{% elif each and each.taqti %}{{ ui.tag("bad", "وزن سے باہر") }}{% endif %}
 </span>
 {% endmacro %}

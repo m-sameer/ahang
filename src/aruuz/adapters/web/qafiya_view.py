@@ -10,6 +10,7 @@ from aruuz.core.models import CharSpan
 from ..bootstrap import Form, RhymeGroup
 from ..rhymes import PoemQafiya
 from . import labels
+from .taqti import Mark, Piece, pieces
 
 
 @dataclass(frozen=True)
@@ -39,41 +40,31 @@ class GroupView:
 
 @dataclass(frozen=True)
 class QafiyaView:
-    lines: tuple[tuple[tuple[str, str], ...], ...]  # pieces of each line: text, class
+    lines: tuple[tuple[Piece, ...], ...]
+    marks: tuple[tuple[Mark, ...], ...]  # by line
     groups: tuple[GroupView, ...]
     single: bool  # one rhyme through the whole poem
 
 
 def qafiya_view(found: PoemQafiya) -> QafiyaView:
     marked = {
-        group.lines[word.line]: (word.span, word.radif_span)
+        group.lines[word.line]: _marks(word.span, word.radif_span)
         for group in found.groups
         for word in group.result.words
     }
+    marks = tuple(marked.get(i, ()) for i in range(len(found.lines)))
     return QafiyaView(
-        lines=tuple(
-            _pieces(raw, *marked[i]) if i in marked else ((raw, ""),)
-            for i, raw in enumerate(found.lines)
-        ),
+        lines=tuple(map(pieces, found.lines, marks)),
+        marks=marks,
         groups=tuple(_group(g) for g in found.groups),
         single=found.form is Form.GHAZAL,
     )
 
 
-def _pieces(
-    raw: str, qafiya: CharSpan, radif: CharSpan | None
-) -> tuple[tuple[str, str], ...]:
+def _marks(qafiya: CharSpan, radif: CharSpan | None) -> tuple[Mark, ...]:
     if radif is None or radif.start < qafiya.end:  # a respelled word has no exact place
-        return (raw[: qafiya.start], ""), (raw[qafiya.start : qafiya.end], "qafiya"), (
-            raw[qafiya.end :], ""
-        )
-    return (
-        (raw[: qafiya.start], ""),
-        (raw[qafiya.start : qafiya.end], "qafiya"),
-        (raw[qafiya.end : radif.start], ""),
-        (raw[radif.start : radif.end], "radif"),
-        (raw[radif.end :], ""),
-    )
+        return ((qafiya, "qafiya"),)
+    return (qafiya, "qafiya"), (radif, "radif")
 
 
 def _group(group: RhymeGroup) -> GroupView:

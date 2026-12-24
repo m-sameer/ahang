@@ -7,13 +7,23 @@ of weights disagree.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 
-from aruuz.core import DivergenceKind, LicenseKind, MeterCandidate, NormalizedLine, WordToken
+from aruuz.core import (
+    DivergenceKind,
+    LicenseKind,
+    MeterCandidate,
+    NormalizedLine,
+    WordToken,
+)
+from aruuz.core.models import CharSpan
 
 from ..serialize import Terms
 
+type Mark = tuple[CharSpan, str]  # a stretch of the raw line, and what it is
+type Piece = tuple[str, str]  # text, and all that it is
 type _Pair = tuple[int | None, int | None]
 
 
@@ -68,16 +78,23 @@ def raw_word(raw: str, word: WordToken) -> str:
     return raw[word.span.start : word.span.end]
 
 
-def pieces(line: NormalizedLine, candidate: MeterCandidate | None) -> tuple[tuple[str, bool], ...]:
-    """The raw line, cut where a word leaves the meter; whether each piece does."""
-    broken = {d.word_index for d in candidate.divergences} if candidate else set[int]()
-    found: list[tuple[str, bool]] = []
-    at = 0
-    for index, word in enumerate(line.words):
-        if index in broken and word.span.start >= at:
-            found += [(line.raw[at : word.span.start], False), (raw_word(line.raw, word), True)]
-            at = word.span.end
-    return (*found, (line.raw[at:], False))
+def broken(line: NormalizedLine, candidate: MeterCandidate | None) -> list[Mark]:
+    """The words where the line leaves the meter."""
+    words = {d.word_index for d in candidate.divergences} if candidate else set[int]()
+    return [(line.words[index].span, "off") for index in sorted(words)]
+
+
+def pieces(raw: str, marks: Iterable[Mark]) -> tuple[Piece, ...]:
+    """The raw line, cut wherever a mark begins or ends."""
+    marks = tuple(marks)
+    cuts = sorted({0, len(raw), *(at for span, _ in marks for at in (span.start, span.end))})
+    return tuple(
+        (
+            raw[start:end],
+            " ".join(kind for span, kind in marks if span.start <= start and end <= span.end),
+        )
+        for start, end in pairwise(cuts)
+    )
 
 
 def _pairs(candidate: MeterCandidate) -> list[list[_Pair]]:

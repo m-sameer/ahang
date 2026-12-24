@@ -30,7 +30,7 @@ from ..limits import InputError, poem_lines, require_words, single_line
 from ..poems import PoemScan, review_text, scan_poem
 from ..qafiya_golden import QafiyaFigures
 from ..reports import CorpusReports, Problem
-from ..rhymes import find_qafiya
+from ..rhymes import PoemQafiya, find_qafiya, ghazal_qafiya
 from ..serialize import (
     islah_to_dict,
     meter_to_dict,
@@ -40,7 +40,7 @@ from ..serialize import (
 )
 from . import keys, labels
 from .islah_view import islah_view, line_of
-from .qafiya_view import qafiya_view
+from .qafiya_view import QafiyaView, qafiya_view
 from .taqti import taqti
 from .view import feet_view, meter_groups, poem_view
 
@@ -244,6 +244,10 @@ def _page_of[T](lines: Sequence[T], number: int) -> tuple[Sequence[T], int]:
     return lines[(number - 1) * _PAGE_SIZE : number * _PAGE_SIZE], pages
 
 
+def _rhyme(found: PoemQafiya | None) -> QafiyaView | None:
+    return qafiya_view(found) if found else None
+
+
 def _in_meter(book: Book, reports: CorpusReports, slug: str) -> list[Poem]:
     """The poems of ``book`` in a meter; none until the book has been scanned."""
     report = reports.get(book.slug)
@@ -271,7 +275,12 @@ def _add_pages(
 
     def scan_context(text: str) -> dict[str, Any]:
         scanned = _scan_text(services, text)
-        return {"lines": poem_view(scanned, services.terms), "meter": scanned.meter}
+        rhyme = _rhyme(ghazal_qafiya(services.qafiya, poem_lines(text)))
+        return {
+            "lines": poem_view(scanned, services.terms, rhyme),
+            "meter": scanned.meter,
+            "qafiya": rhyme,
+        }
 
     @app.get("/")
     def home(request: Request) -> HTMLResponse:
@@ -453,6 +462,11 @@ def _add_poem_page(
             raise _not_found()
         at = book.poems.index(found)
         scanned = scan_poem(services, found.lines)
+        rhyme = _rhyme(
+            find_qafiya(services.qafiya, found.lines, found.form)
+            if found.form
+            else ghazal_qafiya(services.qafiya, found.lines)
+        )
         report = reports.get(slug)
         # Where legacy read a line differently, by line number.
         legacy = {
@@ -465,12 +479,10 @@ def _add_poem_page(
             "poem": found,
             "before": book.poems[at - 1] if at else None,
             "after": book.poems[at + 1] if at + 1 < len(book.poems) else None,
-            "lines": poem_view(scanned, services.terms),
+            "lines": poem_view(scanned, services.terms, rhyme),
             "meter": scanned.meter,
             "legacy": legacy,
-            "qafiya": qafiya_view(find_qafiya(services.qafiya, found.lines, found.form))
-            if found.form
-            else None,
+            "qafiya": rhyme,
         }
         return templates.TemplateResponse(request, "poem.html", context)
 
@@ -628,14 +640,17 @@ def _add_golden(
         ghazal = [x for x in lines if (x.poet, x.ghazal) == (poet, number)]
         if not ghazal:
             raise _not_found()
-        scanned = scan_poem(services, [x.text for x in ghazal])
+        texts = [x.text for x in ghazal]
+        scanned = scan_poem(services, texts)
+        rhyme = _rhyme(ghazal_qafiya(services.qafiya, texts, is_ghazal=True))
         return page(
             request,
             "golden_ghazal.html",
             title=labels.ghazal(poet, number),
             poet=poet,
             expected=list(dict.fromkeys(x.expected[0] for x in ghazal)),
-            lines=poem_view(scanned, services.terms),
+            lines=poem_view(scanned, services.terms, rhyme),
             meter=scanned.meter,
+            qafiya=rhyme,
             restored={x.number: x.restored for x in ghazal if x.restored},
         )

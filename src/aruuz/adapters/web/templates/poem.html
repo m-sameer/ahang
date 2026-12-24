@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "_qafiya.html" as rhyme %}
 {% import "_ui.html" as ui %}
 {% import "_verse.html" as verse %}
 {% block title %}{{ poem.title }}{% endblock %}
@@ -7,14 +6,7 @@
 <article class="sheet">
   {{ ui.back("/kalam/" ~ book.slug, book.title, poem.heading) }}
   <h1>{{ poem.title }}</h1>
-  {{ verse.poem(lines, meter, false, legacy, poem.restored) }}
-  {% if qafiya %}
-  <section>
-    <h2>قافیہ اور ردیف</h2>
-    {{ rhyme.groups(qafiya) }}
-    {{ rhyme.lines(qafiya) }}
-  </section>
-  {% endif %}
+  {{ verse.poem(lines, meter, false, qafiya, legacy, poem.restored) }}
   <nav class="pager" aria-label="اور کلام">
     {% if before %}<a href="/kalam/{{ book.slug }}/{{ before.id }}" rel="prev"><span class="note">پچھلی</span> {{ before.title }}</a>{% endif %}
     {% if after %}<a href="/kalam/{{ book.slug }}/{{ after.id }}" rel="next"><span class="note">اگلی</span> {{ after.title }}</a>{% endif %}
