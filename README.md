@@ -7,7 +7,7 @@ This is a rewrite of the legacy `aruuz-nigar` engine (kept read-only at
 `../aruuz-nigar`). The behavioral contract of the legacy engine is frozen in
 [`docs/LEGACY_SPEC.md`](docs/LEGACY_SPEC.md).
 
-## Status: Phase 5 (islah) merged and deployed, awaiting sign-off
+## Status: all five phases done and deployed; Phase 5 (islah) signed off 2026-12-24
 
 - `src/aruuz/core/` — frozen models, protocols, `ScoringConfig` (locked)
 - `docs/LEGACY_SPEC.md` — full legacy behavior spec
