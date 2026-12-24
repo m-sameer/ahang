@@ -97,7 +97,8 @@ The legacy kafiya check maps these letters before comparison:
 | ح | ہ |
 | ط | ت |
 
-v2 accepts the pairs in `data/qafiya.yaml` (`same_sound`) and adds a note. A future lenient mode may add more (e.g. ق↔ک, ع↔غ) — that is
+v2 accepts the pairs in `data/qafiya.yaml` (`same_sound`) and adds a note. ن and ں are not such a pair: they are two
+sounds (user ruling 2026-12-24). A future lenient mode may add more (e.g. ق↔ک, ع↔غ) — that is
 a policy decision (ScoringConfig-era knobs), not a model change.
 
 ## 6. Legacy caveats

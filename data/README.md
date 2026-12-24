@@ -6,6 +6,9 @@
 | `zihafat.yaml` | the zihafat, as rewrites from one rukn to another |
 | `buhur.yaml` | the buhur and every meter: its feet, the zihafat that derive them, and the legacy ids and names it covers |
 | `licenses.yaml` | the licenses the engine applies, with their conditions |
+| `qafiya.yaml` | endings, suffixes and same-sound letters for the qafiya engine |
+| `islah.yaml` | what islah may change in a line; its word pairs work only once approved |
+| `rare_readings.yaml` | readings tried only to bring a line into the known meter of its poem |
 | `aruuz_nigar.db` | read-only SQLite lexicon with precompiled weights |
 | `corrections.yaml` | corrections to the dictionary, for review; approved rows go into the lexicon when it is rebuilt |
 | `corruptions.yaml` | corpus lines whose digitized text is wrong, with the line restored |

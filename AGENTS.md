@@ -17,7 +17,7 @@ behavioral oracle** — never modify it. Its behavior is frozen in
 | 2 | `data/` YAML (arkan-e-asli, usul, zihafat, buhur, licenses) → deterministic trie/WFST compilation at startup; read-only SQLite lexicon (`aruuz_nigar.db`, replaces `kafiya_index.pkl`); `aruuz/scansion` engine; parity vs baseline | **done — signed off 2026-12-23** |
 | 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | **done — signed off 2026-12-23** |
 | 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio, or HTTP on 127.0.0.1; in-process) | **done — signed off 2026-12-23** |
-| 5 | `aruuz/islah`: where a line leaves its meter, and small repairs that bring it back, checked for meter only; word pairs in `data/islah.yaml` wait for the user's review | in progress on `phase-5-islah` |
+| 5 | `aruuz/islah`: where a line leaves its meter, and small repairs that bring it back, checked for meter only; word pairs in `data/islah.yaml` wait for the user's review | merged and deployed 2026-12-24; awaiting sign-off |
 
 ## Architecture (hexagonal)
 
@@ -116,6 +116,20 @@ Classical terminology is the source of truth:
   legacy verdict on them (`scripts/export_legacy_qafiya.py`). Never hand-edit.
 * `scripts/eval_golden.py` — reports meter accuracy (dominant + candidate),
   foot alignment, and ms/line (mean/median/p95).
+
+## Open work
+
+* The word pairs in `data/islah.yaml` are all `proposed`; islah offers no other
+  form of a word until the user approves some.
+* Text without izafat marks. Iqbal's Urdu books as typed on allamaiqbal.com
+  (9,557 lines, nearly no izafat written) keep to their poem's meter in 79.2% of
+  lines, against 95.2% for the marked `nusakh` text (measured 2026-12-24; not a
+  tracked benchmark). The engine supplies one unwritten izafat per line, and none
+  after ہ or a vowel, nor on words of two letters; two per line is the next step.
+* Qafiya: hidden ita, and ita where a compound is written as two words
+  (درد مند), are not reported.
+* Four poems of Ghalib in the `nusakh` text print a ن among ں rhymes (شبستان
+  among گریباں) and so are reported as ikfa; likely misprints, not yet confirmed.
 
 ## Bugs
 

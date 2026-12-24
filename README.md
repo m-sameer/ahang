@@ -7,7 +7,7 @@ This is a rewrite of the legacy `aruuz-nigar` engine (kept read-only at
 `../aruuz-nigar`). The behavioral contract of the legacy engine is frozen in
 [`docs/LEGACY_SPEC.md`](docs/LEGACY_SPEC.md).
 
-## Status: Phase 4 (rhyme engine and MCP server), signed off
+## Status: Phase 5 (islah) merged and deployed, awaiting sign-off
 
 - `src/aruuz/core/` — frozen models, protocols, `ScoringConfig` (locked)
 - `docs/LEGACY_SPEC.md` — full legacy behavior spec
@@ -41,7 +41,7 @@ print(result.dominant.meter.name_urdu)
 
 ```sh
 uv run python scripts/fetch_corpus.py   # once: Ghalib and Iqbal, for the corpus pages
-uv run ahang serve                      # http://127.0.0.1:8000, this computer only
+uv run ahang serve                      # http://127.0.0.1:8000; docs/DEPLOY.md for a public server
 uv run ahang scan "کون جیتا ہے تری زلف کے سر ہونے تک"
 uv run ahang poem ghazal.txt --json
 uv run ahang qafiya ghazal.txt          # --form masnavi or rubai for those
@@ -64,7 +64,9 @@ JSON API: `POST /api/scan {"line"}`, `POST /api/poem {"text"}`,
 The pages ship HTMX (0BSD) and the Gulzar font (OFL); both licenses are in
 `src/aruuz/adapters/web/static/vendor/`.
 
-See `AGENTS.md` for the phase plan and invariants.
+See `AGENTS.md` for the phase plan, invariants and open work,
+[`docs/DEPLOY.md`](docs/DEPLOY.md) for updating the server, and
+[`docs/bugs.yaml`](docs/bugs.yaml) for reporting a bug.
 
 ## Getting started
 

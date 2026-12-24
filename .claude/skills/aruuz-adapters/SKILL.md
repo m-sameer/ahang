@@ -49,7 +49,7 @@ web app leaked state across requests — do not copy it).
   live web server and loses core explainability fields.
 * One FastMCP instance, `stdio` by default, HTTP on 127.0.0.1 as an opt-in.
 * MCP tools map 1:1 to port methods: `scan_line`, `scan_poem`,
-  `meters_list`, `meter`, `qafiya_check`. Each tool returns the full
+  `meters_list`, `meter`, `qafiya_check`, `islah`. Each tool returns the full
   `ScanResult`/`KafiyaResult` shape (lineage, licenses, top-K,
   divergences) — MCP clients should get *more* signal, never less.
 * Long-running work (corpus scans) is a separate tool with explicit

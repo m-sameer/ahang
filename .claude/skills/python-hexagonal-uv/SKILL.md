@@ -32,6 +32,7 @@ src/aruuz/          the importable package (src layout; hatchling build)
   core/             PURE: frozen models, Protocols, ScoringConfig
   scansion/         Phase 2 engine (implements core ports)
   rhyme/            Phase 4 engine (same NormalizedLine tokens + phonology)
+  islah/            Phase 5 repairs for lines that leave their meter
   adapters/         Phase 3/4 thin shells (FastAPI, FastMCP, Typer)
 data/               declarative YAML + read-only SQLite (Phase 2)
 scripts/            operational tooling (baseline export, eval)
