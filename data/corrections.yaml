@@ -649,3 +649,7 @@ corrections:
 
   # تجھ روئے خوے فشاں سے انجم ہی کیا خجل ہیں
   - {word: خوے, weights: ["x"], status: approved}
+
+  # now رَغَم -=; raghm, so that علی الرغم is a-lar-raghm -==-
+  # علی الرغمِ دشمن شہیدِ وفا ہوں
+  - {word: رغم, marks: [رَغْم], status: approved}

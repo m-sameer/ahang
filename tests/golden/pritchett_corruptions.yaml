@@ -39,6 +39,11 @@ corruptions:
     restored: گھر کو آتش دی محبت نے جلا کیا کیا کچھ
     note: ہ typed for ح
 
+  - line: 'mir|0571.01.2'
+    text: دلِ داغ گشتہ کباب ہے جگرِ گدختہ آب ہے
+    restored: دلِ داغ گشتہ کباب ہے جگرِ گداختہ آب ہے
+    note: an alif is missing; the transliteration has guda;xtah for gudaa;xtah
+
   - line: 'mir|0670.01.2'
     text: شکرِ خدا کہ ہقِ محبت ادا ہوا
     restored: شکرِ خدا کہ حقِ محبت ادا ہوا

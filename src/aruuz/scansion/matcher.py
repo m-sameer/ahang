@@ -8,7 +8,7 @@ ones by edit distance (:mod:`.nearest`).
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -25,9 +25,17 @@ from aruuz.core import (
     WordReading,
 )
 
-from .licenses import LicenseRules, Option, rare_options, shortened_final, word_options
+from .licenses import (
+    LicenseRules,
+    Option,
+    rare_options,
+    rare_words,
+    shortened_final,
+    word_options,
+)
 from .nearest import NearestMeters
 from .registry import MeterForm, TrieNode, YamlMeterRegistry
+from .syllables import Weights
 
 # On equal scores a classical bahr is the more specific claim than the
 # free-count hindi and zamzama meters, which accept far more lines.
@@ -85,9 +93,15 @@ class _Match:
 class TrieMeterMatcher:
     """Stateless apart from the compiled registry and license rules."""
 
-    def __init__(self, registry: YamlMeterRegistry, rules: LicenseRules) -> None:
+    def __init__(
+        self,
+        registry: YamlMeterRegistry,
+        rules: LicenseRules,
+        rare: Mapping[str, tuple[Weights, ...]],
+    ) -> None:
         self._registry = registry
         self._rules = rules
+        self._rare = rare  # by word: readings tried only within a known meter
         self._nearest = NearestMeters(registry)
 
     def match(
@@ -132,20 +146,25 @@ class TrieMeterMatcher:
         slug: str,
         config: ScoringConfig,
     ) -> MeterCandidate | None:
-        """The line in the meter ``slug``, if one izafat the printer left out, or
-        one other rare reading, brings it there.  Only for a meter that is known
-        otherwise: tried against every meter, such a reading finds a wrong one as
-        often as the right one.  A meter of free count fits too much for it to
-        mean anything."""
-        if self._registry.by_slug(slug).category in FREE_COUNT:
-            return None
+        """The line in the meter ``slug``, if one rare reading brings it there: an
+        izafat the printer left out, a word that is usually another, or a rare
+        form of the meter itself.  Only for a meter that is known otherwise:
+        tried against every meter, such a reading finds a wrong one as often as
+        the right one."""
         options = word_options(line, readings, self._rules)
+        changed = [*rare_words(line, options, self._rare)]
+        # A meter of free count fits too much for an izafat to mean anything.
+        if self._registry.by_slug(slug).category not in FREE_COUNT:
+            changed.extend(rare_options(line, readings, options, self._rules))
         found = [
             match
-            for changed in rare_options(line, readings, options, self._rules)
-            for match in self._exact(line, changed, config)
+            for each in changed
+            for match in self._exact(line, each, config)
             if match.form.slug == slug
         ]
+        if not found and (rare := self._registry.rare_trie(slug)) is not None:
+            shatr = self._registry.by_slug(slug).shatr_break
+            found = self._exact(line, options, config, [(shatr, rare)])
         if not found:
             return None
         return self._candidate(min(found, key=lambda m: m.step.cost), 1, config)
@@ -185,11 +204,15 @@ class TrieMeterMatcher:
         )
 
     def _exact(
-        self, line: NormalizedLine, options: Sequence[Sequence[Option]], config: ScoringConfig
+        self,
+        line: NormalizedLine,
+        options: Sequence[Sequence[Option]],
+        config: ScoringConfig,
+        tries: Iterable[tuple[int | None, TrieNode]] | None = None,
     ) -> list[_Match]:
         finals = [shortened_final(w, i, self._rules) for i, w in enumerate(line.words)]
         best: dict[str, _Match] = {}
-        for shatr, root in self._registry.tries():
+        for shatr, root in self._registry.tries() if tries is None else tries:
             # Keyed by whether the line so far ends in a short of its own:
             # only such a short may be the extra one of an overlong ending.
             frontier: dict[_State, _Step] = {(root, False, False): _Step()}

@@ -64,6 +64,7 @@ class YamlMeterRegistry:
         # Keyed by shatr break: a break constrains where words may end, so
         # those meters cannot share nodes with the unbroken ones.
         self._tries: dict[int | None, TrieNode] = {}
+        self._rare_tries: dict[str, TrieNode] = {}
         for decl in self._data.meters:
             forms = tuple(self._compile_forms(decl))
             meter = self._compile_meter(decl, forms[0])
@@ -76,6 +77,8 @@ class YamlMeterRegistry:
                 by_name.setdefault(name, []).append(meter)
             for form in forms:
                 insert_form(self._tries.setdefault(form.shatr_break, TrieNode(0)), form)
+            for form in _rare_forms(self._data, decl, forms):
+                insert_form(self._rare_tries.setdefault(meter.slug, TrieNode(0)), form)
         self._by_id = {k: tuple(v) for k, v in by_id.items()}
         self._by_name = {k: tuple(v) for k, v in by_name.items()}
 
@@ -121,6 +124,11 @@ class YamlMeterRegistry:
 
     def tries(self) -> Iterable[tuple[int | None, TrieNode]]:
         return self._tries.items()
+
+    def rare_trie(self, slug: str) -> TrieNode | None:
+        """Forms of a meter that are too loose to be offered to every line; not
+        in :meth:`tries`."""
+        return self._rare_tries.get(slug)
 
     def trie_signature(self) -> tuple[object, ...]:
         """Structural fingerprint, for determinism checks."""
@@ -241,6 +249,53 @@ def _mora_splits(data: MeterData, decl: MeterDecl, form: MeterForm) -> Iterator[
             feet = [r.roman for r in named]
             breaks = list(accumulate(len(r.syllables) for r in named))
         yield replace(form, weights=tuple(weights), feet=tuple(feet), foot_breaks=tuple(breaks))
+
+
+def _rare_forms(
+    data: MeterData, decl: MeterDecl, forms: tuple[MeterForm, ...]
+) -> Iterator[MeterForm]:
+    """The forms with one or more whole feet replaced by the rare rukn.
+
+    The last foot stays, so that the line ends on its long, and three shorts
+    never meet.
+    """
+    rule = decl.mora_equivalence
+    if rule is None or rule.rarely is None:
+        return
+    rare = data.arkan[rule.rarely].weights
+    arkan = [data.arkan[n] for n in rule.renamed_as]
+    whole = forms[0]
+    feet = [
+        whole.weights[a:b]
+        for a, b in zip((0, *whole.foot_breaks[:-1]), whole.foot_breaks, strict=True)
+    ]
+    for form in forms:
+        # Splitting a long keeps the beats, so each old foot is found by its beats.
+        parts, at = [], 0
+        for foot in feet:
+            start = at
+            while sum(form.weights[start:at]) < sum(foot):
+                at += 1
+            parts.append(form.weights[start:at])
+        places = [
+            i for i, part in enumerate(parts[:-1]) if part == feet[i] and sum(part) == sum(rare)
+        ]
+        for choice in product((False, True), repeat=len(places)):
+            chosen = {i for i, yes in zip(places, choice, strict=True) if yes}
+            weights = sum((rare if i in chosen else p for i, p in enumerate(parts)), ())
+            shorts = (WEIGHT_SHORT,) * 3
+            if not chosen or any(weights[i : i + 3] == shorts for i in range(len(weights))):
+                continue
+            named = _regroup(weights, arkan, len(parts))
+            if named is None:
+                raise MeterDataError(f"meter {decl.slug}: cannot name the feet of {weights}")
+            yield replace(
+                form,
+                weights=weights,
+                feet=tuple(r.roman for r in named),
+                foot_breaks=tuple(accumulate(len(r.syllables) for r in named)),
+                legacy_ids=(),
+            )
 
 
 def _regroup(weights: tuple[int, ...], arkan: list[Rukn], count: int) -> list[Rukn] | None:

@@ -179,7 +179,7 @@ def test_every_shipped_correction_scans_in_the_meter_of_its_ghazal(services: Ser
         folder / "pritchett.jsonl", services, corruptions=folder / "pritchett_corruptions.yaml"
     )
     restored = [x for x in shipped if x.restored]
-    assert len(restored) == 15
+    assert len(restored) == 16
     for line in restored:
         ghazal = [x for x in shipped if (x.poet, x.ghazal) == (line.poet, line.ghazal)]
         texts = [x.restored or x.text for x in ghazal]

@@ -83,6 +83,9 @@ class MoraEquivalence(_Strict):
     feet: Literal["all"] | tuple[int, ...]  # 1-based foot numbers
     split: Literal["first_long", "second_long"]
     renamed_as: tuple[Slug, ...]  # arkan that name the split feet, in order of preference
+    # A rukn of as many beats that may stand for a foot, but only in a line whose
+    # meter is known from its poem.
+    rarely: Slug | None = None
 
 
 class _Feet(_Strict):
@@ -205,8 +208,14 @@ def _check_meter(data: MeterData, meter: MeterDecl) -> None:
     ):
         raise MeterDataError(f"{where}: mora_equivalence names a missing foot")
 
-    for name in meter.mora_equivalence.renamed_as if meter.mora_equivalence else ():
-        _known(data.arkan, name, where)
+    if meter.mora_equivalence is not None:
+        for name in meter.mora_equivalence.renamed_as:
+            _known(data.arkan, name, where)
+        if (rare := meter.mora_equivalence.rarely) is not None:
+            _known(data.arkan, rare, where)
+            beats = sum(data.arkan[rare].weights)
+            if all(sum(data.arkan[f.rukn].weights) != beats for f in meter.feet[:-1]):
+                raise MeterDataError(f"{where}: no foot has the beats of {rare}")
 
     cycle = data.buhur[meter.bahr].cycle
     # The hindi meters count morae; their feet only name the result.

@@ -618,6 +618,14 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   and only to reach the meter of its poem. A classical meter that fits three
   quarters of a poem's scanned lines (`ScoringConfig.poem_regular_share`) leads
   it, even if بحرِ ہندی or بحرِ زمزمہ fits more of them.
+* **C-34** — rulings of the user, 2026-12-24, all gated as in C-33: only where a
+  line fits no meter, and only to reach the meter of its poem. (a) بہ may be long:
+  bah, the stem of بہنا, or Persian "better" (`data/rare_readings.yaml`). As an
+  ordinary second reading it gave wrong meters to lines with the preposition.
+  (b) In the 30-beat Hindi meter (id -2) a whole foot `==` may be `-=-` (جہاں تہاں),
+  never the last, and never so that three shorts meet. A `-=-` across two feet
+  is not accepted: with it more than half of all shuffled lines would scan. Also,
+  رغم is `=-`, so that علی الرغم is `-==-`; this holds everywhere.
 
 ## 14. Golden seed (12 canonical couplets)
 

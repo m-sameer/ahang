@@ -1835,7 +1835,12 @@ meters:
     name_roman: Baḥr-e-Hindī / Mutaqārib Musamman Muḍāʿaf
     category: hindi
     bahr: mutaqarib
-    mora_equivalence: {feet: all, split: second_long, renamed_as: [falun, falu, faulun, faulu, faal, fa]}
+    mora_equivalence:
+      feet: all
+      split: second_long
+      renamed_as: [falun, falu, faulun, faulu, faal, fa]
+      # a whole foot as short-long-short (جہاں تہاں), only within a poem in this meter
+      rarely: faulu
     legacy:
       - {id: -2, name_urdu: بحرِ ہندی/ متقارب مثمن مضاعف}
     feet: [falun, falun, falun, falun, falun, falun, falun, fa]

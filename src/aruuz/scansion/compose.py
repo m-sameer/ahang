@@ -7,6 +7,7 @@ from pathlib import Path
 
 from aruuz.core import LicenseKind
 
+from .corrections import load_rare_readings
 from .engine import UrduScansionEngine
 from .lexicon import SqliteLexicon
 from .licenses import load_license_rules
@@ -31,6 +32,8 @@ def build_stack(data_dir: Path) -> ScansionStack:
     rules = load_license_rules(data_dir)
     article = rules.get(LicenseKind.AL_PREFIX_ABSORPTION)
     scanner = UrduWordScanner(article.article if article else None)
-    matcher = TrieMeterMatcher(registry, rules)
+    matcher = TrieMeterMatcher(
+        registry, rules, load_rare_readings(data_dir / "rare_readings.yaml")
+    )
     engine = UrduScansionEngine(UrduNormalizer(), scanner, lexicon, matcher)
     return ScansionStack(registry, lexicon, matcher, engine)

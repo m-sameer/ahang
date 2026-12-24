@@ -285,6 +285,19 @@ def rare_options(
         yield (*options[:i], short, *options[i + 1 :])
 
 
+def rare_words(
+    line: NormalizedLine,
+    options: Sequence[tuple[Option, ...]],
+    rare: Mapping[str, tuple[Weights, ...]],
+) -> Iterator[tuple[tuple[Option, ...], ...]]:
+    """The options again, each time with one word taken as the rarer of two that
+    are spelled alike (بہ).  That is another word, not a license."""
+    for i, word in enumerate(line.words):
+        if found := rare.get(word.surface):
+            other = tuple(Option(weights, is_alternative=True) for weights in found)
+            yield (*options[:i], other, *options[i + 1 :])
+
+
 def _with_unwritten_izafat(
     line: NormalizedLine,
     readings: tuple[WordReading, ...],

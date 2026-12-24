@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from pathlib import Path
+from types import MappingProxyType
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
@@ -63,9 +65,26 @@ class _CorrectionsFile(BaseModel):
     corrections: tuple[Correction, ...]
 
 
+class _RareReadingsFile(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    readings: tuple[Correction, ...]
+
+
+def load_rare_readings(path: Path) -> Mapping[str, tuple[Weights, ...]]:
+    """Approved readings that are tried only within a known meter, by word."""
+    rows = load_yaml(path, _RareReadingsFile).readings
+    _refuse_repeats(path, rows)
+    return MappingProxyType({r.surface: r.readings for r in rows if r.status is Status.APPROVED})
+
+
 def load_corrections(path: Path) -> tuple[Correction, ...]:
     corrections = load_yaml(path, _CorrectionsFile).corrections
-    words = [c.surface for c in corrections]
+    _refuse_repeats(path, corrections)
+    return corrections
+
+
+def _refuse_repeats(path: Path, rows: Sequence[Correction]) -> None:
+    words = [row.surface for row in rows]
     if len(words) != len(set(words)):
         raise MeterDataError(f"{path.name}: a word is listed twice")
-    return corrections
