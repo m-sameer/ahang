@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
+{% import "_verse.html" as verse %}
 {% block title %}{{ title }}{% endblock %}
 {% block main %}
-<div class="sheet">
-  <p class="up"><a href="{{ base }}?shair={{ poet }}">{{ labels.GOLDEN }}</a></p>
+<article class="sheet">
+  {{ ui.back(base ~ "?shair=" ~ poet, labels.GOLDEN) }}
   <h1>{{ title }}</h1>
-  <p class="note">پریچٹ کے مطابق بحر: {% for each in expected %}<a href="/buhur/{{ each.slug }}">{{ each.name_urdu }}</a>{% if not loop.last %}، {% endif %}{% endfor %}</p>
+  <p>پریچٹ کے مطابق بحر: {{ verse.meter_links(expected) }}</p>
   <p class="note">انجن کے مطابق:</p>
-  {{ m.poem(lines, meter, false, {}, restored) }}
-</div>
+  {{ verse.poem(lines, meter, false, {}, restored) }}
+</article>
 {% endblock %}

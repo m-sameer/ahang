@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
 {% set heading = labels.AGREEMENT[kind] if kind else ("«" ~ word ~ "» پر ٹوٹنے والے مصرعے" if word else "سب مصرعے") %}
 {% block title %}{{ heading }}{% endblock %}
 {% block main %}
 <div class="sheet">
-  <p class="up"><a href="/kalam/tajziya{% if scope %}?kitab={{ scope }}{% endif %}">تجزیہ</a></p>
+  {{ ui.back("/kalam/tajziya" ~ ("?kitab=" ~ scope if scope else ""), "تجزیہ") }}
   <h1>{{ heading }}</h1>
   {% if not ready %}
   <p class="wait">سب مصرعوں کی تقطیع ہو رہی ہے۔ تھوڑی دیر بعد یہ صفحہ دوبارہ کھولیے۔</p>
   {% else %}
-  <p class="count">{{ total | urdu }} مصرعے</p>
-  <ul class="poems compared">
+  <p class="note">{{ total | urdu }} مصرعے</p>
+  <ul class="rows">
     {% for line in lines %}
     <li><a href="/kalam/{{ line.book }}/{{ line.poem.id }}#misra-{{ line.number }}">{{ line.text }}</a>
-      <span class="of">نیا: {{ line.current.name_urdu if line.current else "بحر نہیں ملی" }}{% if has_legacy %}<br>پرانا: {{ line.legacy_name or "بحر نہیں ملی" }}{% endif %}</span></li>
+      <span class="detail">نیا: {{ line.current.name_urdu if line.current else "بحر نہیں ملی" }}{% if has_legacy %}<br>پرانا: {{ line.legacy_name or "بحر نہیں ملی" }}{% endif %}</span></li>
     {% endfor %}
   </ul>
-  {{ m.pager(number, pages, query) }}
+  {{ ui.pager(number, pages, query) }}
   {% endif %}
 </div>
 {% endblock %}

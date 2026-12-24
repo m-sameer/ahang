@@ -1,0 +1,77 @@
+/* Every colour, size and space the site uses, each named for its job. */
+@layer tokens, base, layout, components, keyboard, verse, figures;
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Paper and ink */
+    --paper: light-dark(#ffffff, #11172b);
+    --wash: light-dark(#f3f5fa, #1a2240); /* controls, and what is not the text */
+    --rule: light-dark(#dde3ee, #303b61);
+    --edge: light-dark(#7c86a9, #7d89b5); /* the outline of a field */
+    --ink: light-dark(#1b2a5e, #e9ecf7);
+    --ink-soft: light-dark(#55618c, #aeb8d8);
+    --accent: light-dark(#8a5a00, #f0c95c); /* where you are */
+
+    /* Feet: turquoise and saffron by turns */
+    --foot-0: light-dark(#c5e6e2, #1d5753);
+    --foot-1: light-dark(#f8e2a0, #665014);
+
+    /* How a line stands; always beside words that say the same */
+    --good: light-dark(#17633f, #8ddcb0);
+    --good-wash: light-dark(#e0f3e8, #163d2c);
+    --odd: light-dark(#7a4d00, #f3cd74);
+    --odd-wash: light-dark(#fcefcf, #463510);
+    --bad: light-dark(#a81845, #ff9db4);
+    --bad-wash: light-dark(#fbe4ea, #51182b);
+    --off: light-dark(#b3204d, #c2315d); /* behind a syllable that does not agree */
+    --on-off: #ffffff;
+
+    /* Licenses: four hues, told apart in colour blindness, in three strokes */
+    --license-1: light-dark(#2456c8, #4a86f0);
+    --license-2: light-dark(#dd7a00, #d98a1e);
+    --license-3: light-dark(#a3268a, #d458a8);
+    --license-4: light-dark(#2aa35c, #3fae80);
+
+    /* Figures: one colour for each engine, a neutral one where there is one series */
+    --bar-now: light-dark(#3a55b8, #8ea4f5);
+    --bar-old: light-dark(#b87d00, #dba23a);
+    --bar-one: light-dark(#66719b, #97a2ca);
+
+    /* Type.  Nastaliq is tall: it needs more leading than size suggests. */
+    --nastaliq: "Gulzar", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    --symbols: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --text-s: 1rem;
+    --text-m: 1.125rem;
+    --text-l: 1.4rem;
+    --text-xl: 1.7rem;
+    --text-xxl: 2.1rem;
+    --leading: 2.15;
+    --drop: .35em; /* Gulzar sits high in its line; a filled box adds this above it */
+
+    /* Space */
+    --space-1: .25rem;
+    --space-2: .5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2.5rem;
+    --space-6: 4rem;
+
+    --page: 76rem;
+    --column: 52rem;
+    --side: 23rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+    --corner: 4px;
+  }
+
+  @media (max-width: 40rem) {
+    :root {
+      --text-l: 1.25rem;
+      --text-xl: 1.45rem;
+      --text-xxl: 1.7rem;
+      --space-5: 1.75rem;
+      --space-6: 2.5rem;
+    }
+  }
+}

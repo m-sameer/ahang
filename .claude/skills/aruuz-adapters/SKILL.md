@@ -41,6 +41,21 @@ web app leaked state across requests — do not copy it).
   models are frozen, so `dataclasses.asdict` / `dataclasses.fields`
   serialization is safe and is the canonical way to emit JSON.
 
+### Pages and styles
+
+* Urdu only; no inline style or script (CSP); every page works without JavaScript.
+* One notation, `=` and `-`, and one table for every taqti: `web/taqti.py`
+  arranges it, `_verse.html` draws it. General pieces are in `_ui.html`.
+* `static/css/` is layered: tokens, base, layout, components, verse, figures.
+  Colours are written only in `tokens.css`, each as `light-dark(…)`. Tests check
+  contrast in both themes and fail on undefined names and unused classes.
+* A license is a line under its word; hue and stroke together tell the kind, and a
+  legend names those in the poem. A new `LicenseKind` needs its line in `verse.css`.
+* The keyboard, the typing of a Latin keyboard and the map on `/tareeqa` are all
+  drawn from `web/keys.py`. Latin letters appear only there, in `<kbd>`.
+* A state is a soft tag with words, never colour alone. Check pages in light and
+  dark, at phone width too.
+
 ## FastMCP (stdio or HTTP, in-process)
 
 * The MCP server runs **in-process** (the engine is in the same Python

@@ -1,0 +1,79 @@
+{# Pieces that any page may use. #}
+
+{% macro back(url, text, more="") %}<p class="back"><a href="{{ url }}">{{ text }}</a>{% if more %}، {{ more }}{% endif %}</p>{% endmacro %}
+
+{% macro tag(state, text) %}<span class="tag" data-state="{{ state }}">{{ text }}</span>{% endmacro %}
+
+{# Links to views of one thing, the present one marked.  links: (url, text, is_current, count) #}
+{% macro tabs(label, links) %}
+<nav class="tabs" aria-label="{{ label }}">
+  {% for url, text, current, count in links %}
+  <a href="{{ url }}"{% if current %} aria-current="page"{% endif %}>{{ text }}{% if count is not none %} <span class="count">{{ count | urdu }}</span>{% endif %}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{# links: (id, text, count) #}
+{% macro contents(links) %}
+<nav class="contents" aria-label="اس صفحے پر">
+  <ul>{% for id, text, count in links %}<li><a href="#{{ id }}">{{ text }}</a>{% if count is not none %} <span class="count">{{ count | urdu }}</span>{% endif %}</li>{% endfor %}</ul>
+</nav>
+{% endmacro %}
+
+{# Narrows a list on the page as one types; page.js shows it and does the work. #}
+{% macro filter(items, label) %}
+<div class="filter" data-filter="{{ items }}" hidden>
+  <label for="filter">{{ label }}</label>
+  <input id="filter" type="search" dir="rtl" lang="ur" autocomplete="off" spellcheck="false">
+  {{ keyboard() }}
+  <p class="note" role="status"></p>
+</div>
+{% endmacro %}
+
+{# Asks again until the corpus has been scanned. #}
+{% macro wait(url, text) %}
+<p class="wait" hx-get="{{ url }}" hx-trigger="every 2s" hx-target="#main" hx-select="#main > *">{{ text }}</p>
+{% endmacro %}
+
+{% macro pager(number, pages, query) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="صفحے">
+  {% if number > 1 %}<a href="?{{ dict(query, safha=number - 1) | urlencode }}">پچھلا صفحہ</a>{% endif %}
+  <span>صفحہ {{ number | urdu }} از {{ pages | urdu }}</span>
+  {% if number < pages %}<a href="?{{ dict(query, safha=number + 1) | urlencode }}">اگلا صفحہ</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# Opens the Urdu keyboard; keyboard.js shows it and does the work. #}
+{% macro keyboard() %}<button type="button" class="open-keyboard" data-keyboard aria-controls="keyboard" aria-expanded="false" hidden>اردو کی بورڈ</button>{% endmacro %}
+
+{# A vowel sign needs something to stand on. #}
+{% macro letter(char) %}{{ "◌" if char is combining }}{{ char }}{% endmacro %}
+
+{# --- figures --- #}
+
+{% macro bar(percent, kind="one") %}<svg class="bar" data-kind="{{ kind }}" aria-hidden="true"><rect x="{{ 100 - percent }}%" width="{{ percent }}%" height="100%" rx="2"/></svg>{% endmacro %}
+
+{# One share of a whole: its name, a bar, the percentage and the count. #}
+{% macro share_row(label, count, whole, kind="one", url="") %}
+<tr>
+  <th scope="row">{% if url %}<a href="{{ url }}">{{ label }}</a>{% else %}{{ label }}{% endif %}</th>
+  <td class="plot">{{ bar(share(count, whole), kind) }}</td>
+  <td class="figure">{{ share(count, whole) | urdu }}٪</td>
+  <td class="figure count">{{ count | urdu }}</td>
+</tr>
+{% endmacro %}
+
+{# rows: (label, count), or (label, count, kind) #}
+{% macro share_table(rows, whole) %}
+<table class="stats">
+  {% for row in rows %}{{ share_row(row[0], row[1], whole, row[2] if row | length > 2 else "one") }}{% endfor %}
+</table>
+{% endmacro %}
+
+{% macro word_list(words, url) %}
+<ul class="word-list">
+  {% for word, count in words %}<li><a href="{{ url | replace("WORD", word | urlencode) }}">{{ word }}</a> <span class="count">{{ count | urdu }}</span></li>{% endfor %}
+</ul>
+{% endmacro %}

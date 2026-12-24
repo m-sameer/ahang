@@ -1,0 +1,125 @@
+/* Pieces any page may use; their markup is in _ui.html. */
+@layer components {
+  .note, .count, .back, .wait { color: var(--ink-soft); }
+  .note, .count, .back { font-size: var(--text-s); }
+  .note a { color: var(--ink); }
+
+  .folds button, .open-keyboard {
+    justify-self: start;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+    cursor: pointer;
+
+    &:hover { color: var(--ink); }
+  }
+
+  .open-keyboard { text-decoration: underline 1px var(--edge); text-underline-offset: .55em; }
+
+  .empty, .alert { font-size: var(--text-l); }
+
+  .alert {
+    border-inline-start: 4px solid var(--off);
+    padding-inline-start: var(--space-3);
+  }
+
+  .tag {
+    display: inline-block;
+    border-radius: var(--corner);
+    padding: var(--drop) .6rem 0;
+    font-size: var(--text-s);
+    line-height: 1.75;
+    white-space: nowrap;
+
+    &[data-state="good"] { background: var(--good-wash); color: var(--good); }
+    &[data-state="odd"] { background: var(--odd-wash); color: var(--odd); }
+    &[data-state="bad"] { background: var(--bad-wash); color: var(--bad); }
+  }
+
+  .tabs, .pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .tabs {
+    border-bottom: 1px solid var(--rule);
+
+    a { padding-block: var(--space-1); text-decoration-color: transparent; }
+    a:hover { text-decoration-color: var(--edge); }
+    [aria-current] { box-shadow: 0 3px 0 var(--accent); }
+  }
+
+  .pager { justify-content: space-between; margin-top: var(--space-5); }
+
+  .contents {
+    font-size: var(--text-s);
+
+    a { text-decoration-color: transparent; }
+    a:hover { text-decoration-color: var(--edge); }
+  }
+
+  /* A list of links, each with what is known of it at the far side */
+  .rows {
+    > li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      column-gap: var(--space-4);
+      border-top: 1px solid var(--rule);
+      padding-block: var(--space-1);
+    }
+
+    > li:hover { background: var(--wash); }
+    a { text-decoration-color: transparent; }
+    a:hover { text-decoration-color: currentcolor; }
+    .detail { color: var(--ink-soft); font-size: var(--text-s); }
+  }
+
+  .books a { font-size: var(--text-xl); }
+
+  /* What is known of one thing, by name */
+  .notes {
+    font-size: var(--text-s);
+
+    > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+    dt { color: var(--ink-soft); }
+  }
+
+  .choice, fieldset { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+  .choice select { flex: 1; min-width: 0; }
+  fieldset { border: 0; }
+  legend { float: inline-start; color: var(--ink-soft); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin-top: var(--space-3);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+
+    b { color: var(--ink); font-family: var(--symbols); }
+    .off { color: var(--bad); }
+    i { display: inline-block; width: 1.2rem; height: .8rem; border-radius: 2px; vertical-align: middle; }
+  }
+
+  .prose {
+    max-width: 42rem;
+
+    p, li { margin-top: var(--space-2); }
+    ul { list-style: disc; padding-inline-start: 1.25rem; }
+    ol { list-style: urdu; padding-inline-start: 1.75rem; }
+    .notes { font-size: inherit; }
+  }
+
+  @counter-style urdu {
+    system: extends decimal;
+    symbols: "۰" "۱" "۲" "۳" "۴" "۵" "۶" "۷" "۸" "۹";
+    suffix: "۔ ";
+  }
+}

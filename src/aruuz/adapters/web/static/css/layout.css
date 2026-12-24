@@ -1,0 +1,108 @@
+/* Where things stand on the page. */
+@layer layout {
+  .site {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-5);
+    border-bottom: 1px solid var(--rule);
+    padding-block-start: var(--space-2);
+    padding-inline: max(var(--gutter), (100% - var(--page)) / 2);
+
+    .name { font-size: var(--text-xl); text-decoration: none; }
+
+    nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+
+    nav a {
+      padding-block: var(--space-2);
+      text-decoration-color: transparent;
+
+      &:hover { text-decoration-color: var(--edge); }
+      &[aria-current] { box-shadow: 0 3px 0 var(--accent); }
+    }
+  }
+
+  main, .site-foot {
+    max-width: calc(var(--page) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  main { min-height: 70vh; padding-block: var(--space-4) var(--space-6); }
+
+  .site-foot {
+    border-top: 1px solid var(--rule);
+    padding-block: var(--space-3) var(--space-4);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+  }
+
+  /* One column, for reading */
+  .sheet { max-width: var(--column); margin-inline: auto; }
+
+  /* A side for controls and contents, which stays in view beside the main part */
+  .split { display: grid; gap: var(--space-4) var(--space-5); }
+
+  .split > * { min-width: 0; }
+
+  .panel {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .workbench .panel {
+    border-radius: var(--corner);
+    padding: var(--space-4);
+    background: var(--wash);
+  }
+
+  .panel h1 { font-size: var(--text-xl); }
+
+  section + section, * + section { margin-top: var(--space-5); }
+
+  @media (min-width: 64rem) {
+    .split { grid-template-columns: var(--side) minmax(0, 1fr); }
+
+    .split > .panel {
+      position: sticky;
+      top: var(--space-3);
+      align-self: start;
+      max-height: calc(100vh - 2 * var(--space-3));
+      padding-top: var(--space-3); /* or the scrolling would clip the tall letters */
+      overflow-y: auto;
+    }
+
+    .split.workbench > .panel { padding-top: var(--space-4); }
+    .split:not(.workbench) { --side: 16rem; }
+  }
+
+  @media (max-width: 63.99rem) {
+    .contents ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+  }
+
+  .skip {
+    position: absolute;
+    inset-inline-start: var(--space-3);
+    top: -6rem;
+    z-index: 1;
+    padding-inline: var(--space-3);
+    background: var(--foot-1);
+
+    &:focus { top: 0; }
+  }
+
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media print {
+    .site nav, .workbench .panel, .panel nav, .filter, .folds, .pager, .keyboard { display: none !important; }
+    .split { display: block; }
+  }
+}

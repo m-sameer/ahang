@@ -1,22 +1,30 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
+{% import "_verse.html" as verse %}
 {% block title %}{{ meter.name_urdu }}{% endblock %}
 {% block main %}
 <div class="sheet">
+  {{ ui.back("/buhur", "بحریں") }}
   <h1>{{ meter.name_urdu }}</h1>
   <ol class="arkan">
-    {% for name in meter.feet %}
-    <li class="{{ loop.cycle('odd', 'even') }}"><span class="marks" aria-hidden="true">{{ m.marks(terms.rukn_weights[name]) }}</span>{{ terms.rukn_names[name] }}</li>
+    {% for foot in feet %}
+    <li data-foot="{{ loop.index0 % 2 }}">
+      {{ verse.signs(foot.weights) }}
+      <span class="rukn">{{ foot.name }}</span>
+      <span class="zihaf">{{ foot.zihafat | join("، ") or "سالم" if meter.lineage else "" }}</span>
+    </li>
     {% endfor %}
   </ol>
-  <h2>زحافات</h2>
-  {% if meter.lineage %}
-  <ul class="zihafat">
-    {% for name in meter.lineage | map(attribute="zihafat") | unique %}<li>{{ terms.zihaf_names[name] }}</li>{% endfor %}
-  </ul>
-  {% else %}
-  <p>اس بحر میں کوئی زحاف درج نہیں۔</p>
-  {% endif %}
-  <p class="legend"><i class="long"></i> بلند ہجا <i class="short"></i> کوتاہ ہجا</p>
+  {{ verse.legend() }}
+  {% if not meter.lineage %}<p class="note">اس بحر میں کوئی زحاف درج نہیں۔</p>{% endif %}
+  {% for book, count, poems in examples %}
+  <section>
+    <h2>{{ book.title }} میں <span class="count">{{ count | urdu }} نظمیں اور غزلیں</span></h2>
+    <ul class="rows">
+      {% for poem in poems %}<li><a href="/kalam/{{ book.slug }}/{{ poem.id }}">{{ poem.title }}</a></li>{% endfor %}
+    </ul>
+    {% if count > poems | length %}<p><a href="/kalam/{{ book.slug }}?bahr={{ meter.slug }}">سب {{ count | urdu }} دیکھیے</a></p>{% endif %}
+  </section>
+  {% endfor %}
 </div>
 {% endblock %}

@@ -1,0 +1,25 @@
+{# The Urdu keyboard.  Its layout is in keys.py; keyboard.js reads it from here. #}
+{% import "_ui.html" as ui %}
+{% macro key(k) %}
+<button type="button" data-key="{{ k.latin }}" data-char="{{ k.char }}" data-shifted-key="{{ k.shifted_latin }}" data-shifted="{{ k.shifted }}" aria-label="{{ k.name }}" data-label="{{ k.shifted_name }}"><span>{{ ui.letter(k.char) }}</span><span>{{ ui.letter(k.shifted) }}</span></button>
+{% endmacro %}
+
+<div class="keyboard" id="keyboard" role="group" aria-label="اردو کی بورڈ" hidden>
+  <div class="keys" dir="ltr">
+    {% for row in keys.ROWS %}
+    <div>
+      {% if loop.last %}<button type="button" class="wide" data-do="shift" aria-pressed="false" aria-label="دوسرے حرف"><span aria-hidden="true">⇧</span></button>{% endif %}
+      {% for each in row %}{{ key(each) }}{% endfor %}
+      {% if loop.last %}<button type="button" class="wide" data-do="delete" aria-label="مٹائیے"><span aria-hidden="true">⌫</span></button>{% endif %}
+    </div>
+    {% endfor %}
+    <div>
+      <button type="button" class="wide" data-do="close">بند</button>
+      {{ key(keys.COMMA) }}
+      <button type="button" class="space" data-key=" " data-char=" " data-shifted-key=" " data-shifted=" ">فاصلہ</button>
+      {{ key(keys.STOP) }}
+      <button type="button" class="wide" data-do="line">نئی سطر</button>
+    </div>
+  </div>
+  <p class="note">اپنے کی بورڈ سے بھی لکھ سکتے ہیں: ہر حرف اپنی آواز والی انگریزی کنجی پر ہے، اور دوسرا حرف شفٹ کے ساتھ۔ <a href="/tareeqa#naqsha">نقشہ دیکھیے</a></p>
+</div>

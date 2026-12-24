@@ -1,0 +1,12 @@
+{% import "_ui.html" as ui %}
+{% if report %}
+<div data-ready>
+{{ ui.tabs("توجہ طلب مصرعے", [
+  ("/kalam/" ~ book.slug, "سب نظمیں", kind is not defined, book.poems | length),
+  ("/kalam/" ~ book.slug ~ "/masail?qism=" ~ Problem.UNMATCHED.value, "بحر نہیں ملی", kind == Problem.UNMATCHED, report.problems(Problem.UNMATCHED) | length),
+  ("/kalam/" ~ book.slug ~ "/masail?qism=" ~ Problem.DIFFERS.value, "بحر مختلف ہے", kind == Problem.DIFFERS, report.problems(Problem.DIFFERS) | length),
+]) }}
+</div>
+{% else %}
+{{ ui.wait(request.url.path, "سب مصرعوں کی تقطیع ہو رہی ہے۔ تھوڑی دیر میں ہر غزل کی بحر یہاں آ جائے گی۔") }}
+{% endif %}

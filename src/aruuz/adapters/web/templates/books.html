@@ -4,12 +4,12 @@
 <div class="sheet">
   <h1>کلام</h1>
   {% if books %}
-  <ul class="books">
+  <ul class="rows books">
     {% for book in books %}
-    <li><a href="/kalam/{{ book.slug }}">{{ book.title }}</a> <span class="count">{{ book.poems | length | urdu }} نظمیں اور غزلیں</span></li>
+    <li><a href="/kalam/{{ book.slug }}">{{ book.title }}</a> <span class="detail">{{ book.poems | length | urdu }} نظمیں اور غزلیں</span></li>
     {% endfor %}
+    <li><a href="/kalam/tajziya">تجزیہ</a> <span class="detail">انجن کتنا درست ہے، اور کون سی بحر کتنی برتی گئی</span></li>
   </ul>
-  <h2><a href="/kalam/tajziya">تجزیہ: اعداد و شمار، اور پرانے اور نئے انجن کا موازنہ</a></h2>
   {% else %}
   <p>کلام ابھی اس کمپیوٹر پر نہیں ہے۔ یہ حکم چلائیے، پھر پروگرام دوبارہ شروع کیجیے:</p>
   <p dir="ltr"><code>uv run python scripts/fetch_corpus.py</code></p>

@@ -1,0 +1,40 @@
+/* Counts and shares. */
+@layer figures {
+  .stats {
+    width: 100%;
+    margin-top: var(--space-2);
+
+    th { padding-inline-end: var(--space-3); }
+    thead th { color: var(--ink-soft); font-size: var(--text-s); }
+    tr { border-top: 1px solid var(--rule); }
+    thead tr { border-top: 0; }
+    a { text-decoration-color: transparent; }
+    a:hover { text-decoration-color: currentcolor; }
+    .plot { width: 42%; }
+    .figure { padding-inline-start: var(--space-3); white-space: nowrap; }
+    td:not([class]) { padding-inline-end: var(--space-3); }
+  }
+
+  .stats.by-meter .plot { width: 24%; }
+  .stats.by-book .plot { width: 20%; }
+  .pairs tr + tr { border-top: 0; }
+  .pairs td { line-height: 1.8; }
+
+  .bar { display: block; width: 100%; height: .7rem; fill: var(--bar-one); }
+  .bar[data-kind="now"] { fill: var(--bar-now); }
+  .bar[data-kind="old"] { fill: var(--bar-old); }
+  .legend [data-kind="now"] { background: var(--bar-now); }
+  .legend [data-kind="old"] { background: var(--bar-old); }
+
+  .word-list { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+
+  @media (max-width: 40rem) {
+    .stats {
+      th { padding-inline-end: var(--space-2); }
+      .plot { width: 26%; }
+      .figure { padding-inline-start: var(--space-2); }
+    }
+
+    .stats:is(.by-meter, .by-book) .plot { display: none; }
+  }
+}

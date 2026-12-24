@@ -1,0 +1,18 @@
+{# A tool: what is typed stays beside what is found. #}
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block main %}
+<div class="split workbench">
+  <form class="panel" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="#result" hx-disabled-elt="find button">
+    <h1><label for="text">{% block heading %}{% endblock %}</label></h1>
+    <textarea id="text" name="text" rows="4" dir="rtl" lang="ur" spellcheck="false" aria-describedby="hint">{{ text }}</textarea>
+    {{ ui.keyboard() }}
+    <p id="hint" class="note">{% block hint %}{% endblock %}</p>
+    {% block choices %}{% endblock %}
+    <button type="submit">{% block submit %}{% endblock %}</button>
+  </form>
+  <div id="result" aria-live="polite">
+    {% if message %}{% include "_alert.html" %}{% else %}{% include result %}{% endif %}
+  </div>
+</div>
+{% endblock %}

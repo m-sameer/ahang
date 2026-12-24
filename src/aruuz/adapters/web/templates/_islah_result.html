@@ -1,31 +1,22 @@
-{% import "_macros.html" as m with context %}
-{% import "_islah_macros.html" as i with context %}
+{% import "_draft.html" as draft %}
+{% import "_verse.html" as verse %}
 {% if found.meter %}
-<div class="bahr">
-  {% if found.is_nearest %}<p class="note">کوئی مصرع پورا وزن میں نہیں۔ قریب ترین بحر یہ ہے:</p>{% endif %}
-  <h2><a href="/buhur/{{ found.meter.slug }}">{{ found.meter.name_urdu }}</a></h2>
-  {{ m.feet_strip(found.meter) }}
-  {% if found.is_free %}<p class="note">یہ بحر لچک دار ہے، اور بہت سے مصرعے اس میں سما جاتے ہیں۔ آپ کسی اور بحر میں لکھ رہے ہیں تو اسے اوپر سے چن لیجیے۔</p>{% endif %}
-</div>
-<p class="folds" hidden>
-  <button type="button" data-fold="open"><span aria-hidden="true">+</span> سب کھولیے</button>
-  <button type="button" data-fold="shut"><span aria-hidden="true">−</span> سب بند کیجیے</button>
-</p>
-<ol class="poem draft">
+{% if found.is_nearest %}<p class="note">کوئی مصرع پورا وزن میں نہیں۔ قریب ترین بحر یہ ہے:</p>{% endif %}
+{{ verse.finding(found.meter, "یہ بحر لچک دار ہے، اور بہت سے مصرعے اس میں سما جاتے ہیں۔ آپ کسی اور بحر میں لکھ رہے ہیں تو اسے چن لیجیے۔" if found.is_free else "") }}
+{{ verse.folds() }}
+<ol class="lines draft">
   {% for each in found.lines %}
-  <li id="misra-{{ each.number }}">
-    <details{% if not each.fits %} open{% endif %}>
-      <summary>{{ i.state(each.number, each) }}</summary>
-      <label class="unseen" for="misra-{{ each.number }}-matn">مصرع {{ each.number | urdu }} بدلیے</label>
-      <input id="misra-{{ each.number }}-matn" name="misra" type="text" dir="rtl" lang="ur" autocomplete="off" spellcheck="false" maxlength="300" value="{{ each.text }}"
-        hx-post="/islah/misra" hx-trigger="input changed delay:250ms" hx-sync="this:replace" hx-target="#misra-{{ each.number }}-wazn"
-        hx-vals='{{ {"bahr": found.meter.slug, "number": each.number} | tojson }}'>
-      <div id="misra-{{ each.number }}-wazn">{{ i.body(each) }}</div>
-    </details>
-  </li>
+  {% call verse.line(each.number, not each.fits) %}
+  <summary>{{ draft.state(each.number, each) }}</summary>
+  <label class="unseen" for="misra-{{ each.number }}-matn">مصرع {{ each.number | urdu }} بدلیے</label>
+  <input id="misra-{{ each.number }}-matn" name="misra" type="text" dir="rtl" lang="ur" autocomplete="off" spellcheck="false" maxlength="300" value="{{ each.text }}"
+    hx-post="/islah/misra" hx-trigger="input changed delay:250ms" hx-sync="this:replace" hx-target="#misra-{{ each.number }}-wazn"
+    hx-vals='{{ {"bahr": found.meter.slug, "number": each.number} | tojson }}'>
+  <div id="misra-{{ each.number }}-wazn">{{ draft.weights(each) }}</div>
+  {% endcall %}
   {% endfor %}
 </ol>
-<p class="legend"><b aria-hidden="true">=</b> بلند ہجا <b aria-hidden="true">-</b> کوتاہ ہجا <b class="off" aria-hidden="true">؟</b> ہجا کم ہے <b class="off" aria-hidden="true">×</b> ہجا زائد ہے</p>
+{{ verse.legend(true) }}
 {% else %}
-<p class="bahr none">کسی مصرعے کی بحر نہیں ملی۔ اوپر سے وہ بحر چن لیجیے جس میں آپ لکھ رہے ہیں۔</p>
+<p class="empty">کسی مصرعے کی بحر نہیں ملی۔ وہ بحر چن لیجیے جس میں آپ لکھ رہے ہیں۔</p>
 {% endif %}

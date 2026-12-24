@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
 {% block title %}توجہ طلب مصرعے{% endblock %}
 {% block main %}
 <div class="sheet">
-  <p class="up"><a href="/kalam/{{ book.slug }}">{{ book.title }}</a></p>
+  {{ ui.back("/kalam/" ~ book.slug, book.title) }}
   <h1>توجہ طلب مصرعے</h1>
-  {% include "_kinds.html" %}
+  {% include "_problems_nav.html" %}
   {% if lines %}
-  <ul class="poems problems">
+  <ul class="rows">
     {% for line in lines %}
     <li><a href="/kalam/{{ book.slug }}/{{ line.poem.id }}#misra-{{ line.number }}">{{ line.text }}</a>
-      <span class="of">{% if line.meter %}{{ line.meter.name_urdu }}، {% endif %}{{ line.poem.title }}</span></li>
+      <span class="detail">{% if line.meter %}{{ line.meter.name_urdu }}، {% endif %}{{ line.poem.title }}</span></li>
     {% endfor %}
   </ul>
-  {{ m.pager(number, pages, {"qism": kind.value}) }}
+  {{ ui.pager(number, pages, {"qism": kind.value}) }}
   {% elif report %}
   <p>ایسا کوئی مصرع نہیں۔</p>
   {% endif %}

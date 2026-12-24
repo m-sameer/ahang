@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from http import HTTPStatus
 from pathlib import Path
 from typing import Annotated, Any
+from unicodedata import combining
 
 from fastapi import FastAPI, Request, Response
 from fastapi import Form as FormField
@@ -22,7 +23,7 @@ from aruuz.core import Meter
 
 from ..analysis import Agreement, LineRecord, analyse
 from ..bootstrap import Form, Review, Services
-from ..corpus import Book, Corpus
+from ..corpus import Book, Corpus, Poem
 from ..golden import GoldenLine, GoldenReport, Outcome, summarise
 from ..legacy import LegacyLine, Verified
 from ..limits import InputError, poem_lines, require_words, single_line
@@ -37,10 +38,11 @@ from ..serialize import (
     qafiya_to_dict,
     result_to_dict,
 )
-from . import labels
+from . import keys, labels
 from .islah_view import islah_view, line_of
 from .qafiya_view import qafiya_view
-from .view import poem_view
+from .taqti import taqti
+from .view import feet_view, meter_groups, poem_view
 
 _HERE = Path(__file__).parent
 _SAMPLE = "آہ کو چاہیے اک عمر اثر ہونے تک\nکون جیتا ہے تری زلف کے سر ہونے تک"
@@ -53,6 +55,9 @@ _SAMPLE_DRAFT = """آہ کو چاہیے اک عمر اثر ہونے تک
 کون جیتا ہے تو تری زلف کے سر ہونے تک
 دام ہر موج میں ہے حلقۂ صد کامِ نہنگ
 دیکھیں کیا گزرے ہے قطرے پہ گہر ہونے تک"""
+_BROKEN = "کون جیتا ہے تو تری زلف کے سر ہونے تک"
+_BROKEN_METER = "ramal_musamman_makhbun_mahzuf"
+_EXAMPLES = 5  # poems shown for a meter, from each book
 _GOLDEN = "/kalam/tajziya/pritchett"
 _SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
@@ -108,7 +113,9 @@ def create_app(
     templates = Jinja2Templates(directory=_HERE / "templates")
     templates.env.filters["urdu"] = labels.urdu_digits
     templates.env.globals["terms"] = services.terms
+    templates.env.tests["combining"] = combining
     templates.env.globals["labels"] = labels
+    templates.env.globals["keys"] = keys
     templates.env.globals["share"] = labels.share
 
     @app.middleware("http")
@@ -237,6 +244,18 @@ def _page_of[T](lines: Sequence[T], number: int) -> tuple[Sequence[T], int]:
     return lines[(number - 1) * _PAGE_SIZE : number * _PAGE_SIZE], pages
 
 
+def _in_meter(book: Book, reports: CorpusReports, slug: str) -> list[Poem]:
+    """The poems of ``book`` in a meter; none until the book has been scanned."""
+    report = reports.get(book.slug)
+    if report is None:
+        return []
+    return [
+        poem
+        for poem in book.poems
+        if (meter := report.poems[poem.id].meter) is not None and meter.slug == slug
+    ]
+
+
 # --- pages --------------------------------------------------------------------
 
 
@@ -271,24 +290,49 @@ def _add_pages(
 
     @app.get("/buhur")
     def meters(request: Request) -> HTMLResponse:
-        groups = [
-            (title, [m for m in services.registry.meters() if m.category is category])
-            for category, title in labels.CATEGORIES.items()
-        ]
-        return page(request, "meters.html", groups=groups)
+        groups = meter_groups(services.registry.meters())
+        contents = [(g.id, g.title, len(g.meters)) for g in groups]
+        return page(request, "meters.html", groups=groups, contents=contents)
 
     @app.get("/buhur/{slug}")
     def meter(request: Request, slug: str) -> HTMLResponse:
-        return page(request, "meter.html", meter=_find_meter(services, slug))
+        meter = _find_meter(services, slug)
+        examples = []
+        for book in corpus.books:
+            if poems := _in_meter(book, reports, slug):
+                examples.append((book, len(poems), poems[:_EXAMPLES]))
+        feet = feet_view(meter, services.terms)
+        return page(request, "meter.html", meter=meter, feet=feet, examples=examples)
 
     @app.get("/kalam")
     def books(request: Request) -> HTMLResponse:
         return page(request, "books.html", books=corpus.books)
 
     @app.get("/kalam/{slug}")
-    def book(request: Request, slug: str) -> HTMLResponse:
-        found = _find_book(corpus, slug)
-        return page(request, "book.html", book=found, report=reports.get(slug), Problem=Problem)
+    def book(request: Request, slug: str, bahr: str | None = None) -> HTMLResponse:
+        found, meter = _find_book(corpus, slug), _find_meter(services, bahr) if bahr else None
+        wanted = {p.id for p in (_in_meter(found, reports, bahr) if bahr else found.poems)}
+        parts = [(h, [p for p in poems if p.id in wanted]) for h, poems in found.sections()]
+        sections = [(f"hissa-{n}", h, poems) for n, (h, poems) in enumerate(parts, 1) if poems]
+        return page(
+            request,
+            "book.html",
+            book=found,
+            meter=meter,
+            sections=sections,
+            contents=[(id, heading, len(poems)) for id, heading, poems in sections],
+            report=reports.get(slug),
+            Problem=Problem,
+        )
+
+    # Read once: the page explains the notation with a line that breaks.
+    sample = services.islah([_BROKEN], _BROKEN_METER, False).lines[0].result
+    example = taqti(sample.line, sample.candidates[0], services.terms)
+
+    @app.get("/tareeqa")
+    def method(request: Request) -> HTMLResponse:
+        meters = len(services.registry.meters())
+        return page(request, "method.html", example=example, meters=meters)
 
     @app.get("/kalam/{slug}/masail")
     def problems(
@@ -345,10 +389,7 @@ def _add_qafiya_page(app: FastAPI, services: Services, templates: Jinja2Template
 
 
 def _add_islah_page(app: FastAPI, services: Services, templates: Jinja2Templates) -> None:
-    groups = [
-        (title, [m for m in services.registry.meters() if m.category is category])
-        for category, title in labels.CATEGORIES.items()
-    ]
+    groups = meter_groups(services.registry.meters())
 
     def page(
         request: Request, name: str, text: str, bahr: str, status: int = 200, **context: Any
@@ -410,6 +451,7 @@ def _add_poem_page(
         found = book.poem(poem_id)
         if found is None:
             raise _not_found()
+        at = book.poems.index(found)
         scanned = scan_poem(services, found.lines)
         report = reports.get(slug)
         # Where legacy read a line differently, by line number.
@@ -421,6 +463,8 @@ def _add_poem_page(
         context = {
             "book": book,
             "poem": found,
+            "before": book.poems[at - 1] if at else None,
+            "after": book.poems[at + 1] if at + 1 < len(book.poems) else None,
             "lines": poem_view(scanned, services.terms),
             "meter": scanned.meter,
             "legacy": legacy,

@@ -1,0 +1,98 @@
+/* The Urdu keyboard; its markup is in _keyboard.html. */
+@layer keyboard {
+  /* The last thing on the page: it takes its own room there, and until then
+     stays at the foot of the window. */
+  .keyboard {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    border-top: 1px solid var(--edge);
+    padding: var(--space-2) var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+    background: var(--wash);
+
+    .note { max-width: 44rem; margin-inline: auto; line-height: 1.9; }
+  }
+
+  html:has(.keyboard:not([hidden])) { scroll-padding-bottom: 19rem; }
+
+  .keys {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 44rem;
+    margin-inline: auto;
+    touch-action: manipulation;
+    user-select: none;
+
+    > div { display: flex; justify-content: center; gap: var(--space-1); }
+
+    button {
+      display: flex;
+      flex: 0 1 calc(10% - var(--space-1));
+      align-items: center;
+      justify-content: space-evenly;
+      min-width: 0;
+      height: 2.9rem;
+      border: 1px solid var(--rule);
+      border-radius: var(--corner);
+      padding: 0;
+      background: var(--paper);
+      line-height: 2.6rem;
+      cursor: pointer;
+
+      &:hover { border-color: var(--edge); }
+      &:active { background: var(--foot-0); }
+    }
+
+    span:first-child { font-size: var(--text-l); }
+    span + span { color: var(--ink-soft); font-size: var(--text-s); }
+
+    .wide { flex: 1 1 15%; }
+    .space { flex: 3 1 30%; }
+    [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+    /* With shift, the second letter is the one that will be typed */
+    &:has([aria-pressed="true"]) [data-shifted] {
+      span:first-child { color: var(--ink-soft); font-size: var(--text-s); }
+      span + span { color: var(--ink); font-size: var(--text-l); }
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .keyboard .note { display: none; }
+    .keys .wide, .keys .space { font-size: var(--text-s); }
+
+    /* Room for one letter to a key: the one that will be typed */
+    .keys:not(:has([aria-pressed="true"])) span + span,
+    .keys:has([aria-pressed="true"]) [data-shifted] span:has(+ span) { display: none; }
+  }
+
+  /* The same keys, for reference */
+  .key-map {
+    display: grid;
+    gap: var(--space-1);
+    margin-block: var(--space-3);
+
+    > div { display: flex; justify-content: center; gap: var(--space-1); }
+
+    > div > div {
+      display: grid;
+      flex: 0 1 calc(10% - var(--space-1));
+      grid-template: auto auto / 1fr 1fr;
+      place-items: center;
+      min-width: 0;
+      border: 1px solid var(--rule);
+      border-radius: var(--corner);
+      line-height: 2;
+    }
+
+    kbd { grid-column: 1 / -1; justify-self: stretch; padding-inline: .4rem; background: var(--wash); color: var(--ink-soft); font: var(--text-s) / 1.5 var(--symbols); }
+    span { font-size: var(--text-l); }
+    span + span { color: var(--ink-soft); font-size: var(--text-s); }
+  }
+
+  .sign-name { white-space: nowrap; }
+
+  @media (max-width: 40rem) {
+    .key-map > div > div { grid-template: auto auto auto / 1fr; }
+  }
+}

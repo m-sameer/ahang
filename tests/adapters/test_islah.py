@@ -61,7 +61,7 @@ def test_a_long_poem_is_refused(client: TestClient) -> None:
 def rows(html: str) -> dict[str, list[str]]:
     """The weights of the first line drawn, by row; blank where there is none."""
     found: dict[str, list[str]] = {}
-    for name in ("taqti", "wazn"):
+    for name in ("own", "wazn"):
         row = re.search(rf'<tr class="weights {name}">(.*?)</tr>', html, re.S)
         assert row is not None
         cells = re.findall(r'<td[^>]*><span aria-hidden="true">(.*?)</span>', row[1])
@@ -86,7 +86,7 @@ def test_the_page_compares_weights_and_suggests_nothing(client: TestClient) -> N
     page = client.post("/islah", data={"text": POEM, "bahr": ""})
     text = visible(page.text)
     assert "<mark>" in page.text
-    assert not any(word in text for word in ("تجویز", "نکال", "کی جگہ"))
+    assert not any(word in text for word in ("تجویز", "نکال کر", "کی جگہ"))
     assert not re.search("[A-Za-z]", text)
     fragment = client.post("/islah", data={"text": POEM}, headers={"HX-Request": "true"})
     assert "<html" not in fragment.text
@@ -103,16 +103,16 @@ def test_every_line_can_be_folded_and_edited(client: TestClient) -> None:
 def test_a_syllable_too_many_stands_against_nothing(client: TestClient) -> None:
     html = check(client, EXTRA)
     found = rows(html)
-    assert len(found["taqti"]) == len(found["wazn"]) == 15
+    assert len(found["own"]) == len(found["wazn"]) == 15
     assert found["wazn"].count(NOTHING) == 1
-    assert "؟" not in found["taqti"]
+    assert "؟" not in found["own"]
     assert "وزن سے باہر" in visible(html)
 
 
 def test_a_syllable_too_few_is_a_question_mark(client: TestClient) -> None:
     found = rows(check(client, "کون جیتا ہے تری زلف کے سر"))
-    assert found["taqti"][-3:] == ["؟"] * 3
-    assert found["taqti"].count("؟") == 3
+    assert found["own"][-3:] == ["؟"] * 3
+    assert found["own"].count("؟") == 3
     assert len(found["wazn"]) == 14
     assert NOTHING not in found["wazn"]
 
@@ -120,7 +120,7 @@ def test_a_syllable_too_few_is_a_question_mark(client: TestClient) -> None:
 def test_a_mended_line_is_in_the_meter(client: TestClient) -> None:
     html = check(client, AAH)
     found = rows(html)
-    assert found["taqti"] == found["wazn"]
+    assert found["own"] == found["wazn"]
     assert "<mark>" not in html
     assert 'id="misra-3-hal" hx-swap-oob="true"' in html
     assert "وزن میں ہے" in visible(html)

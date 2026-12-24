@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
 {% block title %}{{ heading }}{% endblock %}
 {% block main %}
 <div class="sheet">
-  <p class="up"><a href="{{ base }}{% if poet %}?shair={{ poet }}{% endif %}">{{ labels.GOLDEN }}</a></p>
+  {{ ui.back(base ~ ("?shair=" ~ poet if poet else ""), labels.GOLDEN) }}
   <h1>{{ heading }}</h1>
   {% if not ready %}
   <p class="wait">سب مصرعوں کی تقطیع ہو رہی ہے۔ تھوڑی دیر بعد یہ صفحہ دوبارہ کھولیے۔</p>
   {% else %}
-  <p class="count">{{ total | urdu }} مصرعے</p>
-  <ul class="poems compared">
+  <p class="note">{{ total | urdu }} مصرعے</p>
+  <ul class="rows">
     {% for r in records %}
     <li><a href="{{ base }}/{{ r.line.poet }}/{{ r.line.ghazal }}#misra-{{ r.line.number }}">{{ r.line.text }}</a>
-      <span class="of">درست: {{ r.line.expected[0].name_urdu }}<br>ملی: {{ r.current.name_urdu if r.current else "بحر نہیں ملی" }}</span></li>
+      <span class="detail">درست: {{ r.line.expected[0].name_urdu }}<br>ملی: {{ r.current.name_urdu if r.current else "بحر نہیں ملی" }}</span></li>
     {% endfor %}
   </ul>
-  {{ m.pager(number, pages, query) }}
+  {{ ui.pager(number, pages, query) }}
   {% endif %}
 </div>
 {% endblock %}

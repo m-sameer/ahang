@@ -4,16 +4,22 @@ from __future__ import annotations
 
 import re
 from html import unescape
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from aruuz.adapters import web
 from aruuz.adapters.bootstrap import Services
 from aruuz.adapters.corpus import Corpus
+from aruuz.adapters.web import keys
 from aruuz.adapters.web.app import create_app
+from aruuz.adapters.web.labels import urdu_digits
+from aruuz.core import LicenseKind
 
 from .conftest import AAH, KAUN, LOCAL, NEAR_MISS, RESTORED
 
+CSS = Path(web.__file__).parent / "static" / "css"
 SLUG = "ramal_musamman_makhbun_mahzuf"
 PAGES = [
     "/",
@@ -27,13 +33,14 @@ PAGES = [
     "/kalam/ghalib/masail",
     "/kalam/tajziya",
     "/kalam/tajziya?kitab=ghalib",
+    "/tareeqa",
     "/no-such-page",
 ]
 
 
 def visible(html: str) -> str:
     """The text a reader sees or hears, without markup."""
-    html = re.sub(r"(?s)<(script|style|code)\b.*?</\1>", " ", html)
+    html = re.sub(r"(?s)<(script|style|code|kbd)\b.*?</\1>", " ", html)
     spoken = " ".join(re.findall(r'(?:aria-label|title|placeholder|alt)="([^"]*)"', html))
     return unescape(re.sub(r"(?s)<[^>]+>", " ", html) + " " + spoken)
 
@@ -89,7 +96,7 @@ def test_a_near_miss_marks_the_word_and_names_the_nearest(client: TestClient) ->
     assert "<mark" in html
     assert "ہزج" in html
     # The raw line survives the highlighting untouched.
-    line = re.search(r'(?s)<p class="misra[^>]*>(.*?)</p>', html)
+    line = re.search(r'(?s)<span class="misra">(.*?)</span>', html)
     assert line and re.sub(r"<[^>]+>", "", line[1]).strip() == NEAR_MISS
 
 
@@ -126,7 +133,7 @@ def test_corpus_pages(client: TestClient) -> None:
 def test_problem_lines_can_be_filtered(client: TestClient) -> None:
     unmatched = client.get("/kalam/ghalib/masail?qism=bebahr").text
     assert "ہزاروں" in unmatched
-    assert "نقش" not in unmatched
+    assert "نقش فریادی" not in unmatched
     other = client.get("/kalam/ghalib/masail?qism=mukhtalif").text
     assert "نقش" in other
     assert "ہزاروں" not in other
@@ -144,3 +151,144 @@ def test_a_corrupt_line_is_shown_with_the_line_restored(client: TestClient) -> N
     html = client.get("/kalam/ghalib/p-1").text
     assert f"درست مصرع: {RESTORED}" in html
     assert html.count("درست مصرع") == 1
+
+
+def test_every_page_says_where_its_results_come_from(client: TestClient) -> None:
+    for path in PAGES:
+        assert '<a href="/tareeqa">' in client.get(path).text, path
+
+
+def test_the_method_page_explains_the_notation_with_a_line_that_breaks(
+    client: TestClient, services: Services
+) -> None:
+    html = client.get("/tareeqa").text
+    assert 'class="off"' in html
+    assert urdu_digits(len(services.registry.meters())) in html
+
+
+def test_a_line_can_be_cited_by_its_number(client: TestClient) -> None:
+    html = client.get("/kalam/ghalib/p-1").text
+    assert 'href="#misra-2"' in html
+    assert 'id="misra-2"' in html
+
+
+def test_the_evidence_for_a_meter_is_counted(client: TestClient) -> None:
+    text = visible(client.post("/", data={"text": f"{AAH}\n{KAUN}\n{NEAR_MISS}"}).text)
+    assert "۳ میں سے ۲ مصرعے اس بحر میں ہیں" in text
+
+
+def test_each_foot_names_the_zihafat_that_made_it(client: TestClient) -> None:
+    html = client.get("/buhur/mudari_musamman_akhrab_makfuf_mahzuf").text
+    assert re.findall(r'class="zihaf">([^<]*)<', html) == ["خرب", "کف", "کف", "حذف"]
+
+
+def test_a_meter_leads_to_poems_in_it_and_back(client: TestClient) -> None:
+    assert 'href="/kalam/ghalib/p-1"' in client.get(f"/buhur/{SLUG}").text
+    listed = client.get(f"/kalam/ghalib?bahr={SLUG}").text
+    assert 'href="/kalam/ghalib/p-1"' in listed
+    assert 'href="/kalam/ghalib/p-2"' not in listed
+    assert client.get("/kalam/ghalib?bahr=sonnet").status_code == 404
+
+
+def test_one_poem_leads_to_the_next(client: TestClient) -> None:
+    first, second = (client.get(f"/kalam/ghalib/p-{n}").text for n in (1, 2))
+    assert 'href="/kalam/ghalib/p-2" rel="next"' in first
+    assert 'rel="prev"' not in first
+    assert 'href="/kalam/ghalib/p-1" rel="prev"' in second
+
+
+def test_the_styles_define_every_name_they_use() -> None:
+    sheets = "".join(p.read_text(encoding="utf-8") for p in sorted(CSS.glob("*.css")))
+    defined = set(re.findall(r"(--[\w-]+):", sheets))
+    assert set(re.findall(r"var\((--[\w-]+)", sheets)) <= defined
+    # Colours are named in one place, so that light and dark stay together.
+    others = [p for p in CSS.glob("*.css") if p.name != "tokens.css"]
+    assert not any(re.search(r"#[0-9a-f]{3,8}\b", p.read_text(encoding="utf-8")) for p in others)
+
+
+def test_no_style_is_left_unused(client: TestClient) -> None:
+    folder = CSS.parents[1]
+    markup = "".join(p.read_text(encoding="utf-8") for p in (folder / "templates").glob("*.html"))
+    scripts = "".join(p.read_text(encoding="utf-8") for p in (folder / "static/js").glob("*.js"))
+    for sheet in CSS.glob("*.css"):
+        text = re.sub(r"(?s)/\*.*?\*/|url\(.*?\)", "", sheet.read_text(encoding="utf-8"))
+        for name in set(re.findall(r"\.([a-z][\w-]*)", text)):
+            assert re.search(rf"\b{name}\b", markup + scripts), f"{sheet.name}: .{name}"
+
+
+def _luminance(colour: str) -> float:
+    parts = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+    return sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), linear, strict=True))
+
+
+@pytest.mark.parametrize("theme", [0, 1])
+def test_text_stands_out_from_its_ground(theme: int) -> None:
+    text = (CSS / "tokens.css").read_text(encoding="utf-8")
+    pairs = re.findall(r"--([\w-]+): light-dark\((#\w{6}), (#\w{6})\)", text)
+    colours = {name: (light, dark)[theme] for name, light, dark in pairs}
+    colours["on-off"] = "#ffffff"
+
+    def contrast(a: str, b: str) -> float:
+        high, low = sorted((_luminance(colours[a]), _luminance(colours[b])), reverse=True)
+        return (high + 0.05) / (low + 0.05)
+
+    for ink, grounds in {
+        "ink": ("paper", "wash", "foot-0", "foot-1"),
+        "ink-soft": ("paper", "wash"),
+        "paper": ("ink",),
+        "good": ("paper", "good-wash"),
+        "odd": ("odd-wash",),
+        "bad": ("paper", "wash", "bad-wash"),
+        "on-off": ("off",),
+    }.items():
+        for ground in grounds:
+            assert contrast(ink, ground) >= 4.5, (ink, ground, contrast(ink, ground))
+    for line in ("edge", "accent", "bar-now", "bar-old", "bar-one"):
+        assert contrast(line, "paper") >= 3, (line, contrast(line, "paper"))
+
+
+def test_the_keyboard_has_every_letter_and_no_key_twice(client: TestClient) -> None:
+    html = client.get("/").text
+    chars = re.findall(r'data-(?:char|shifted)="([^"]*)"', html)
+    letters = "آابپتٹثجچحخدڈذرڑزژسشصضطظعغفقکگلمنںوؤہھۂۃءئیے"
+    assert set(letters) <= set(chars)
+    typed = [c for c in chars if c != " "]
+    assert len(typed) == len(set(typed))
+    keys = [k for k in re.findall(r'data-(?:shifted-)?key="([^"]*)"', html) if k != " "]
+    assert len(keys) == len(set(keys))
+
+
+def test_the_keyboard_is_offered_wherever_one_writes(client: TestClient) -> None:
+    for path in ("/", "/qafiya", "/islah", "/buhur", "/kalam/ghalib"):
+        assert "data-keyboard" in client.get(path).text, path
+
+
+def test_a_license_is_a_colour_under_its_word_and_the_legend_names_it(client: TestClient) -> None:
+    html = client.post("/", data={"text": f"{AAH}\n{KAUN}"}).text
+    legend = re.search(r'(?s)<p class="legend licenses">(.*?)</p>', html)
+    assert legend is not None
+    named = set(re.findall(r'data-license="([^"]+)"', legend[1]))
+    used = set(re.findall(r'<td[^>]*>[^<]*<i class="license" data-license="([^"]+)"', html))
+    assert used and named == used
+    assert "اسقاطِ حرف" in visible(legend[1])
+    assert "<dt>رعایتیں</dt>" not in html
+
+
+def test_every_license_has_a_line_of_its_own() -> None:
+    css = (CSS / "verse.css").read_text(encoding="utf-8")
+    looks = {}
+    for kind in LicenseKind:
+        rules = re.findall(rf'&:is\([^{{]*"{kind.value}"[^{{]*{{ ([^}}]*) }}', css)
+        assert any("--license-" in rule for rule in rules), kind
+        looks[kind] = tuple(sorted(rules))
+    assert len(set(looks.values())) == len(LicenseKind)
+
+
+def test_the_map_shows_every_key(client: TestClient) -> None:
+    html = client.get("/tareeqa").text
+    shown = re.search(r'(?s)<div class="key-map".*?</section>', html)
+    assert shown is not None
+    for key in (*(k for row in keys.ROWS for k in row), keys.COMMA, keys.STOP):
+        assert key.char in shown[0] and key.shifted in shown[0], key
+    assert 'href="/tareeqa#naqsha"' in client.get("/").text

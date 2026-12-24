@@ -1,0 +1,106 @@
+{# Lines of verse and their weights.  One notation everywhere: = long, - short. #}
+{% import "_ui.html" as ui %}
+
+{% macro sign(weight, blank="", said="") %}<span aria-hidden="true">{{ blank if weight is none else "=" if weight == 2 else "-" }}</span><span class="unseen">{{ said if weight is none else labels.weight(weight) }}</span>{% endmacro %}
+
+{% macro signs(weights) %}<span class="signs">{% for w in weights %}{{ sign(w) }}{% endfor %}</span>{% endmacro %}
+
+{% macro meter_link(meter) %}<a href="/buhur/{{ meter.slug }}">{{ meter.name_urdu }}</a>{% endmacro %}
+
+{% macro meter_links(meters) %}{% for each in meters %}{{ meter_link(each) }}{% if not loop.last %}، {% endif %}{% endfor %}{% endmacro %}
+
+{% macro feet(meter) %}<span class="feet-names">{% for name in meter.feet %}<span>{{ terms.rukn_names[name] }}</span> {% endfor %}</span>{% endmacro %}
+
+{% macro words(pieces) %}{% for text, marked in pieces %}{% if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}
+
+{# A license is a line under its word, of its own colour and stroke. #}
+{% macro license(kind, said=false) %}<i class="license" data-license="{{ kind.value }}"{% if said %} title="{{ labels.LICENSES[kind] }}"{% endif %}>{% if said %}<span class="unseen">{{ labels.LICENSES[kind] }}</span>{% endif %}</i>{% endmacro %}
+
+{% macro license_legend(kinds) %}
+{% if kinds %}<p class="legend licenses"><span>رعایتیں:</span>{% for kind in labels.LICENSES if kind in kinds %} <span>{{ license(kind) }} {{ labels.LICENSES[kind] }}</span>{% endfor %}</p>{% endif %}
+{% endmacro %}
+
+{# The meter's row is left out where it could only repeat the line's own. #}
+{% macro taqti(t, compare=false, licenses=false) %}
+{% set both = compare or t.differs %}
+<div class="scroll" tabindex="0" role="group" aria-label="تقطیع">
+<table class="taqti">
+  <tr class="words"><th scope="row">الفاظ</th>{% for w in t.words %}<td colspan="{{ w.width }}">{% if w.marked %}<mark>{{ w.text }}</mark>{% else %}{{ w.text }}{% endif %}{% if licenses %}{% for kind in w.licenses %}{{ license(kind, true) }}{% endfor %}{% endif %}</td>{% endfor %}</tr>
+  <tr class="weights own"><th scope="row">تقطیع</th>{% for c in t.columns %}<td{% if c.differs %} class="off"{% elif not both %} data-foot="{{ c.foot % 2 }}"{% endif %}>{{ sign(c.own, "؟", "ہجا کم ہے") }}</td>{% endfor %}</tr>
+  {% if both %}
+  <tr class="weights wazn"><th scope="row">بحر</th>{% for c in t.columns %}<td{% if c.differs %} class="off"{% else %} data-foot="{{ c.foot % 2 }}"{% endif %}>{{ sign(c.wazn, "×", "ہجا زائد ہے") }}</td>{% endfor %}</tr>
+  {% endif %}
+  <tr class="feet"><th scope="row">ارکان</th>{% for f in t.feet %}<td colspan="{{ f.width }}" data-foot="{{ f.foot % 2 }}">{{ f.text }}</td>{% endfor %}</tr>
+</table>
+</div>
+{% endmacro %}
+
+{% macro legend(faults=false) %}
+<p class="legend"><span><b aria-hidden="true">=</b> بلند ہجا</span> <span><b aria-hidden="true">-</b> کوتاہ ہجا</span>{% if faults %} <span><b class="off" aria-hidden="true">؟</b> ہجا کم ہے</span> <span><b class="off" aria-hidden="true">×</b> ہجا زائد ہے</span>{% endif %}</p>
+{% endmacro %}
+
+{% macro folds() %}
+<p class="folds" hidden>
+  <button type="button" data-fold="open"><span aria-hidden="true">+</span> سب کھولیے</button>
+  <button type="button" data-fold="shut"><span aria-hidden="true">−</span> سب بند کیجیے</button>
+</p>
+{% endmacro %}
+
+{# The meter found, and what speaks for it. #}
+{% macro finding(meter, evidence="") %}
+<header class="finding">
+  <h2>{{ meter_link(meter) }}</h2>
+  <p>{{ feet(meter) }}</p>
+  {% if evidence %}<p class="note">{{ evidence }}</p>{% endif %}
+</header>
+{% endmacro %}
+
+{# One line that folds.  The caller gives what is inside. #}
+{% macro line(number, open=false) %}
+<li id="misra-{{ number }}">
+  <a class="number" href="#misra-{{ number }}"><span class="unseen">مصرع</span> {{ number | urdu }}</a>
+  <details{% if open %} open{% endif %}>{{ caller() }}</details>
+</li>
+{% endmacro %}
+
+{% macro reading(line, meter) %}
+{% if line.nearest %}<p class="note">قریب ترین بحر: {{ meter_link(line.nearest[0]) }}</p>{% endif %}
+{% if line.taqti %}{{ taqti(line.taqti, licenses=line.meter is not none) }}{% endif %}
+<dl class="notes">
+  {% if line.meter and line.meter.slug != (meter.slug if meter) %}<div><dt>اس مصرعے کی بحر</dt><dd>{{ meter_link(line.meter) }}</dd></div>{% endif %}
+  {% if line.split %}<div><dt>شکستِ ناروا</dt><dd>«{{ line.split }}» مصرعے کے دونوں حصوں میں بٹ جاتا ہے</dd></div>{% endif %}
+  {% if line.others %}<div><dt>یوں بھی پڑھا جا سکتا ہے</dt><dd>{{ meter_links(line.others) }}</dd></div>{% endif %}
+  {% if line.nearest | length > 1 %}<div><dt>اور قریب کی بحریں</dt><dd>{{ meter_links(line.nearest[1:]) }}</dd></div>{% endif %}
+  {{ caller() if caller }}
+</dl>
+{% endmacro %}
+
+{% macro poem(lines, meter, open, legacy={}, restored={}) %}
+{% set read = lines | selectattr("has_words") | list %}
+{% if meter %}
+{{ finding(meter, (read | length | urdu) ~ " میں سے " ~ (read | selectattr("follows") | list | length | urdu) ~ " مصرعے اس بحر میں ہیں") }}
+{% else %}
+<p class="empty">کسی مصرعے کی بحر نہیں ملی۔ ہجے اور اضافتیں دیکھ لیجیے۔</p>
+{% endif %}
+{{ folds() }}
+{{ license_legend(lines | map(attribute="licenses") | sum(start=())) }}
+<ol class="lines">
+  {% for each in lines %}
+  {% if each.has_words %}
+  {% call line(each.number, open or not each.follows) %}
+  <summary>
+    <span class="misra">{{ words(each.pieces) }}</span>
+    {% if not each.meter %}{{ ui.tag("bad", "بحر نہیں ملی") }}{% elif not each.follows %}{{ ui.tag("odd", "بحر مختلف ہے") }}{% endif %}
+  </summary>
+  {% call reading(each, meter) %}
+  {% if restored[each.number] %}<div><dt>متن بگڑا ہوا ہے</dt><dd>درست مصرع: {{ restored[each.number] }}</dd></div>{% endif %}
+  {% if legacy[each.number] %}<div><dt>پرانے انجن کے مطابق</dt><dd>{{ legacy[each.number] }}</dd></div>{% endif %}
+  {% endcall %}
+  {% endcall %}
+  {% else %}
+  <li id="misra-{{ each.number }}"><span class="number">{{ each.number | urdu }}</span><p class="misra">{{ words(each.pieces) }}</p></li>
+  {% endif %}
+  {% endfor %}
+</ol>
+{{ legend(read | rejectattr("meter") | list) }}
+{% endmacro %}

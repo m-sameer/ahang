@@ -1,76 +1,75 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
 {% block title %}{{ labels.GOLDEN }}{% endblock %}
-
-{% macro row(label, count, whole, kind="one") %}
-<tr><th scope="row">{{ label }}</th><td class="plot">{{ m.bar(share(count, whole), kind) }}</td><td class="figure">{{ share(count, whole) | urdu }}٪</td><td class="figure count">{{ count | urdu }}</td></tr>
-{% endmacro %}
 
 {% block main %}
 {% set of = "&shair=" ~ poet if poet else "" %}
-<div class="sheet">
-  <p class="up"><a href="/kalam/tajziya">تجزیہ</a></p>
-  <h1>{{ labels.GOLDEN }}</h1>
-  <p class="note">غالب اور میر کی غزلیں، جن میں ہر غزل کی بحر فرانسس پریچٹ کی بتائی ہوئی ہے۔ یہاں ہر جواب اسی سے پرکھا گیا ہے۔</p>
-  <nav class="kinds" aria-label="شاعر">
-    <a href="{{ base }}"{% if not poet %} aria-current="page"{% endif %}>دونوں شاعر</a>
-    {% for slug in poets %}<a href="{{ base }}?shair={{ slug }}"{% if poet == slug %} aria-current="page"{% endif %}>{{ labels.POETS[slug] }}</a>{% endfor %}
-  </nav>
+<div class="split">
+  <aside class="panel">
+    {{ ui.back("/kalam/tajziya", "تجزیہ") }}
+    <h1>{{ labels.GOLDEN }}</h1>
+    <p class="note">غالب اور میر کی غزلیں، جن میں ہر غزل کی بحر فرانسس پریچٹ کی بتائی ہوئی ہے۔ یہاں ہر جواب اسی سے پرکھا گیا ہے۔</p>
+    {% if found %}
+    {% set shown = namespace(links=[("durust", "درست مصرعے", none), ("akela", "اکیلے مصرعے کا نتیجہ", none)]) %}
+    {% if found.both_lines %}{% set shown.links = shown.links + [("anjan", "پرانا اور نیا انجن", none)] %}{% endif %}
+    {% set shown.links = shown.links + [("buhur", "ہر بحر میں درستی", none)] %}
+    {% if found.confusions %}{% set shown.links = shown.links + [("ghalat", "کس کی جگہ کون سی بحر", none)] %}{% endif %}
+    {% if found.broken_words %}{% set shown.links = shown.links + [("lafz", "مشکل لفظ", none)] %}{% endif %}
+    {% if corrupt %}{% set shown.links = shown.links + [("matn", "متن کی غلطیاں", corrupt | length)] %}{% endif %}
+    {{ ui.contents(shown.links) }}
+    {% endif %}
+  </aside>
+  <div>
+  {% set tabs = namespace(links=[(base, "دونوں شاعر", not poet, none)]) %}
+  {% for slug in poets %}{% set tabs.links = tabs.links + [(base ~ "?shair=" ~ slug, labels.POETS[slug], poet == slug, none)] %}{% endfor %}
+  {{ ui.tabs("شاعر", tabs.links) }}
 
   {% if not found %}
-  <p class="wait" hx-get="{{ base }}{% if poet %}?shair={{ poet }}{% endif %}" hx-trigger="every 2s" hx-target="#main" hx-select="#main > *">سب مصرعوں کی تقطیع ہو رہی ہے۔ نتیجہ تھوڑی دیر میں یہاں آ جائے گا۔</p>
+  {{ ui.wait(base ~ ("?shair=" ~ poet if poet else ""), "سب مصرعوں کی تقطیع ہو رہی ہے۔ نتیجہ تھوڑی دیر میں یہاں آ جائے گا۔") }}
   {% else %}
   <p data-ready>{{ found.lines | urdu }} مصرعے، {{ found.ghazals | urdu }} غزلیں</p>
 
-  <section>
+  <section id="durust">
     <h2>کتنے مصرعوں کی بحر درست ملی</h2>
-    <table class="stats">
-      {{ row("ہر مصرع اکیلا پڑھنے پر", found.right, found.lines) }}
-      {{ row("پوری غزل ایک ساتھ پڑھنے پر", found.right_in_ghazal, found.lines) }}
-      {{ row("درست بحر تجویز کی ہوئی بحروں میں موجود", found.offered, found.lines) }}
-    </table>
+    {{ ui.share_table([("ہر مصرع اکیلا پڑھنے پر", found.right), ("پوری غزل ایک ساتھ پڑھنے پر", found.right_in_ghazal), ("درست بحر تجویز کی ہوئی بحروں میں موجود", found.offered)], found.lines) }}
   </section>
 
-  <section>
+  <section id="akela">
     <h2>اکیلے مصرعے کا نتیجہ</h2>
     <p class="note">کسی سطر پر جائیے تو اس کے مصرعے کھل جائیں گے۔</p>
     <table class="stats">
       {% for kind, count in found.outcomes.items() %}
-      {% set link %}<a href="{{ base }}/misre?qism={{ kind.value }}{{ of }}">{{ labels.OUTCOMES[kind] }}</a>{% endset %}
-      {{ row(link, count, found.lines) }}
+      {{ ui.share_row(labels.OUTCOMES[kind], count, found.lines, url=base ~ "/misre?qism=" ~ kind.value ~ of) }}
       {% endfor %}
     </table>
   </section>
 
   {% if found.both_lines %}
-  <section>
+  <section id="anjan">
     <h2>پرانا اور نیا انجن</h2>
     <p class="note">پرانے انجن کا ریکارڈ ان میں سے صرف {{ found.both_lines | urdu }} مصرعوں کے لیے موجود ہے۔ انہی مصرعوں میں درست:</p>
-    <table class="stats">
-      {{ row("نیا انجن", found.both_current, found.both_lines, "now") }}
-      {{ row("پرانا انجن", found.both_legacy, found.both_lines, "old") }}
-    </table>
+    {{ ui.share_table([("نیا انجن", found.both_current, "now"), ("پرانا انجن", found.both_legacy, "old")], found.both_lines) }}
   </section>
   {% endif %}
 
-  <section>
+  <section id="buhur">
     <h2>ہر بحر میں درستی</h2>
     <p class="note">لکیر اکیلے پڑھے ہوئے مصرعوں کی ہے۔ بحر پر جائیے تو اس کے غلط مصرعے کھل جائیں گے۔</p>
-    <table class="stats">
-      <thead><tr><th scope="col">بحر</th><th scope="col" colspan="2">اکیلا مصرع</th><th scope="col" class="figure">پوری غزل</th><th scope="col" class="figure">مصرعے</th></tr></thead>
+    <table class="stats by-meter">
+      <thead><tr><th scope="col">بحر</th><th scope="col" colspan="2">اکیلا مصرع</th><th scope="col">پوری غزل</th><th scope="col">مصرعے</th></tr></thead>
       <tbody>
       {% for each in found.meters %}
-      <tr><th scope="row"><a href="{{ base }}/misre?ghair=1&bahr={{ each.meter.slug }}{{ of }}">{{ each.meter.name_urdu }}</a></th><td class="plot narrow">{{ m.bar(share(each.right, each.lines), "one") }}</td><td class="figure">{{ share(each.right, each.lines) | urdu }}٪</td><td class="figure">{{ share(each.right_in_ghazal, each.lines) | urdu }}٪</td><td class="figure count">{{ each.lines | urdu }}</td></tr>
+      <tr><th scope="row"><a href="{{ base }}/misre?ghair=1&bahr={{ each.meter.slug }}{{ of }}">{{ each.meter.name_urdu }}</a></th><td class="plot">{{ ui.bar(share(each.right, each.lines)) }}</td><td class="figure">{{ share(each.right, each.lines) | urdu }}٪</td><td class="figure">{{ share(each.right_in_ghazal, each.lines) | urdu }}٪</td><td class="figure count">{{ each.lines | urdu }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
   </section>
 
   {% if found.confusions %}
-  <section>
+  <section id="ghalat">
     <h2>کس بحر کی جگہ کون سی بحر ملی</h2>
     <p class="note">سب سے عام بیس غلطیاں۔</p>
-    <table class="stats plain">
+    <table class="stats">
       <thead><tr><th scope="col">درست بحر</th><th scope="col">انجن نے بتائی</th><th scope="col">مصرعے</th></tr></thead>
       <tbody>
       {% for expected, got, count in found.confusions[:20] %}
@@ -82,27 +81,26 @@
   {% endif %}
 
   {% if found.broken_words %}
-  <section>
+  <section id="lafz">
     <h2>جن لفظوں پر مصرع ٹوٹتا ہے</h2>
     <p class="note">بحر نہ ملنے والے مصرعوں میں قریب ترین بحر ان لفظوں پر بگڑتی ہے۔</p>
-    <ul class="words-cloud">
-      {% for word, count in found.broken_words[:40] %}<li><a href="{{ base }}/misre?lafz={{ word | urlencode }}{{ of }}">{{ word }}</a> <span class="count">{{ count | urdu }}</span></li>{% endfor %}
-    </ul>
+    {{ ui.word_list(found.broken_words[:40], base ~ "/misre?lafz=WORD" ~ of) }}
   </section>
   {% endif %}
 
   {% if corrupt %}
-  <section>
+  <section id="matn">
     <h2>متن کی غلطیاں</h2>
     <p class="note">ان {{ corrupt | length | urdu }} مصرعوں کا متن بگڑا ہوا ہے۔ گنتی میں یہ جوں کے توں شامل ہیں۔</p>
-    <ul class="poems compared">
+    <ul class="rows">
       {% for each in corrupt %}
       <li><a href="{{ base }}/{{ each.poet }}/{{ each.ghazal }}#misra-{{ each.number }}">{{ each.text }}</a>
-        <span class="of">درست: {{ each.restored }}</span></li>
+        <span class="detail">درست: {{ each.restored }}</span></li>
       {% endfor %}
     </ul>
   </section>
   {% endif %}
   {% endif %}
+  </div>
 </div>
 {% endblock %}

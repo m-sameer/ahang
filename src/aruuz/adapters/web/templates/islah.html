@@ -1,27 +1,20 @@
-{% extends "base.html" %}
+{% extends "workbench.html" %}
+{% set action, result = "/islah", "_islah_result.html" %}
 {% block title %}اصلاح{% endblock %}
-{% block scripts %}<script src="/static/islah.js" defer></script>{% endblock %}
-{% block main %}
-<form class="scan" method="post" action="/islah" hx-post="/islah" hx-target="#result" hx-disabled-elt="find button">
-  <h1><label for="text">اپنا کلام لکھیے، وزن دیکھیے</label></h1>
-  <textarea id="text" name="text" rows="4" dir="rtl" lang="ur" spellcheck="false" aria-describedby="hint">{{ text }}</textarea>
-  <p class="choice">
-    <label for="bahr">بحر</label>
-    <select id="bahr" name="bahr">
-      <option value="">جو اکثر مصرعوں کی ہے</option>
-      {% for title, meters in groups %}
-      <optgroup label="{{ title }}">
-        {% for m in meters %}<option value="{{ m.slug }}"{% if m.slug == bahr %} selected{% endif %}>{{ m.name_urdu }}</option>{% endfor %}
-      </optgroup>
-      {% endfor %}
-    </select>
-  </p>
-  <div class="row">
-    <button type="submit">اصلاح کیجیے</button>
-    <p id="hint">ہر مصرع نئی سطر میں، ایک بار میں چالیس تک۔</p>
-  </div>
-</form>
-<div id="result" class="sheet" aria-live="polite">
-  {% if message %}{% include "_alert.html" %}{% else %}{% include "_islah_result.html" %}{% endif %}
+{% block scripts %}<script src="/static/js/draft.js" type="module"></script>{% endblock %}
+{% block heading %}اپنا کلام لکھیے، وزن دیکھیے{% endblock %}
+{% block hint %}ہر مصرع نئی سطر میں، ایک بار میں چالیس تک۔{% endblock %}
+{% block choices %}
+<div class="choice">
+  <label for="bahr">بحر</label>
+  <select id="bahr" name="bahr">
+    <option value="">جو اکثر مصرعوں کی ہے</option>
+    {% for group in groups %}
+    <optgroup label="{{ group.title }}">
+      {% for each in group.meters %}<option value="{{ each.slug }}"{% if each.slug == bahr %} selected{% endif %}>{{ each.name_urdu }}</option>{% endfor %}
+    </optgroup>
+    {% endfor %}
+  </select>
 </div>
 {% endblock %}
+{% block submit %}وزن دیکھیے{% endblock %}

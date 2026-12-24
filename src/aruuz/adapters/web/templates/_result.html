@@ -1,2 +1,2 @@
-{% import "_macros.html" as m with context %}
-{{ m.poem(lines, meter, lines | length <= 4) }}
+{% import "_verse.html" as verse %}
+{{ verse.poem(lines, meter, lines | length <= 4) }}

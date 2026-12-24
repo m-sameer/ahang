@@ -1,18 +1,25 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
+{% import "_verse.html" as verse %}
 {% block title %}بحریں{% endblock %}
 {% block main %}
-<div class="sheet">
-  <h1>بحریں</h1>
-  {% for title, meters in groups %}
-  <section>
-    <h2>{{ title }} <span class="count">{{ meters | length | urdu }}</span></h2>
-    <ul class="meters">
-      {% for meter in meters %}
-      <li><a href="/buhur/{{ meter.slug }}">{{ meter.name_urdu }}</a> {{ m.feet_strip(meter) }}</li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endfor %}
+<div class="split">
+  <aside class="panel">
+    <h1>بحریں</h1>
+    {{ ui.filter(".meters li", "نام یا رکن سے تلاش کیجیے") }}
+    {{ ui.contents(contents) }}
+  </aside>
+  <div>
+    {% for group in groups %}
+    <section id="{{ group.id }}">
+      <h2>{{ group.title }}</h2>
+      <ul class="rows meters">
+        {% for meter in group.meters %}
+        <li>{{ verse.meter_link(meter) }} {{ verse.feet(meter) }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

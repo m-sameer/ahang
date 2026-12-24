@@ -1,23 +1,24 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "_ui.html" as ui %}
 {% block title %}{{ labels.QAFIYA_SET }}{% endblock %}
 {% block main %}
 <div class="sheet">
-  <p class="up"><a href="/kalam/tajziya">تجزیہ</a></p>
+  {{ ui.back("/kalam/tajziya", "تجزیہ") }}
   <h1>{{ labels.QAFIYA_SET }}</h1>
   <p class="note">{{ found.ghazals | urdu }} غزلوں کے {{ found.lines | urdu }} ہم قافیہ مصرعے۔ درست جواب پریچٹ کی رومن تحریر سے لیے گئے ہیں۔</p>
   <table class="stats">
-    {% for label, count, whole in [("ردیف درست", found.radif, found.ghazals), ("قافیے کا لفظ درست", found.qafiyas, found.lines), ("روی سے پہلے کی حرکت درست", found.vowels_right, found.vowels), ("غزل بے عیب مانی گئی", found.accepted, found.ghazals)] %}
-    <tr><th scope="row">{{ label }}</th><td class="plot">{{ m.bar(share(count, whole), "now") }}</td><td class="figure">{{ share(count, whole) | urdu }}٪</td><td class="figure count">{{ count | urdu }} از {{ whole | urdu }}</td></tr>
-    {% endfor %}
+    {{ ui.share_row("ردیف درست", found.radif, found.ghazals) }}
+    {{ ui.share_row("قافیے کا لفظ درست", found.qafiyas, found.lines) }}
+    {{ ui.share_row("روی سے پہلے کی حرکت درست", found.vowels_right, found.vowels) }}
+    {{ ui.share_row("غزل بے عیب مانی گئی", found.accepted, found.ghazals) }}
   </table>
   {% if found.misses %}
   <section>
     <h2>جہاں انجن کا جواب الگ ہے</h2>
-    <ul class="poems">
+    <ul class="rows">
       {% for miss in found.misses %}
       <li><a href="/kalam/tajziya/pritchett/{{ miss.case.poet }}/{{ miss.case.ghazal }}">{{ labels.ghazal(miss.case.poet, miss.case.ghazal) }}</a>
-        <span>{% if miss.radif is not none %}ردیف «{{ miss.case.radif }}» کی جگہ «{{ miss.radif }}» {% endif %}{% for kind, words in miss.faults %}{{ labels.FAULTS[kind][0] }}: {{ words }}{% if not loop.last %}، {% endif %}{% endfor %}</span></li>
+        <span class="detail">{% if miss.radif is not none %}ردیف «{{ miss.case.radif }}» کی جگہ «{{ miss.radif }}» {% endif %}{% for kind, words in miss.faults %}{{ labels.FAULTS[kind][0] }}: {{ words }}{% if not loop.last %}، {% endif %}{% endfor %}</span></li>
       {% endfor %}
     </ul>
   </section>

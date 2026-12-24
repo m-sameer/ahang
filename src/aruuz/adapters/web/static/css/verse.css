@@ -1,0 +1,169 @@
+/* Verse, its weights and its rhyme; the markup is in _verse.html and _qafiya.html. */
+@layer verse {
+  .misra { font-size: var(--text-l); }
+
+  .finding {
+    margin-bottom: var(--space-2);
+
+    a { text-decoration-color: transparent; }
+    a:hover { text-decoration-color: currentcolor; }
+  }
+
+  .feet-names {
+    color: var(--ink-soft);
+
+    > span { display: inline-block; margin-inline-end: var(--space-2); }
+  }
+
+  .folds { display: flex; gap: var(--space-4); }
+
+  /* Numbered as an edition numbers them, so that a line can be cited */
+  .lines > li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: baseline;
+    border-top: 1px solid var(--rule);
+    padding-block: var(--space-1);
+
+    &:target { box-shadow: inset -3px 0 0 var(--accent); padding-inline-start: var(--space-2); }
+  }
+
+  .number { color: var(--ink-soft); font-size: var(--text-s); text-decoration: none; }
+
+  .lines summary {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    cursor: pointer;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      content: "";
+      flex: none;
+      align-self: center;
+      margin-inline-start: auto;
+      border: 5px solid transparent;
+      border-top-color: var(--ink-soft);
+      border-bottom-width: 0;
+    }
+  }
+
+  .lines [open] > summary::after { rotate: 180deg; }
+  .state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+
+  .rhymed { margin-top: var(--space-3); }
+
+  .draft {
+    input { margin-block: var(--space-1) var(--space-2); font-size: var(--text-l); }
+    .edited input { border-inline-start: 4px solid var(--accent); }
+  }
+
+  /* The taqti: every row shares the same columns, one to a syllable */
+  .scroll { overflow-x: auto; padding-block: var(--space-1) var(--space-2); }
+
+  .taqti {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+    text-align: center;
+
+    th {
+      width: 1%;
+      padding-inline-end: var(--space-3);
+      color: var(--ink-soft);
+      font-size: var(--text-s);
+      white-space: nowrap;
+    }
+
+    td { padding: 0 var(--space-1); white-space: nowrap; }
+    .words td { border-inline-start: 1px solid var(--rule); font-size: 1.25rem; vertical-align: top; }
+    .words th + td { border-inline-start: 0; }
+    .weights td { background: var(--wash); font: 700 1.25rem / 1.6 var(--symbols); }
+    .weights .off { background: var(--off); color: var(--on-off); }
+    .feet td { line-height: 1.9; padding-top: var(--drop); }
+  }
+
+  /* A license: hue and stroke together tell the kind */
+  .license {
+    display: block;
+    height: 0;
+    margin: 0 .15rem .3rem;
+    border-top: 4px solid;
+
+    &:is([data-license="isqat-e-harf"], [data-license="waw-e-atf"], [data-license="final-vowel-weakening"]) { color: var(--license-1); }
+    &:is([data-license="izafat"], [data-license="ishba"], [data-license="tashdid"]) { color: var(--license-2); }
+    &:is([data-license="he-e-mukhtafi"], [data-license="nun-e-ghunna"], [data-license="nasal-coda-split"]) { color: var(--license-3); }
+    &:is([data-license="word-grafting"], [data-license="al-prefix-absorption"], [data-license="waw-e-ma-dula"]) { color: var(--license-4); }
+
+    &:is([data-license="word-grafting"], [data-license="waw-e-atf"], [data-license="ishba"], [data-license="nun-e-ghunna"]) { border-top-style: dashed; }
+    &:is([data-license="al-prefix-absorption"], [data-license="final-vowel-weakening"], [data-license="tashdid"], [data-license="nasal-coda-split"]) { border-top-style: dotted; }
+  }
+
+  :is(.licenses, .stats) .license { display: inline-block; width: 1.75rem; height: 0; margin: 0 0 0 .25rem; border-radius: 0; }
+
+  /* It explains every line below it, so it stays in view above them */
+  .finding ~ .licenses {
+    position: sticky;
+    top: 0;
+    margin-top: 0;
+    background: var(--paper);
+  }
+
+  .taqti, .arkan {
+    [data-foot="0"] { background: var(--foot-0); }
+    [data-foot="1"] { background: var(--foot-1); }
+  }
+
+  .arkan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: var(--space-3);
+
+    li { display: grid; min-width: 7rem; padding: var(--space-2) var(--space-4) 0; text-align: center; }
+    .rukn { font-size: var(--text-xl); line-height: 2; }
+    .zihaf { font-size: var(--text-s); }
+  }
+
+  .signs { direction: rtl; font: 700 1.25rem / 1.6 var(--symbols); letter-spacing: .15em; unicode-bidi: bidi-override; }
+
+  /* Qafiya in one colour and radif in the other */
+  .qafiya { background: var(--foot-0); }
+  .radif:not(div) { background: var(--foot-1); }
+  .misra :is(.qafiya, .radif) { display: inline-block; border-radius: 2px; padding: .2em .3rem 0; line-height: 1.7; }
+
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-3);
+
+    dt { color: var(--ink-soft); font-size: var(--text-s); }
+    dd { width: fit-content; font-size: var(--text-l); }
+    :is(.rawi, .radif) dd { border-radius: 2px; padding: var(--drop) var(--space-3) 0; }
+    .rawi dd { background: var(--foot-0); }
+    .radif dd { background: var(--foot-1); }
+  }
+
+  @media (max-width: 40rem) {
+    .lines > li { grid-template-columns: 1.4rem minmax(0, 1fr); }
+
+    .taqti {
+      border-spacing: 1px;
+
+      th { padding-inline-end: var(--space-1); }
+      td { padding-inline: 1px; }
+      .words td { font-size: 1rem; }
+      .weights td { font-size: 1.05rem; }
+      .feet td { font-size: .95rem; }
+    }
+
+    .arkan li { min-width: 0; padding-inline: var(--space-3); }
+  }
+
+  @media print {
+    .lines > li { break-inside: avoid; }
+    .taqti, .arkan, .misra { print-color-adjust: exact; }
+  }
+}

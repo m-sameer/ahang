@@ -107,7 +107,7 @@ def test_golden_pages_are_in_urdu_only(site: TestClient, path: str) -> None:
 
 def test_lists_can_be_narrowed(site: TestClient) -> None:
     wrong = site.get(f"{PAGE}/misre?qism=ghalat").text
-    assert "آہ کو" in wrong and "نقش" not in wrong
+    assert "آہ کو" in wrong and "نقش فریادی" not in wrong
     assert "آہ کو" in site.get(f"{PAGE}/misre?bahr={RAMAL}&mili={MAKHBUN}").text
     assert "آہ کو" not in site.get(f"{PAGE}/misre?shair=ghalib").text
     assert "آہ کو" not in site.get(f"{PAGE}?shair=ghalib").text

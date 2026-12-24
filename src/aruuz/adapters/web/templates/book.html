@@ -1,22 +1,30 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui %}
 {% block title %}{{ book.title }}{% endblock %}
 {% block main %}
-<div class="sheet">
-  <p class="up"><a href="/kalam">کلام</a></p>
-  <h1>{{ book.title }}</h1>
-  {% include "_kinds.html" %}
-  <p><a href="/kalam/tajziya?kitab={{ book.slug }}">اس کتاب کا تجزیہ</a></p>
-  {% for heading, poems in book.sections() %}
-  <details class="section"{% if loop.first %} open{% endif %}>
-    <summary><h2>{{ heading }}</h2> <span class="count">{{ poems | length | urdu }}</span></summary>
-    <ul class="poems">
-      {% for poem in poems %}
-      {% set one = report.poems[poem.id] if report else none %}
-      <li><a href="/kalam/{{ book.slug }}/{{ poem.id }}">{{ poem.title }}</a>
-        {% if one %}<span class="of">{{ one.meter.name_urdu if one.meter else "بحر نہیں ملی" }}{% if one.problems %} <span class="flag{% if not one.count(Problem.UNMATCHED) %} soft{% endif %}">{{ one.problems | length | urdu }} توجہ طلب</span>{% endif %}</span>{% endif %}</li>
-      {% endfor %}
-    </ul>
-  </details>
-  {% endfor %}
+<div class="split">
+  <aside class="panel">
+    {{ ui.back("/kalam", "کلام") }}
+    <h1>{{ book.title }}</h1>
+    {{ ui.filter(".poems li", "مصرعے یا بحر سے تلاش کیجیے") }}
+    {{ ui.contents(contents) }}
+    <p><a href="/kalam/tajziya?kitab={{ book.slug }}">اس کتاب کا تجزیہ</a></p>
+  </aside>
+  <div>
+    {% include "_problems_nav.html" %}
+    {% if meter %}<p>بحر: {{ meter.name_urdu }}۔ <a href="/kalam/{{ book.slug }}">سب بحریں دیکھیے</a></p>{% endif %}
+    {% for id, heading, poems in sections %}
+    <section id="{{ id }}">
+      <h2>{{ heading }} <span class="count">{{ poems | length | urdu }}</span></h2>
+      <ul class="rows poems">
+        {% for poem in poems %}
+        {% set one = report.poems[poem.id] if report else none %}
+        <li><a href="/kalam/{{ book.slug }}/{{ poem.id }}">{{ poem.title }}</a>
+          {% if one %}<span class="detail">{{ one.meter.name_urdu if one.meter else "بحر نہیں ملی" }}{% if one.problems %} {{ ui.tag("bad" if one.count(Problem.UNMATCHED) else "odd", (one.problems | length | urdu) ~ " توجہ طلب") }}{% endif %}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

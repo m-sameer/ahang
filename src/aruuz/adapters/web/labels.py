@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from aruuz.core import (
-    DivergenceKind,
     KafiyaKind,
     LicenseKind,
     MeterCategory,
@@ -31,7 +30,6 @@ LICENSES = {
 }
 
 CATEGORIES = {
-    MeterCategory.REGULAR: "عام بحریں",
     MeterCategory.RUBAI: "رباعی کے اوزان",
     MeterCategory.HINDI: "بحرِ ہندی",
     MeterCategory.ZAMZAMA: "بحرِ زمزمہ",
@@ -112,15 +110,6 @@ _LONG, _SHORT = "بلند", "کوتاہ"
 
 def weight(value: int) -> str:
     return _LONG if value == 2 else _SHORT
-
-
-def divergence(kind: DivergenceKind, expected: int, actual: int, word: str | None) -> str:
-    place = f"«{word}»" if word else "مصرعے کا آغاز"
-    if kind is DivergenceKind.EXTRA_SYLLABLE:
-        return f"{place}: ایک ہجا زائد ہے"
-    if kind is DivergenceKind.MISSING_SYLLABLE:
-        return f"{place}: یہاں ایک {weight(expected)} ہجا کم ہے"
-    return f"{place}: {weight(expected)} ہجا چاہیے، {weight(actual)} آیا ہے"
 
 
 def urdu_digits(number: float | str) -> str:

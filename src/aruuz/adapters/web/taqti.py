@@ -1,0 +1,150 @@
+"""A taqti as the pages draw it: the words of a line over two rows of weights,
+the line's own and the meter's, over the feet.  Layout only; no prosody.
+
+All rows share the same columns, so a line leaves its meter where the two rows
+of weights disagree.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass, replace
+
+from aruuz.core import DivergenceKind, LicenseKind, MeterCandidate, NormalizedLine, WordToken
+
+from ..serialize import Terms
+
+type _Pair = tuple[int | None, int | None]
+
+
+@dataclass(frozen=True)
+class Cell:
+    text: str
+    width: int  # in columns
+    marked: bool = False
+    foot: int = 0
+    licenses: tuple[LicenseKind, ...] = ()
+
+
+@dataclass(frozen=True)
+class Column:
+    own: int | None  # None: the line has no syllable here
+    wazn: int | None  # None: the meter has no syllable here
+    foot: int
+
+    @property
+    def differs(self) -> bool:
+        return self.own != self.wazn
+
+
+@dataclass(frozen=True)
+class Taqti:
+    words: tuple[Cell, ...]
+    columns: tuple[Column, ...]
+    feet: tuple[Cell, ...]
+
+    @property
+    def differs(self) -> bool:
+        return any(column.differs for column in self.columns)
+
+
+def taqti(line: NormalizedLine, candidate: MeterCandidate, terms: Terms) -> Taqti:
+    by_word = _pairs(candidate)
+    columns = _columns(by_word, candidate, terms)
+    names = [terms.rukn_names[name] for name in candidate.feet_found]
+    widths = [sum(c.foot == i for c in columns) for i in range(len(names))]
+    return Taqti(
+        tuple(_words(line, by_word, candidate)),
+        columns,
+        tuple(
+            Cell(name, width, foot=i)
+            for i, (name, width) in enumerate(zip(names, widths, strict=True))
+            if width
+        ),
+    )
+
+
+def raw_word(raw: str, word: WordToken) -> str:
+    return raw[word.span.start : word.span.end]
+
+
+def pieces(line: NormalizedLine, candidate: MeterCandidate | None) -> tuple[tuple[str, bool], ...]:
+    """The raw line, cut where a word leaves the meter; whether each piece does."""
+    broken = {d.word_index for d in candidate.divergences} if candidate else set[int]()
+    found: list[tuple[str, bool]] = []
+    at = 0
+    for index, word in enumerate(line.words):
+        if index in broken and word.span.start >= at:
+            found += [(line.raw[at : word.span.start], False), (raw_word(line.raw, word), True)]
+            at = word.span.end
+    return (*found, (line.raw[at:], False))
+
+
+def _pairs(candidate: MeterCandidate) -> list[list[_Pair]]:
+    """By word, each syllable of the line beside the meter's."""
+    left = list(candidate.divergences)
+    last = len(candidate.word_weights) - 1
+    at = 0  # index into the line's own weights
+
+    def missing(word: int) -> Iterator[_Pair]:
+        while (
+            left
+            and left[0].kind is DivergenceKind.MISSING_SYLLABLE
+            and left[0].position == at
+            and (left[0].word_index <= word or word == last)
+        ):
+            yield None, left.pop(0).expected
+
+    found: list[list[_Pair]] = []
+    for word, weights in enumerate(candidate.word_weights):
+        own: list[_Pair] = []
+        for weight in weights:
+            own.extend(missing(word))
+            wazn: int | None = weight
+            if left and left[0].position == at:
+                gone = left.pop(0)
+                extra = gone.kind is DivergenceKind.EXTRA_SYLLABLE
+                wazn = None if extra else gone.expected
+            own.append((weight, wazn))
+            at += 1
+        own.extend(missing(word))
+        found.append(own)
+    return found
+
+
+def _columns(
+    by_word: Sequence[Sequence[_Pair]], candidate: MeterCandidate, terms: Terms
+) -> tuple[Column, ...]:
+    pairs = [pair for word in by_word for pair in word]
+    # The meter's own syllables, an extra short at the pause or the end included.
+    whole = tuple(wazn for _, wazn in pairs if wazn is not None)
+    feet = terms.feet_of(replace(candidate, word_weights=(whole,), divergences=()))
+    foot_of = [i for i, foot in enumerate(feet) for _ in foot]
+    columns: list[Column] = []
+    at = 0  # syllables of the meter so far
+    for own, wazn in pairs:
+        columns.append(Column(own, wazn, foot_of[min(at, len(foot_of) - 1)]))
+        at += wazn is not None
+    return tuple(columns)
+
+
+def _words(
+    line: NormalizedLine, by_word: Sequence[Sequence[_Pair]], candidate: MeterCandidate
+) -> list[Cell]:
+    """One cell per word; a word without syllables shares its neighbour's cell."""
+    cells: list[Cell] = []
+    start: int | None = None
+    waiting: list[LicenseKind] = []  # of the words that share the next cell
+    for index, (word, own) in enumerate(zip(line.words, by_word, strict=True)):
+        waiting += [used.kind for used in candidate.licenses if used.word_index == index]
+        start = word.span.start if start is None else start
+        if own:
+            differs = any(a != b for a, b in own)
+            text, kinds = line.raw[start : word.span.end], tuple(dict.fromkeys(waiting))
+            cells.append(Cell(text, len(own), differs, licenses=kinds))
+            start, waiting = None, []
+    if start is not None and cells:  # trailing words without syllables
+        text = f"{cells[-1].text} {line.raw[start : line.words[-1].span.end]}"
+        kinds = tuple(dict.fromkeys((*cells[-1].licenses, *waiting)))
+        cells[-1] = replace(cells[-1], text=text, licenses=kinds)
+    return cells
