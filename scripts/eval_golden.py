@@ -18,7 +18,8 @@ With ``--engine v2`` the v2 engine scans the verified lines and, unless
 ``--no-corpus``, two larger sets: the golden dataset
 ``tests/golden/pritchett.jsonl`` (Ghalib and Mir, with the meter Frances
 Pritchett gives each ghazal; scored by line and by ghazal) and the baseline
-corpus.  The rhyme engine is scored on ``tests/golden/qafiya.jsonl``.
+corpus.  The rhyme engine is scored on ``tests/golden/qafiya.jsonl``, and islah
+on lines of the Pritchett set that are damaged one word at a time.
 Meters are compared by meter slug, because the v2
 registry unifies meters that legacy listed under several names.
 
@@ -33,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import time
 from pathlib import Path
 from typing import Any
@@ -40,8 +42,11 @@ from typing import Any
 from aruuz.adapters.bootstrap import Services, build_services
 from aruuz.adapters.golden import Outcome, load_golden, score, summarise
 from aruuz.adapters.qafiya_golden import load_qafiya_cases, score_qafiya
-from aruuz.core import ScanResult, ScoringConfig
+from aruuz.core import MeterCategory, ScanResult, ScoringConfig
+from aruuz.islah.data import IslahData, load_islah_data
+from aruuz.islah.repairs import RepairKind, repairs
 from aruuz.scansion.compose import build_stack
+from aruuz.scansion.lexicon import SqliteLexicon
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BASELINE = PROJECT_ROOT / "tests" / "golden" / "baseline.jsonl"
@@ -284,6 +289,73 @@ def evaluate_qafiya(services: Services) -> dict[str, Any]:
     }
 
 
+def _damaged(
+    text: str, kind: RepairKind, lexicon: SqliteLexicon, data: IslahData, pick: random.Random
+) -> str | None:
+    """``text`` with one change that a repair of this kind undoes."""
+    if kind is RepairKind.DROP:
+        words = text.split()
+        words.insert(pick.randrange(len(words)), pick.choice(sorted(data.spare)))
+        return " ".join(words)
+    changes = [
+        r.text
+        for r in repairs(text, lexicon, data)
+        if r.kind is kind and (kind is not RepairKind.IZAFAT or len(r.after) < len(r.before))
+        and r.size <= 1
+    ]
+    return pick.choice(changes) if changes else None
+
+
+def evaluate_islah(services: Services, path: Path, wanted: int = 200) -> dict[str, Any]:
+    """Break good lines in each of the ways islah mends, and see whether the
+    poet's own line is among the suggestions.  Real drafts are harder."""
+    folder = PROJECT_ROOT / "data"
+    data, lexicon = load_islah_data(folder), SqliteLexicon(folder / "aruuz_nigar.db")
+    pick = random.Random(1)
+    pool = [
+        x
+        for x in load_golden(path, services)
+        if x.expected[0].category is MeterCategory.REGULAR
+        and services.islah([x.text], x.expected[0].slug).lines[0].fits
+    ]
+    pick.shuffle(pool)
+    report: dict[str, Any] = {}
+    for kind in RepairKind:
+        found, shown, times = 0, 0, []
+        for line in pool:
+            if len(times) == wanted:
+                break
+            broken = _damaged(line.text, kind, lexicon, data, pick)
+            if broken is None:
+                continue
+            start = time.perf_counter()
+            (review,) = services.islah([broken], line.expected[0].slug).lines
+            if review.fits and not review.suggestions:
+                continue  # still in the meter as it stands
+            times.append((time.perf_counter() - start) * 1000)
+            offered = [s.text for s in review.suggestions]
+            found += line.text in offered
+            shown += len(offered)
+        if times:
+            report[kind.value] = {
+                **ratio(found, len(times)),
+                "shown": round(shown / len(times), 1),
+                "ms": round(sum(times) / len(times), 1),
+            }
+    return report
+
+
+def print_islah(report: dict[str, Any]) -> None:
+    print("== Islah (damaged lines of the Pritchett set) ==")
+    for kind in RepairKind:
+        value = report.get(kind.value)
+        if value is None:
+            print(f"  {kind.value:<8}nothing to test (no reviewed pairs)")
+            continue
+        print(f"  {kind.value:<8}poet's line offered {value['ok']}/{value['total']}"
+              f" ({value['pct']:.1f}%), {value['shown']} shown, {value['ms']} ms")
+
+
 def print_qafiya(report: dict[str, Any]) -> None:
     print("== Qafiya set (ghazals of Ghalib and Mir) ==")
     for label, key in (
@@ -376,6 +448,7 @@ def main() -> None:
             services = build_services(PROJECT_ROOT / "data")
             v2["pritchett"] = evaluate_sourced(services, PRITCHETT)
             v2["qafiya"] = evaluate_qafiya(services)
+            v2["islah"] = evaluate_islah(services, PRITCHETT)
         if args.json:
             print(json.dumps(v2, ensure_ascii=False, indent=2))
         else:
@@ -383,6 +456,7 @@ def main() -> None:
             if sourced:
                 print_sourced(v2["pritchett"])
                 print_qafiya(v2["qafiya"])
+                print_islah(v2["islah"])
         if entries and v2["meter_accuracy_dominant"]["pct"] / 100.0 < args.fail_under:
             raise SystemExit(1)
         return

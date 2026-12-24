@@ -34,7 +34,7 @@ from .licenses import (
     word_options,
 )
 from .nearest import NearestMeters
-from .registry import MeterForm, TrieNode, YamlMeterRegistry
+from .registry import MeterForm, TrieNode, YamlMeterRegistry, insert_form
 from .syllables import Weights
 
 # On equal scores a classical bahr is the more specific claim than the
@@ -88,6 +88,14 @@ class _Step:
 class _Match:
     form: MeterForm
     step: _Step
+
+
+@dataclass(frozen=True)
+class Target:
+    """A few meters compiled on their own, to hold lines against."""
+
+    tries: tuple[tuple[int | None, TrieNode], ...]  # by shatr break
+    whole: TrieNode  # all of them, for the nearest
 
 
 class TrieMeterMatcher:
@@ -172,6 +180,42 @@ class TrieMeterMatcher:
         if not found:
             return None
         return self._candidate(min(found, key=lambda m: m.step.cost), 1, config)
+
+    def target(self, slugs: Iterable[str]) -> Target:
+        tries: dict[int | None, TrieNode] = {}
+        whole = TrieNode(0)
+        for form in (form for slug in slugs for form in self._registry.forms(slug)):
+            insert_form(tries.setdefault(form.shatr_break, TrieNode(0)), form)
+            insert_form(whole, form)
+        return Target(tuple(tries.items()), whole)
+
+    def fit(
+        self,
+        line: NormalizedLine,
+        readings: tuple[WordReading, ...],
+        target: Target,
+        config: ScoringConfig,
+    ) -> MeterCandidate | None:
+        """The line in one of the target's meters, if it fits one."""
+        if not readings:
+            return None
+        found = self._exact(line, word_options(line, readings, self._rules), config, target.tries)
+        if not found:
+            return None
+        return self._candidate(min(found, key=lambda m: m.step.cost), 1, config)
+
+    def nearest(
+        self,
+        line: NormalizedLine,
+        readings: tuple[WordReading, ...],
+        target: Target,
+        config: ScoringConfig,
+    ) -> MeterCandidate | None:
+        """Where a line that does not fit leaves the target's meters."""
+        if not readings:
+            return None
+        options = word_options(line, readings, self._rules)
+        return next(iter(self._nearest.rank(options, config, target.whole)), None)
 
     def _candidate(self, match: _Match, rank: int, config: ScoringConfig) -> MeterCandidate:
         return MeterCandidate(

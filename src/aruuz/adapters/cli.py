@@ -12,11 +12,18 @@ import typer
 
 from aruuz.core import Meter, MeterCandidate, ScanResult, weight_to_legacy_glyph
 
-from .bootstrap import Form, Services, build_services, default_data_dir
+from .bootstrap import Form, Review, Services, build_services, default_data_dir
 from .limits import InputError, poem_lines, require_words, single_line
-from .poems import scan_poem
+from .poems import review_text, scan_poem
 from .rhymes import PoemQafiya, find_qafiya
-from .serialize import Terms, meter_to_dict, poem_to_dict, qafiya_to_dict, result_to_dict
+from .serialize import (
+    Terms,
+    islah_to_dict,
+    meter_to_dict,
+    poem_to_dict,
+    qafiya_to_dict,
+    result_to_dict,
+)
 
 app = typer.Typer(
     help="Scan Urdu verse: = is a long syllable, - a short one.", add_completion=False
@@ -174,6 +181,47 @@ def _show_qafiya(found: PoemQafiya) -> None:
             typer.echo(f"  permitted: {advice}")
         for note in result.notes:
             typer.echo(f"  note: {note.kind.value} {note.detail}, line {numbers[note.line]}")
+
+
+@app.command()
+def islah(
+    ctx: typer.Context,
+    file: Annotated[str, typer.Argument(help="A UTF-8 text file, or - for standard input.")],
+    meter: Annotated[
+        str | None, typer.Option(help="Slug of the meter meant (default: the poem's own).")
+    ] = None,
+    as_json: AsJson = False,
+) -> None:
+    """Show where lines leave the meter, and small repairs that bring them back."""
+    text = _read(file)
+    services = _services(ctx)
+    try:
+        review = review_text(services, text, meter)
+    except InputError as error:
+        _fail(str(error))
+    except KeyError:
+        _fail(f"no meter is called {meter!r}; see `ahang meters`")
+    if as_json:
+        _print_json(islah_to_dict(review, services.terms))
+    else:
+        _show_islah(review, services.terms)
+
+
+def _show_islah(review: Review, terms: Terms) -> None:
+    if review.meter is None:
+        typer.echo("No line has a meter; name the one you mean with --meter.\n")
+    else:
+        typer.echo(f"Meter: {review.meter.name_urdu}  [{review.meter.slug}]\n")
+        if not review.repairable:
+            typer.echo("This meter accepts too much for repairs to mean anything.\n")
+    for line in review.lines:
+        if line.fits:
+            typer.echo(f"{line.result.line.raw}\n  fits")
+        else:
+            _show(line.result, terms)
+        for s in line.suggestions:
+            typer.echo(f"  {s.kind.value}: {s.text}")
+        typer.echo()
 
 
 @app.command()

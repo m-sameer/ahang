@@ -143,5 +143,5 @@ def test_mcp_offers_exactly_these_tools(services: Services) -> None:
         async with Client(create_mcp(services)) as client:
             return {tool.name for tool in await client.list_tools()}
 
-    expected = {"scan_line", "scan_poem", "qafiya_check", "meters_list", "meter"}
+    expected = {"scan_line", "scan_poem", "qafiya_check", "islah", "meters_list", "meter"}
     assert asyncio.run(names()) == expected

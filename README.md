@@ -33,6 +33,9 @@ print(result.dominant.meter.name_urdu)
 - `src/aruuz/rhyme/` — radif, qafiya words, harf-e-rawi and the letters around
   it, faults (ita, shaygan, sinad, iqwa, ikfa, ghulu) and notes; its endings,
   thresholds and same-sound letters are in `data/qafiya.yaml`
+- `src/aruuz/islah/` — small repairs for a line that leaves its meter: another
+  form of a word, an izafat, a small word dropped, words moved. They are checked
+  for meter, never for sense; its word lists are in `data/islah.yaml`
 - `src/aruuz/adapters/` — the `ahang` command, a JSON API, the Urdu web pages and
   the MCP server
 
@@ -42,6 +45,7 @@ uv run ahang serve                      # http://127.0.0.1:8000, this computer o
 uv run ahang scan "کون جیتا ہے تری زلف کے سر ہونے تک"
 uv run ahang poem ghazal.txt --json
 uv run ahang qafiya ghazal.txt          # --form masnavi or rubai for those
+uv run ahang islah ghazal.txt           # --meter SLUG to name the meter meant
 ```
 
 MCP server for AI assistants, running the engines in its own process:
@@ -51,10 +55,10 @@ uv run ahang mcp                        # stdio
 uv run ahang mcp --http --port 8001     # http://127.0.0.1:8001/mcp
 ```
 
-Tools: `scan_line`, `scan_poem`, `qafiya_check`, `meters_list`, `meter`.
+Tools: `scan_line`, `scan_poem`, `qafiya_check`, `islah`, `meters_list`, `meter`.
 
 JSON API: `POST /api/scan {"line"}`, `POST /api/poem {"text"}`,
-`POST /api/qafiya {"text", "form"}`,
+`POST /api/qafiya {"text", "form"}`, `POST /api/islah {"text", "meter"}`,
 `GET /api/meters`, `GET /api/meters/{slug}`.
 
 The pages ship HTMX (0BSD) and the Gulzar font (OFL); both licenses are in

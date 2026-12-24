@@ -8,6 +8,7 @@ from aruuz.core import ScanResult
 
 MAX_LINE_CHARS = 300
 MAX_LINES = 500
+MAX_ISLAH_LINES = 40  # each broken line is scanned again for every repair
 
 _MESSAGES = {
     "empty": "there is no text to scan",
@@ -15,6 +16,7 @@ _MESSAGES = {
     "many_lines": "send one line here, or use the poem scan for several",
     "line_too_long": f"a line can have at most {MAX_LINE_CHARS} characters",
     "too_many_lines": f"a poem can have at most {MAX_LINES} lines",
+    "too_many_for_islah": f"islah takes at most {MAX_ISLAH_LINES} lines at a time",
 }
 
 
@@ -35,6 +37,13 @@ def poem_lines(text: str) -> list[str]:
         raise InputError("too_many_lines")
     if any(len(line) > MAX_LINE_CHARS for line in lines):
         raise InputError("line_too_long")
+    return lines
+
+
+def islah_lines(text: str) -> list[str]:
+    lines = poem_lines(text)
+    if len(lines) > MAX_ISLAH_LINES:
+        raise InputError("too_many_for_islah")
     return lines
 
 

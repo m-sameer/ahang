@@ -17,6 +17,7 @@ behavioral oracle** — never modify it. Its behavior is frozen in
 | 2 | `data/` YAML (arkan-e-asli, usul, zihafat, buhur, licenses) → deterministic trie/WFST compilation at startup; read-only SQLite lexicon (`aruuz_nigar.db`, replaces `kafiya_index.pkl`); `aruuz/scansion` engine; parity vs baseline | **done — signed off 2026-12-23** |
 | 3 | `aruuz/adapters`: thin FastAPI + Jinja2/HTMX web, Typer CLI | **done — signed off 2026-12-23** |
 | 4 | `aruuz/rhyme` engine on the same `NormalizedLine` tokens + phonology; FastMCP server (stdio, or HTTP on 127.0.0.1; in-process) | **done — signed off 2026-12-23** |
+| 5 | `aruuz/islah`: where a line leaves its meter, and small repairs that bring it back, checked for meter only; word pairs in `data/islah.yaml` wait for the user's review | in progress on `phase-5-islah` |
 
 ## Architecture (hexagonal)
 
@@ -28,6 +29,7 @@ src/aruuz/
   scansion/    (Phase 2) meter registry + matcher; consumes core ports
   rhyme/       (Phase 4) MUST consume the same NormalizedLine tokens +
                phonology as scansion
+  islah/       (Phase 5) repairs, tried with the scansion matcher
   adapters/    (Phase 3/4) thin shells: FastAPI+Jinja2/HTMX, FastMCP
                (stdio, HTTP) in-process, Typer CLI.  No business logic.
 data/          declarative YAML (usul, arkan-e-asli, zihafat, buhur)
@@ -114,6 +116,12 @@ Classical terminology is the source of truth:
   legacy verdict on them (`scripts/export_legacy_qafiya.py`). Never hand-edit.
 * `scripts/eval_golden.py` — reports meter accuracy (dominant + candidate),
   foot alignment, and ms/line (mean/median/p95).
+
+## Bugs
+
+The user lists bugs in `docs/bugs.yaml`. On "fix the open bugs": reproduce each,
+group those with one cause, write a failing test, fix, then mark it `fixed` with
+the test's name. Where the prosody is unclear, mark it `question` and ask.
 
 ## Tooling gates (every milestone must pass)
 

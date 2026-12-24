@@ -87,6 +87,18 @@ code { font-size: 1rem; }
 .scan legend { float: inline-start; padding: 0; }
 .scan input[type="radio"] { width: 1.1rem; height: 1.1rem; margin: 0; vertical-align: middle; accent-color: var(--zafran); }
 
+.scan .choice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin-top: .5rem; }
+.scan select {
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: .3rem .8rem;
+  background: var(--kaghaz);
+  color: var(--neel);
+  font: inherit;
+  line-height: 1.9;
+}
+
 .sheet { max-width: calc(60rem + 2 * var(--gutter)); margin-inline: auto; padding: 1rem var(--gutter) 5rem; }
 
 /* The poem and its cut */
@@ -136,6 +148,11 @@ i.short { width: 7px; height: 7px; border-radius: 50%; }
 .legend i:nth-of-type(2) { margin-inline-start: 1.5rem; }
 .alert { padding: .2rem 1.25rem .7rem; border-inline-start: 6px solid var(--anar); font-size: 1.3rem; }
 .bahr.none { color: var(--anar); font-size: 1.3rem; }
+
+/* Islah: what to change, then the line as it would read */
+.repairs { margin-block: .3rem .6rem; }
+.repairs > li { border-inline-start: 6px solid var(--firozi); padding-inline-start: 1.25rem; margin-block: .5rem; }
+.repairs .change { color: var(--neel-soft); }
 
 /* Qafiya: the word stands out in one colour, the radif in the other */
 .rhymed { margin-top: 1rem; }

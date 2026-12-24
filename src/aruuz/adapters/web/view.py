@@ -51,10 +51,10 @@ class LineView:
 
 def poem_view(scanned: PoemScan, terms: Terms) -> list[LineView]:
     pairs = zip(scanned.results, scanned.followed, strict=True)
-    return [_line(n, result, follows, terms) for n, (result, follows) in enumerate(pairs, 1)]
+    return [line_view(n, result, follows, terms) for n, (result, follows) in enumerate(pairs, 1)]
 
 
-def _line(number: int, result: ScanResult, follows: bool, terms: Terms) -> LineView:
+def line_view(number: int, result: ScanResult, follows: bool, terms: Terms) -> LineView:
     raw, words = result.line.raw, result.line.words
     first = result.candidates[0] if result.candidates else None
     best = result.dominant

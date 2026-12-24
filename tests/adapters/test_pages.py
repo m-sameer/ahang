@@ -18,6 +18,7 @@ SLUG = "ramal_musamman_makhbun_mahzuf"
 PAGES = [
     "/",
     "/qafiya",
+    "/islah",
     "/buhur",
     f"/buhur/{SLUG}",
     "/kalam",

@@ -21,6 +21,7 @@ from .scanner import UrduWordScanner
 class ScansionStack:
     registry: YamlMeterRegistry
     lexicon: SqliteLexicon
+    scanner: UrduWordScanner
     matcher: TrieMeterMatcher
     engine: UrduScansionEngine
 
@@ -36,4 +37,4 @@ def build_stack(data_dir: Path) -> ScansionStack:
         registry, rules, load_rare_readings(data_dir / "rare_readings.yaml")
     )
     engine = UrduScansionEngine(UrduNormalizer(), scanner, lexicon, matcher)
-    return ScansionStack(registry, lexicon, matcher, engine)
+    return ScansionStack(registry, lexicon, scanner, matcher, engine)

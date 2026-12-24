@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aruuz.core import KafiyaResult, Meter, MeterRegistry, ScansionEngine, ScoringConfig
+from aruuz.islah.compose import build_islah
+from aruuz.islah.engine import RepairKind, Review, Suggestion
 from aruuz.rhyme.compose import build_rhyme
 from aruuz.rhyme.engine import TAWJIH, RhymeGroup
 from aruuz.rhyme.scheme import Form
@@ -26,8 +28,11 @@ from .serialize import Terms
 __all__ = [
     "TAWJIH",
     "Form",
+    "RepairKind",
+    "Review",
     "RhymeGroup",
     "Services",
+    "Suggestion",
     "build_services",
     "default_data_dir",
     "follows",
@@ -49,6 +54,7 @@ class Services:
     legacy_meters: Callable[[str], tuple[Meter, ...]]  # by the name legacy used
     qafiya: Callable[[Sequence[str], Form], tuple[RhymeGroup, ...]]
     qafiya_of_lines: Callable[[Sequence[str]], KafiyaResult]  # all of which should rhyme
+    islah: Callable[[Sequence[str], str | None], Review]  # in a meter, by slug, or the poem's
 
 
 def default_data_dir() -> Path:
@@ -74,12 +80,18 @@ def build_services(data_dir: Path) -> Services:
     def qafiya_of_lines(lines: Sequence[str]) -> KafiyaResult:
         return rhyme.analyze([normalizer.normalize(line) for line in lines])
 
+    config, repairer = ScoringConfig(), build_islah(data_dir, stack)
+
+    def islah(lines: Sequence[str], slug: str | None) -> Review:
+        return repairer.review(lines, config, slug)
+
     return Services(
         stack.engine,
         stack.registry,
         terms,
-        ScoringConfig(),
+        config,
         stack.registry.by_legacy_name,
         qafiya,
         qafiya_of_lines,
+        islah,
     )

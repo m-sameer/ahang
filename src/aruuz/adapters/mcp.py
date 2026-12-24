@@ -10,9 +10,10 @@ from fastmcp.exceptions import ToolError
 
 from .bootstrap import Form, Services
 from .limits import InputError, poem_lines, require_words, single_line
+from .poems import review_text
 from .poems import scan_poem as scan_lines
 from .rhymes import find_qafiya
-from .serialize import meter_to_dict, poem_to_dict, qafiya_to_dict, result_to_dict
+from .serialize import islah_to_dict, meter_to_dict, poem_to_dict, qafiya_to_dict, result_to_dict
 
 _INSTRUCTIONS = (
     "Scansion (aruz) and rhyme (qafiya) of Urdu verse in Urdu script. "
@@ -57,6 +58,21 @@ def create_mcp(services: Services) -> FastMCP:
         return _checked(
             lambda: qafiya_to_dict(find_qafiya(services.qafiya, poem_lines(text), form))
         )
+
+    @server.tool
+    def islah(text: str, meter: str | None = None) -> dict[str, Any]:
+        """Hold a poet's draft, one misra per line, against its own bahr or the one
+        named by slug.  For each line that leaves it: where, and small repairs that
+        bring it back (another form of a word, an izafat, a small word dropped,
+        words moved).  Repairs are checked for meter only, never for sense."""
+
+        def answer() -> dict[str, Any]:
+            try:
+                return islah_to_dict(review_text(services, text, meter), terms)
+            except KeyError:
+                raise ToolError(f"no meter is called {meter!r}; see meters_list") from None
+
+        return _checked(answer)
 
     @server.tool
     def meters_list() -> list[dict[str, str]]:

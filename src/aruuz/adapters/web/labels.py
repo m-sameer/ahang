@@ -12,7 +12,7 @@ from aruuz.core import (
 )
 
 from ..analysis import Agreement
-from ..bootstrap import TAWJIH, Form
+from ..bootstrap import TAWJIH, Form, RepairKind
 from ..golden import Outcome
 
 LICENSES = {
@@ -42,6 +42,7 @@ ERRORS = {
     "no_words": "اس متن میں کوئی اردو لفظ نہیں ملا۔ مصرع اردو رسم الخط میں لکھیے۔",
     "line_too_long": "کوئی سطر تین سو حروف سے لمبی ہے۔ ہر مصرع الگ سطر میں لکھیے۔",
     "too_many_lines": "ایک بار میں زیادہ سے زیادہ پانچ سو مصرعے لکھیے۔",
+    "too_many_for_islah": "اصلاح کے لیے ایک بار میں زیادہ سے زیادہ چالیس مصرعے لکھیے۔",
 }
 
 AGREEMENT = {
@@ -120,6 +121,16 @@ def divergence(kind: DivergenceKind, expected: int, actual: int, word: str | Non
     if kind is DivergenceKind.MISSING_SYLLABLE:
         return f"{place}: یہاں ایک {weight(expected)} ہجا کم ہے"
     return f"{place}: {weight(expected)} ہجا چاہیے، {weight(actual)} آیا ہے"
+
+
+def repair(kind: RepairKind, before: str, after: str) -> str:
+    if kind is RepairKind.DROP:
+        return f"«{before}» نکال کر"
+    if kind is RepairKind.MOVE:
+        return f"«{before}» کو «{after}» کے بعد لا کر" if after else f"«{before}» کو شروع میں لا کر"
+    if kind is RepairKind.IZAFAT:
+        return f"اضافت: «{before}» کی جگہ «{after}»"
+    return f"«{before}» کی جگہ «{after}»"
 
 
 def urdu_digits(number: float | str) -> str:

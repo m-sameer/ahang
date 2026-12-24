@@ -21,17 +21,24 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from aruuz.core import Meter
 
 from ..analysis import Agreement, LineRecord, analyse
-from ..bootstrap import Form, Services
+from ..bootstrap import Form, Review, Services
 from ..corpus import Book, Corpus
 from ..golden import GoldenLine, GoldenReport, Outcome, summarise
 from ..legacy import LegacyLine, Verified
 from ..limits import InputError, poem_lines, require_words, single_line
-from ..poems import PoemScan, scan_poem
+from ..poems import PoemScan, review_text, scan_poem
 from ..qafiya_golden import QafiyaFigures
 from ..reports import CorpusReports, Problem
 from ..rhymes import find_qafiya
-from ..serialize import meter_to_dict, poem_to_dict, qafiya_to_dict, result_to_dict
+from ..serialize import (
+    islah_to_dict,
+    meter_to_dict,
+    poem_to_dict,
+    qafiya_to_dict,
+    result_to_dict,
+)
 from . import labels
+from .islah_view import islah_view
 from .qafiya_view import qafiya_view
 from .view import poem_view
 
@@ -42,6 +49,10 @@ _SAMPLE_GHAZAL = """نقش فریادی ہے کس کی شوخیٔ تحریر ک�
 کاغذی ہے پیرہن ہر پیکرِ تصویر کا
 کاو کاوِ سخت جانیہائے تنہائی نہ پوچھ
 صبح کرنا شام کا لانا ہے جوئے شیر کا"""
+_SAMPLE_DRAFT = """آہ کو چاہیے اک عمر اثر ہونے تک
+کون جیتا ہے تو تری زلف کے سر ہونے تک
+دام ہر موج میں ہے حلقۂ صد کامِ نہنگ
+دیکھیں کیا گزرے ہے قطرے پہ گہر ہونے تک"""
 _GOLDEN = "/kalam/tajziya/pritchett"
 _SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
@@ -57,6 +68,10 @@ class LineBody(BaseModel):
 
 class PoemBody(BaseModel):
     text: str
+
+
+class IslahBody(PoemBody):
+    meter: str | None = None
 
 
 class QafiyaBody(PoemBody):
@@ -108,6 +123,7 @@ def create_app(
         _add_golden(app, services, golden, scored, templates)
     _add_analysis(app, corpus, reports, templates, set(legacy or {}), verified, scored, rhymes)
     _add_qafiya_page(app, services, templates)
+    _add_islah_page(app, services, templates)
     _add_pages(app, services, corpus, reports, templates)
     _add_poem_page(app, services, corpus, reports, templates)
     return app
@@ -169,6 +185,13 @@ def _find_book(corpus: Corpus, slug: str) -> Book:
     return book
 
 
+def _review(services: Services, text: str, slug: str | None) -> Review:
+    try:
+        return review_text(services, text, slug)
+    except KeyError:
+        raise _not_found() from None
+
+
 def _scan_text(services: Services, text: str) -> PoemScan:
     scanned = scan_poem(services, poem_lines(text))
     require_words(scanned.results)
@@ -192,6 +215,10 @@ def _add_api(app: FastAPI, services: Services) -> None:
     @app.post("/api/qafiya")
     def api_qafiya(body: QafiyaBody) -> dict[str, Any]:
         return qafiya_to_dict(find_qafiya(services.qafiya, poem_lines(body.text), body.form))
+
+    @app.post("/api/islah")
+    def api_islah(body: IslahBody) -> dict[str, Any]:
+        return islah_to_dict(_review(services, body.text, body.meter), terms)
 
     @app.get("/api/meters")
     def api_meters() -> dict[str, Any]:
@@ -315,6 +342,43 @@ def _add_qafiya_page(app: FastAPI, services: Services, templates: Jinja2Template
             return page(request, name, text, sinf, 422, message=message)
         name = "_qafiya_result.html" if fragment else "qafiya.html"
         return page(request, name, text, sinf, **context)
+
+
+def _add_islah_page(app: FastAPI, services: Services, templates: Jinja2Templates) -> None:
+    groups = [
+        (title, [m for m in services.registry.meters() if m.category is category])
+        for category, title in labels.CATEGORIES.items()
+    ]
+
+    def page(
+        request: Request, name: str, text: str, bahr: str, status: int = 200, **context: Any
+    ) -> HTMLResponse:
+        context |= {"text": text, "bahr": bahr, "groups": groups}
+        return templates.TemplateResponse(request, name, context, status)
+
+    def found(text: str, bahr: str) -> dict[str, Any]:
+        return {"found": islah_view(_review(services, text, bahr), services.terms)}
+
+    @app.get("/islah")
+    def sample(request: Request) -> HTMLResponse:
+        return page(request, "islah.html", _SAMPLE_DRAFT, "", **found(_SAMPLE_DRAFT, ""))
+
+    @app.post("/islah")
+    def review(
+        request: Request,
+        text: Annotated[str, FormField()] = "",
+        bahr: Annotated[str, FormField()] = "",
+    ) -> HTMLResponse:
+        fragment = "HX-Request" in request.headers
+        try:
+            context = found(text, bahr)
+        except InputError as error:
+            message = labels.ERRORS.get(error.code, labels.BAD_REQUEST)
+            name = "_alert.html" if fragment else "islah.html"
+            return page(request, name, text, bahr, 422, message=message)
+        return page(
+            request, "_islah_result.html" if fragment else "islah.html", text, bahr, **context
+        )
 
 
 def _add_poem_page(

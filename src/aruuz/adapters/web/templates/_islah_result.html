@@ -1,0 +1,48 @@
+{% import "_macros.html" as m with context %}
+{% if found.meter %}
+<div class="bahr">
+  <h2><a href="/buhur/{{ found.meter.slug }}">{{ found.meter.name_urdu }}</a></h2>
+  {{ m.feet_strip(found.meter) }}
+</div>
+{% if not found.repairable %}<p class="note">یہ بحر اتنی لچک دار ہے کہ اس میں تجویز دینا بے معنی ہے۔ صرف وہ جگہ دکھائی گئی ہے جہاں مصرع ٹوٹتا ہے۔</p>{% endif %}
+{% else %}
+<p class="bahr none">کسی مصرعے کی بحر نہیں ملی۔ اوپر سے وہ بحر چن لیجیے جس میں آپ لکھ رہے ہیں۔</p>
+{% endif %}
+<ol class="poem">
+  {% for each in found.lines %}
+  {% set line = each.line %}
+  <li id="misra-{{ line.number }}">
+    {% if not line.has_words or (each.fits and not each.suggestions) %}
+    <p class="misra">{{ line.pieces | map(attribute=0) | join }}</p>
+    {% else %}
+    <p class="misra">{% for text, marked in line.pieces %}{% if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}</p>
+    {% if each.fits %}
+    <p class="note">مصرع وزن میں ہے، بشرطیکہ اضافت پڑھی جائے۔ اسے لکھ دینا بہتر ہے۔</p>
+    {% else %}
+    {% for near in line.nearest %}
+    {% if not found.meter %}<p class="note">قریب کی بحر: <a href="/buhur/{{ near.meter.slug }}">{{ near.meter.name_urdu }}</a></p>{% endif %}
+    <ul class="note">{% for problem in near.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+    {% endfor %}
+    {% endif %}
+    {% if each.suggestions %}
+    <ul class="repairs" aria-label="تجویزیں">
+      {% for s in each.suggestions %}
+      <li>
+        <p class="change">{{ s.change }}</p>
+        <details>
+          <summary><p class="misra">{{ s.line.pieces | map(attribute=0) | join }}</p></summary>
+          {{ m.taqti(s.line.taqti) }}
+        </details>
+        {% if s.is_izafat %}<p class="note">اضافت سے معنی بدل جاتے ہیں۔</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif found.meter and found.repairable %}
+    <p class="note">کوئی ایک چھوٹی تبدیلی اس مصرعے کو وزن میں نہیں لاتی۔</p>
+    {% endif %}
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+<p class="note">تجویزیں صرف وزن دیکھ کر دی گئی ہیں۔ معنی اور محاورہ آپ خود دیکھ لیجیے۔</p>
+<p class="legend"><i class="long"></i> بلند ہجا <i class="short"></i> کوتاہ ہجا</p>

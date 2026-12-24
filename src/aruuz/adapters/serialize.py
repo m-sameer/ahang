@@ -4,11 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from aruuz.core import Meter, MeterCandidate, ScanResult
 
 from .rhymes import PoemQafiya
+
+if TYPE_CHECKING:  # bootstrap itself needs Terms
+    from .bootstrap import Review
 
 
 @dataclass(frozen=True)
@@ -123,5 +126,30 @@ def qafiya_to_dict(found: PoemQafiya) -> dict[str, Any]:
         "groups": [
             {"lines": list(group.lines), "result": asdict(group.result)}
             for group in found.groups
+        ],
+    }
+
+
+def islah_to_dict(review: Review, terms: Terms) -> dict[str, Any]:
+    """Every line held against ``meter``, with repairs that bring it there."""
+    return {
+        "meter": meter_to_dict(review.meter, terms) if review.meter else None,
+        "repairable": review.repairable,
+        "lines": [
+            {
+                **result_to_dict(line.result, terms),
+                "fits": line.fits,
+                "suggestions": [
+                    {
+                        "kind": s.kind.value,
+                        "before": s.before,
+                        "after": s.after,
+                        "text": s.text,
+                        "result": result_to_dict(s.result, terms),
+                    }
+                    for s in line.suggestions
+                ],
+            }
+            for line in review.lines
         ],
     }

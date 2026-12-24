@@ -1,0 +1,72 @@
+# What islah may change in a line that leaves its meter.  It proposes; the poet
+# judges the sense.
+
+# Suggestions shown for one line, and the longest line, in words, that is tried.
+most: 5
+longest: 24
+
+# Two forms of one word that poets choose between for the meter.  Either may
+# stand for the other.  A pair marked proposed waits for review and does nothing.
+pairs:
+  - {forms: [یہاں, یاں], status: proposed}
+  - {forms: [وہاں, واں], status: proposed}
+  - {forms: [میرا, مرا], status: proposed}
+  - {forms: [میری, مری], status: proposed}
+  - {forms: [میرے, مرے], status: proposed}
+  - {forms: [تیرا, ترا], status: proposed}
+  - {forms: [تیری, تری], status: proposed}
+  - {forms: [تیرے, ترے], status: proposed}
+  - {forms: [ایک, اک], status: proposed}
+  - {forms: [پر, پہ], status: proposed}
+  - {forms: [تلک, تک], status: proposed}
+  - {forms: [اگر, گر], status: proposed}
+  - {forms: [اگرچہ, گرچہ], status: proposed}
+  - {forms: [راہ, رہ], status: proposed}
+  - {forms: [شاہ, شہ], status: proposed}
+  - {forms: [ماہ, مہ], status: proposed}
+  - {forms: [سیاہ, سیہ], status: proposed}
+  - {forms: [سپاہ, سپہ], status: proposed}
+  - {forms: [تباہ, تبہ], status: proposed}
+  - {forms: [گناہ, گنہ], status: proposed}
+  - {forms: [نگاہ, نگہ], status: proposed}
+  - {forms: [کوتاہ, کوتہ], status: proposed}
+  - {forms: [بادشاہ, بادشہ], status: proposed}
+  - {forms: [خاموش, خموش], status: proposed}
+  - {forms: [ہوشیار, ہشیار], status: proposed}
+  - {forms: [افسانہ, فسانہ], status: proposed}
+  # A sounded noon and its nasal form: two sounds, and so two weights.
+  - {forms: [جان, جاں], status: proposed}
+  - {forms: [خون, خوں], status: proposed}
+  - {forms: [دین, دیں], status: proposed}
+  - {forms: [جہان, جہاں], status: proposed}
+  - {forms: [زمین, زمیں], status: proposed}
+  - {forms: [مکان, مکاں], status: proposed}
+  - {forms: [بیان, بیاں], status: proposed}
+  - {forms: [نشان, نشاں], status: proposed}
+  - {forms: [گمان, گماں], status: proposed}
+  - {forms: [جوان, جواں], status: proposed}
+  - {forms: [انسان, انساں], status: proposed}
+  - {forms: [طوفان, طوفاں], status: proposed}
+  - {forms: [آسمان, آسماں], status: proposed}
+
+# Small words that a line can often spare.
+spare: [تو, ہی, بھی, اب, یہ, وہ, کہ, سو, پھر]
+
+# An izafat joins two words of these languages (as the dictionary names them).
+izafat_languages: [عربی, فارسی]
+# Words that also take part in an izafat, though the dictionary names another
+# language for them, or none (گل, کف); nearly all do so at least three times in
+# the lines of Ghalib and Mir.
+izafat_words: [
+    آدم, آئنہ, احوال, ارباب, اسباب, افگن, الہی, بار, بال, بالیدن, بحر, بساط, بسمل, بلا,
+    بہاری, بیابان, بے, بیتابی, بیداد, بیرون, بینش, پریشانی, تاثیر, تاک, تب, تپش, تکلیف, تنگی,
+    جام, جان, جم, جنون, جور, جوشش, جوہر, جہان, چاک, چراغان, چمن, حوادث, خاک, خاکی, خون,
+    دام, دامان, درون, دہر, دوش, ذوق, رسوائی, رسوم, رم, روزگار, روزن, رہگزار, ریزش, زار,
+    سرشک, سیر, سیلاب, سیہ, شہیدان, طلسم, طوف, عاشقان, عزیزان, غریب, فسون, کار, کرم, کف,
+    کنار, کنج, کہن, گران, گل, گلزار, گلستان, گوہر, گہ, مژگان, منت, مینا, ناب, ناتوانی, نادان,
+    وصل, ہجران, ہنر, یاران, یوسف
+  ]
+
+# Words that lean on the one before or after them, and move only with it.
+lean_back: [کا, کے, کی, کو, سے, میں, پر, پہ, نے, تک, تلک, ہی, بھی, تو, سا, سی]
+lean_forward: [نہ, مت, ہر, اے, بے, بہ, در]

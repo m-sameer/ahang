@@ -117,9 +117,13 @@ class NearestMeters:
                     insert_form(self._root, form)
 
     def rank(
-        self, options: Sequence[Sequence[Option]], config: ScoringConfig
+        self,
+        options: Sequence[Sequence[Option]],
+        config: ScoringConfig,
+        root: TrieNode | None = None,
     ) -> list[MeterCandidate]:
-        """The ``top_k`` nearest meters within ``max_edit_distance``."""
+        """The ``top_k`` nearest meters within ``max_edit_distance``, of all of
+        them or of those under ``root``."""
         lattice = _Lattice(options)
         best: dict[str, tuple[float, tuple[int, ...], MeterForm]] = {}
         # Distances of the current top_k, worst first, to prune the search.
@@ -130,7 +134,7 @@ class NearestMeters:
             return min(config.max_edit_distance, -worst[0] if full else inf)
 
         stack: list[tuple[TrieNode, list[float], tuple[int, ...]]] = [
-            (self._root, _first_row(lattice, config), ())
+            (root or self._root, _first_row(lattice, config), ())
         ]
         while stack:
             node, row, path = stack.pop()
