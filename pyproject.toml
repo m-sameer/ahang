@@ -23,7 +23,7 @@ web = [
 mcp = ["ahang[web]", "fastmcp"]
 
 [project.scripts]
-aruuz = "aruuz.adapters.cli:main"
+ahang = "aruuz.adapters.cli:main"
 
 [dependency-groups]
 dev = [

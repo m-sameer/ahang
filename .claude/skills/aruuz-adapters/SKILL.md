@@ -57,7 +57,7 @@ web app leaked state across requests — do not copy it).
 
 ## Typer CLI
 
-* Entry point via `[project.scripts]` (`aruuz = "aruuz.adapters.cli:main"`),
+* Entry point via `[project.scripts]` (`ahang = "aruuz.adapters.cli:main"`),
   added in Phase 3 (not in Phase 1).
 * Subcommands mirror MCP tools; output is plain text or `--json`.
 * The CLI is a composition root too: it builds the engine graph and

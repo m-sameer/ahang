@@ -70,8 +70,10 @@ def create_app(
     verified: Verified | None = None,
     golden: Sequence[GoldenLine] = (),
     rhymes: QafiyaFigures | None = None,
+    allowed_hosts: Sequence[str] = ("127.0.0.1", "localhost"),
 ) -> FastAPI:
-    """All but the first two feed the comparison pages, and may be missing."""
+    """legacy, verified, golden and rhymes feed the comparison pages, and may be
+    missing; allowed_hosts is who may reach this server."""
     reports = CorpusReports(services, corpus, legacy or {})
     scored = GoldenReport(services, golden) if golden else None
 
@@ -86,7 +88,7 @@ def create_app(
 
     # The interactive API docs load scripts from a CDN, so they stay off.
     app = FastAPI(title="ahang", lifespan=lifespan, docs_url=None, redoc_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
     app.mount("/static", StaticFiles(directory=_HERE / "static"), name="static")
     templates = Jinja2Templates(directory=_HERE / "templates")
     templates.env.filters["urdu"] = labels.urdu_digits

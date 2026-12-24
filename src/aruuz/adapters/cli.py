@@ -1,4 +1,4 @@
-"""The ``aruuz`` command."""
+"""The ``ahang`` command."""
 
 from __future__ import annotations
 
@@ -215,7 +215,7 @@ def meter(ctx: typer.Context, slug: str, as_json: AsJson = False) -> None:
     try:
         found = services.registry.by_slug(slug)
     except KeyError:
-        _fail(f"no meter is called {slug!r}; see `aruuz meters`")
+        _fail(f"no meter is called {slug!r}; see `ahang meters`")
     if as_json:
         _print_json(meter_to_dict(found, services.terms))
         return
@@ -231,6 +231,9 @@ def meter(ctx: typer.Context, slug: str, as_json: AsJson = False) -> None:
 def serve(
     ctx: typer.Context,
     port: int = 8000,
+    host: Annotated[
+        str, typer.Option(help="Address to bind (default: 127.0.0.1, this computer only).")
+    ] = "127.0.0.1",
     corpus_dir: Annotated[
         Path | None, typer.Option(help="Corpus folder (default: corpus/ in the data folder).")
     ] = None,
@@ -238,8 +241,13 @@ def serve(
         Path | None,
         typer.Option(help="Baseline and golden data folder (default: tests/golden here)."),
     ] = None,
+    public_host: Annotated[
+        str | None,
+        typer.Option(help="Public hostname to admit (with the local ones); for a "
+                         "reverse-proxied deployment."),
+    ] = None,
 ) -> None:
-    """Open the web app on this computer only (127.0.0.1)."""
+    """Open the web app (default: this computer only)."""
     import uvicorn
 
     from .corpus import load_corpus
@@ -263,10 +271,13 @@ def serve(
         )
     except (OSError, ValueError, KeyError) as error:
         _fail(f"cannot read the corpus or the golden data: {error!r}")
-    typer.echo(f"http://127.0.0.1:{port}")
+    typer.echo(f"http://{host}:{port}")
     rhymes = score_qafiya(services.qafiya_of_lines, cases) if cases else None
-    web = create_app(services, corpus, legacy, verified, pritchett, rhymes)
-    uvicorn.run(web, host="127.0.0.1", port=port, log_level="warning")
+    allowed_hosts = ["127.0.0.1", "localhost"]
+    if public_host is not None:
+        allowed_hosts.append(public_host)
+    web = create_app(services, corpus, legacy, verified, pritchett, rhymes, allowed_hosts)
+    uvicorn.run(web, host=host, port=port, log_level="warning")
 
 
 def main() -> None:
