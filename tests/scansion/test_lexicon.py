@@ -250,3 +250,16 @@ def test_a_faulty_correction_is_refused(source: Path, tmp_path: Path, row: str) 
 def test_the_draft_corrections_are_well_formed() -> None:
     words = [c.word for c in load_corrections(DATA / "corrections.yaml")]
     assert words and len(words) == len(set(words))
+
+
+MARKED = '  - {word: فآناً, weights: ["-=="], status: approved}\n'
+
+
+def test_a_correction_written_with_marks_is_found(source: Path, tmp_path: Path) -> None:
+    entry = _corrected(source, tmp_path, MARKED).lookup("فآناً")
+    assert entry and entry.readings == (w("-=="),)
+
+
+def test_a_word_with_and_without_marks_is_listed_twice(source: Path, tmp_path: Path) -> None:
+    with pytest.raises(MeterDataError, match="twice"):
+        _corrected(source, tmp_path, MARKED + MARKED.replace("فآناً", "فآنا"))

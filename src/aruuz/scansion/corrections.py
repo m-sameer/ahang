@@ -39,12 +39,17 @@ class Correction(BaseModel):
         if not self.marks and not self.weights:
             raise ValueError(f"{self.word}: give marks or weights")
         for marked in self.marks:
-            if strip_marks(marked) != self.word:
+            if strip_marks(marked) != self.surface:
                 raise ValueError(f"{marked} is not {self.word} with marks")
         for code in self.weights:
             if not code or set(code) - set("=-x"):
                 raise ValueError(f"{self.word}: bad weights {code!r}")
         return self
+
+    @property
+    def surface(self) -> str:
+        """The word as the dictionary is asked for it: without marks."""
+        return strip_marks(self.word)
 
     @property
     def readings(self) -> tuple[Weights, ...]:
@@ -60,7 +65,7 @@ class _CorrectionsFile(BaseModel):
 
 def load_corrections(path: Path) -> tuple[Correction, ...]:
     corrections = load_yaml(path, _CorrectionsFile).corrections
-    words = [c.word for c in corrections]
+    words = [c.surface for c in corrections]
     if len(words) != len(set(words)):
         raise MeterDataError(f"{path.name}: a word is listed twice")
     return corrections

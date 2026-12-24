@@ -151,7 +151,7 @@ def build_lexicon(source: Path, target: Path, corrections: Path | None = None) -
         legacy.close()
     for fix in load_corrections(corrections) if corrections else ():
         if fix.status is Status.APPROVED:
-            draft = drafts.setdefault(fix.word, _Draft())
+            draft = drafts.setdefault(fix.surface, _Draft())
             draft.muarrab = fix.marks[0] if fix.marks else ""
             draft.readings = dict.fromkeys(fix.readings)
             draft.spellings = dict.fromkeys(fix.marks)

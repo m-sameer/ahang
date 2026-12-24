@@ -616,3 +616,36 @@ corrections:
 
   # پہنچایا ہے آدم تئیں واعظ کے نسب کو
   - {word: پہنچایا, weights: ["-==x", "==x"], status: approved}
+
+  # --- from the lines without a meter, approved by the user 2026-12-24;
+  # where a word had another reading that is real, it is kept
+
+  # گنجینۂ معنی کا طلسم اس کو سمجھیے
+  - {word: سمجھیے, weights: ["-==", "=-x"], status: approved}
+
+  # ترے اس خاک اڑانے کی دھمک سے اے مری وحشت
+  - {word: دھمک, marks: [دھَمَک], weights: ["-="], status: approved}
+
+  # تس پہ یہ جان بلب آمدہ بھی محزوں ہے
+  - {word: بلب, marks: [بَلْب, بَلَب], weights: ["=-", "-="], status: approved}
+
+  # کر خوف کلک خسپ کی جو سرخ ہیں آنکھیں
+  - {word: کلک, marks: [کِلْک, کَلَک], weights: ["=-", "-="], status: approved}
+
+  # جی رندھ گیا ہے ظالم اب رحم کر کہاں تک
+  - {word: رندھ, weights: ["="], status: approved}
+
+  # مطرب نے پڑھی تھی غزل اک میر کی شب کو
+  - {word: پڑھی, weights: ["-x"], status: approved}
+
+  # دم میں دم جب تئیں ہے اس کے طلب گار رہو
+  - {word: تئیں, weights: ["-x", "=", "=="], status: approved}
+
+  # خوش باشی و تنزیہ و تقدس تھے مجھے میر
+  - {word: تنزیہ, weights: ["==-"], status: approved}
+
+  # وے سیہ موئی و گرفتاری
+  - {word: موئی, weights: ["-x", "=x"], status: approved}
+
+  # تجھ روئے خوے فشاں سے انجم ہی کیا خجل ہیں
+  - {word: خوے, weights: ["x"], status: approved}
