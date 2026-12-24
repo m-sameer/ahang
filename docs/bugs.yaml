@@ -1,0 +1,18 @@
+# Bugs, one entry each.  Add yours at the end with status: open.
+#
+#   text:   exactly what you typed; the whole ghazal if the meter depends on it
+#   where:  taqti, qafiya, islah or site
+#   wrong:  what ahang says
+#   right:  what it should say, and why if that is not plain
+#   status: open, fixed, or question (the prosody needs your ruling)
+#
+# A fixed entry stays, with the test that keeps it fixed.
+bugs:
+  - text: |
+      وہ گمان ہے
+      یہ نہاں ہے
+    where: qafiya
+    wrong: accepted as a rhyme, with a note that the letters sound alike
+    right: a final ن is never ں, so the two do not rhyme (ikfa)
+    status: fixed
+    test: tests/rhyme/test_qafiya.py::test_faults_of_the_manuals

@@ -637,6 +637,10 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   poem fits two classical meters equally well, the one marked `canonical` in
   `data/buhur.yaml` leads; Hindi and zamzama meters take no part. (c) کوئی is `xx`;
   its contraction to one long syllable (koy) is gated.
+* **C-37** — ruling of the user, 2026-12-24: a final ن is a sounded noon and never
+  stands for ں. Scansion always kept them apart (جان `=-`, جاں `=`); the qafiya
+  engine took them for one sound and now reports ikfa (گمان / نہاں). None of the
+  510 ghazals of the qafiya set rhymes one with the other.
 
 ## 14. Golden seed (12 canonical couplets)
 

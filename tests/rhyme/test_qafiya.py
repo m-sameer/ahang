@@ -81,6 +81,8 @@ def test_a_rawi_with_a_vowel_is_mutlaq(engine: UrduQafiyaEngine) -> None:
         ("یاراں", "رنداں", QafiyaFaultKind.SHAYGAN),
         ("مردان", "زنان", QafiyaFaultKind.SHAYGAN),
         ("مرداں", "زناں", QafiyaFaultKind.SHAYGAN),
+        ("گمان", "نہاں", QafiyaFaultKind.IKFA),  # a sounded noon is no noon ghunna
+        ("زمین", "نہیں", QafiyaFaultKind.IKFA),
     ],
 )
 def test_faults_of_the_manuals(

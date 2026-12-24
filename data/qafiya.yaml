@@ -9,13 +9,13 @@ rhyming_stems: 0.75
 known_stems: 0.5
 
 # Letters that sound alike in Urdu.  One may stand for another as rawi, with a
-# note (user ruling 2026-12-23); strict manuals call it ikfa.
+# note (user ruling 2026-12-23); strict manuals call it ikfa.  ن and ں are two
+# sounds, never one (user ruling 2026-12-24).
 same_sound:
   س: [ث, ص]
   ز: [ذ, ض, ظ]
   ہ: [ح]
   ت: [ط, ۃ]
-  ن: [ں]  # texts write either (شبستان, پنہاں)
 
 # Endings that follow the rawi: vasl, khuruj, mazid, nairah, letter by letter.
 endings: [ا, ی, ے, و, تا, تے, تی, نا, نے, نی, یا, ئے, ئی, ئیں, ؤ, وں, ؤں, یں, ئیے, یے, اں, گا, گے, گی, تیں, نگا]
