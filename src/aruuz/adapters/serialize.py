@@ -91,6 +91,8 @@ def result_to_dict(result: ScanResult, terms: Terms) -> dict[str, Any]:
         "raw": line.raw,
         "text": line.text,
         "matched": result.dominant is not None,
+        "ambiguous": result.is_ambiguous,
+        "rivals": [meter_to_dict(m, terms) for m in result.rivals],
         "words": [
             {
                 "text": word.surface,

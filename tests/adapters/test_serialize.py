@@ -7,7 +7,7 @@ import json
 from aruuz.adapters.bootstrap import Services
 from aruuz.adapters.serialize import meter_to_dict, result_to_dict
 
-from .conftest import AAH, NEAR_MISS
+from .conftest import AAH, AMBIGUOUS, NEAR_MISS
 
 
 def test_a_match_carries_everything_the_engine_knows(services: Services) -> None:
@@ -44,3 +44,12 @@ def test_every_meter_has_urdu_names_throughout(services: Services) -> None:
         data = meter_to_dict(meter, services.terms)
         assert all(f["urdu"] for f in data["feet"])
         assert all(step["urdu"] for step in data["lineage"])
+
+
+def test_an_ambiguous_line_carries_its_rivals(services: Services) -> None:
+    data = result_to_dict(services.engine.scan(AMBIGUOUS, services.config), services.terms)
+    assert data["ambiguous"] is True
+    assert "ramal_musamman_makhbun_mahzuf" in {m["slug"] for m in data["rivals"]}
+    sure = result_to_dict(services.engine.scan(NEAR_MISS, services.config), services.terms)
+    assert sure["ambiguous"] is False
+    assert sure["rivals"] == []

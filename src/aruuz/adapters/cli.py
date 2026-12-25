@@ -79,6 +79,9 @@ def _show(result: ScanResult, terms: Terms) -> None:
         return
     best = result.dominant
     typer.echo(f"  {best.meter.name_urdu}  [{best.meter.slug}]")
+    if result.is_ambiguous:
+        names = ", ".join(f"{m.name_urdu} [{m.slug}]" for m in result.rivals)
+        typer.echo(f"  ambiguous: fits as well {names}")
     _show_feet(best, terms)
     pairs = zip(line.words, best.word_weights, strict=True)
     typer.echo("  " + "  ".join(f"{word.surface} {_glyphs(w) or '.'}" for word, w in pairs))
@@ -87,6 +90,8 @@ def _show(result: ScanResult, terms: Terms) -> None:
     if (split := terms.split_word(best)) is not None:
         typer.echo(f"  shikast-e-narawa: {line.words[split].surface} runs over the middle")
     for other in result.candidates[1:]:
+        if other.meter in result.rivals:
+            continue
         typer.echo(f"  also fits: {other.meter.name_urdu}  [{other.meter.slug}]")
 
 

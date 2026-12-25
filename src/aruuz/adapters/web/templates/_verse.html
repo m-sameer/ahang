@@ -68,6 +68,7 @@
 <dl class="notes">
   {% if line.meter and line.meter.slug != (meter.slug if meter) %}<div><dt>اس مصرعے کی بحر</dt><dd>{{ meter_link(line.meter) }}</dd></div>{% endif %}
   {% if line.split %}<div><dt>شکستِ ناروا</dt><dd>«{{ line.split }}» مصرعے کے دونوں حصوں میں بٹ جاتا ہے</dd></div>{% endif %}
+  {% if line.rivals %}<div><dt>اتنی ہی موزوں بحریں</dt><dd>{{ meter_links(line.rivals) }}</dd></div>{% endif %}
   {% if line.others %}<div><dt>یوں بھی پڑھا جا سکتا ہے</dt><dd>{{ meter_links(line.others) }}</dd></div>{% endif %}
   {% if line.nearest | length > 1 %}<div><dt>اور قریب کی بحریں</dt><dd>{{ meter_links(line.nearest[1:]) }}</dd></div>{% endif %}
   {{ caller() if caller }}
@@ -90,7 +91,7 @@
   {% call line(each.number, open or not each.follows) %}
   <summary>
     <span class="misra">{{ ui.words(each.pieces) }}</span>
-    {% if not each.meter %}{{ ui.tag("bad", "بحر نہیں ملی") }}{% elif not each.follows %}{{ ui.tag("odd", "بحر مختلف ہے") }}{% endif %}
+    {% if not each.meter %}{{ ui.tag("bad", "بحر نہیں ملی") }}{% elif not each.follows %}{{ ui.tag("odd", "بحر مختلف ہے") }}{% elif each.rivals %}{{ ui.tag("odd", "ایک سے زیادہ بحریں ممکن") }}{% endif %}
   </summary>
   {% call reading(each, meter) %}
   {% if restored[each.number] %}<div><dt>متن بگڑا ہوا ہے</dt><dd>درست مصرع: {{ restored[each.number] }}</dd></div>{% endif %}

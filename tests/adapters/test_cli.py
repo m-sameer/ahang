@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 
 from aruuz.adapters.cli import app
 
-from .conftest import AAH, KAUN, NEAR_MISS
+from .conftest import AAH, AMBIGUOUS, KAUN, NEAR_MISS
 
 SLUG = "ramal_musamman_makhbun_mahzuf"
 run = CliRunner()
@@ -61,3 +61,8 @@ def test_mistakes_get_a_message_not_a_traceback(tmp_path: Path) -> None:
         assert result.exit_code != 0, args
         assert "Traceback" not in result.output
         assert result.exception is None or isinstance(result.exception, SystemExit), args
+
+
+def test_scan_says_when_a_line_is_ambiguous() -> None:
+    assert "ambiguous: fits as well" in run.invoke(app, ["scan", AMBIGUOUS]).output
+    assert "ambiguous" not in run.invoke(app, ["scan", NEAR_MISS]).output

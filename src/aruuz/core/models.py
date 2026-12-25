@@ -352,12 +352,21 @@ class ScanResult:
     * Each candidate's ``licenses`` records every license applied for
       that candidate, with exact spans; ``ScanResult.licenses``
       delegates to the dominant candidate.
+    * ``rivals`` are the other classical meters the line fits as well as the
+      dominant one: each fits at least as many lines of the poem, with other
+      weights.  They need not be among the top-K ``candidates``.
     """
 
     line: NormalizedLine
     readings: tuple[WordReading, ...]
     dominant: MeterCandidate | None
     candidates: tuple[MeterCandidate, ...]
+    rivals: tuple[Meter, ...] = ()
+
+    @property
+    def is_ambiguous(self) -> bool:
+        """Whether nothing in the line or its poem decides on the dominant meter."""
+        return bool(self.rivals)
 
     @property
     def licenses(self) -> tuple[LicenseUsed, ...]:

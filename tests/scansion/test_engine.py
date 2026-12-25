@@ -291,3 +291,38 @@ def test_a_line_alone_is_read_as_a_poem_of_one_line() -> None:
     assert alone == stack.engine.scan_lines([line], config)[0]
     assert alone.dominant is not None
     assert alone.dominant.meter.slug == "khafif_musaddas_makhbun_mahzuf"
+
+
+AMBIGUOUS = "وحشتِ خوابِ عدم شورِ تماشا ہے اسد"  # ramal, mahzuf or makhbun mahzuf
+
+
+def test_a_line_that_fits_two_classical_meters_names_both(stack: ScansionStack) -> None:
+    result = stack.engine.scan(AMBIGUOUS, CONFIG)
+    assert result.is_ambiguous
+    assert "ramal_musamman_makhbun_mahzuf" in {m.slug for m in result.rivals}
+    assert result.dominant is not None and result.dominant.meter not in result.rivals
+
+
+def test_rivals_are_not_cut_off_with_the_candidates(stack: ScansionStack) -> None:
+    all_of_them = stack.engine.scan(AMBIGUOUS, CONFIG).rivals
+    assert stack.engine.scan(AMBIGUOUS, replace(CONFIG, top_k=1)).rivals == all_of_them
+
+
+def test_the_poem_settles_an_ambiguous_line(stack: ScansionStack) -> None:
+    poem = [AMBIGUOUS, "نقش فریادی ہے کس کی شوخیِ تحریر کا"]  # fits only one of the two
+    results = stack.engine.scan_lines(poem, CONFIG)
+    assert not any(r.is_ambiguous for r in results)
+
+
+def test_two_names_for_the_same_weights_are_no_rivals(stack: ScansionStack) -> None:
+    result = stack.engine.scan("میں اور بزمِ مے سے یوں تشنہ کام آؤں", CONFIG)
+    same = "ramal_musamman_mashkul_musakkan"
+    assert result.dominant is not None
+    fitting = stack.engine.scan(result.line.raw, replace(CONFIG, top_k=50)).candidates
+    weights = {c.meter.slug: c.word_weights for c in fitting}
+    assert weights[same] == result.dominant.word_weights
+    assert same not in {m.slug for m in result.rivals}
+
+
+def test_a_line_without_a_meter_is_not_ambiguous(stack: ScansionStack) -> None:
+    assert not stack.engine.scan("یہ تو بس نثر کا ایک عام سا جملہ ہے جناب", CONFIG).is_ambiguous

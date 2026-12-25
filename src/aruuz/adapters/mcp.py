@@ -30,7 +30,8 @@ def create_mcp(services: Services) -> FastMCP:
     @server.tool
     def scan_line(line: str) -> dict[str, Any]:
         """Scan one misra: its bahr, feet, weights, licenses and other meters that
-        fit.  If none fits, the nearest meters and where the line leaves them."""
+        fit.  If it is ambiguous, "rivals" are the meters that
+        fit as well.  If none fits, the nearest meters and where the line leaves them."""
 
         def answer() -> dict[str, Any]:
             result = services.engine.scan(single_line(line), services.config)

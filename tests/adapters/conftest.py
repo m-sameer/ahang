@@ -19,6 +19,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 LOCAL = "http://127.0.0.1"
 AAH = "آہ کو چاہیے اک عمر اثر ہونے تک"
 KAUN = "کون جیتا ہے تری زلف کے سر ہونے تک"
+AMBIGUOUS = "وحشتِ خوابِ عدم شورِ تماشا ہے اسد"  # ramal, mahzuf or makhbun mahzuf
 NAQSH = "نقش فریادی ہے کس کی شوخیٔ تحریر کا"
 NEAR_MISS = "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم"
 RESTORED = "ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم نکلے"

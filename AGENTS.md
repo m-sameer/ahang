@@ -79,6 +79,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-24 | The project is renamed ahang: first docstring line of `models.py` and `protocols.py`. Description only. | Mohammad Sameer — 2026-12-24 |
 | 2026-12-24 | `ScoringConfig.poem_regular_share` added (default 0.75): the share of a poem's lines a classical meter must fit to lead it over a free-count one. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-24 |
 | 2026-12-25 | `ReadingSource` + `OLD_SPELLING`, `IZAFAT_FORM`, `HALF_SPACE`, `MARKS`: why a word was read as it was. Existing values unchanged; no line scans differently. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-25 |
+| 2026-12-25 | `ScanResult.rivals` (default `()`) and `ScanResult.is_ambiguous`: the other classical meters a line fits as well as its dominant one. No line scans differently. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-25 |
 
 ## Terminology
 
@@ -140,7 +141,7 @@ Classical terminology is the source of truth:
 4. Costs and ranking. A line alone now takes the canonical meter as a poem does.
    **Done, signed off 2026-12-25.** Measured and left out: license penalties (they do not
    help), and two unwritten izafats in a line (2 lines gained, 4 more broken ones pass).
-   Still open: a flag on ambiguous lines (needs a change to the locked `ScanResult`).
+   An ambiguous line names its `rivals`.
 5. Blame and traces: why a line breaks, and always against the poem's bahr.
 
 Loosen nothing to win lines: each step shows its corpus diff and the robustness figures.

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
-from collections.abc import Collection, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import replace
 
 from aruuz.core import (
     Lexicon,
+    Meter,
     MeterCandidate,
     Normalizer,
     ScanResult,
@@ -55,10 +56,31 @@ class UrduScansionEngine:
                 found = self._matcher.within_meter(lines[i], readings[i], bahr, config)
                 if found is not None:
                     ranked[i] = [found, *candidates]
+        ranked = [_lead_with(bahr, candidates) for candidates in ranked]
+        fits = Counter(c.meter.slug for each in ranked for c in filter(_is_exact, each))
         return tuple(
-            self._matcher.result(line, r, _lead_with(bahr, candidates), config)
-            for line, r, candidates in zip(lines, readings, ranked, strict=True)
+            replace(self._matcher.result(line, r, each, config), rivals=_rivals(each, fits))
+            for line, r, each in zip(lines, readings, ranked, strict=True)
         )
+
+
+def _rivals(candidates: Sequence[MeterCandidate], fits: Mapping[str, int]) -> tuple[Meter, ...]:
+    """The classical meters that have as good a claim to a line as its first one.
+
+    ``fits`` is how many lines of the poem each meter fits.  Two names for the same
+    weights are no rivals.
+    """
+    exact = [c for c in candidates if _is_exact(c)]
+    if not exact:
+        return ()
+    best, *others = exact
+    return tuple(
+        c.meter
+        for c in others
+        if c.meter.category not in FREE_COUNT
+        and fits[c.meter.slug] >= fits[best.meter.slug]
+        and c.word_weights != best.word_weights
+    )
 
 
 def _is_exact(candidate: MeterCandidate) -> bool:

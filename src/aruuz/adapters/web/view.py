@@ -24,6 +24,7 @@ class LineView:
     meter: Meter | None
     taqti: Taqti | None  # in the line's meter, or else in the nearest
     licenses: tuple[LicenseKind, ...]
+    rivals: tuple[Meter, ...]  # they fit as well: the meter shown is a choice
     others: tuple[Meter, ...]
     nearest: tuple[Meter, ...]
     split: str  # the word that runs over the middle of the line, if any
@@ -58,7 +59,10 @@ def line_view(
         meter=best.meter if best else None,
         taqti=taqti(line, first, terms) if first else None,
         licenses=tuple(used.kind for used in best.licenses) if best else (),
-        others=tuple(c.meter for c in candidates[1:]) if best else (),
+        rivals=result.rivals,
+        others=tuple(c.meter for c in candidates[1:] if c.meter not in result.rivals)
+        if best
+        else (),
         nearest=() if best else tuple(c.meter for c in candidates),
         split=raw_word(line.raw, line.words[split]) if split is not None else "",
     )
