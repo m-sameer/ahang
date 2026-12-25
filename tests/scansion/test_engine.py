@@ -280,3 +280,14 @@ def test_a_nasalized_unknown_word_names_its_license(stack: ScansionStack) -> Non
     (used,) = [u for u in dominant.licenses if u.kind is LicenseKind.NUN_E_GHUNNA]
     assert raw[used.span.start : used.span.end] == "ن"
     assert raw.split()[used.word_index] == "سنواریں"
+
+
+def test_a_line_alone_is_read_as_a_poem_of_one_line() -> None:
+    """آخر اس درد کی دوا کیا ہے fits several meters; whole poems are written in khafif."""
+    stack = build_stack(Path(__file__).resolve().parents[2] / "data")
+    config = ScoringConfig()
+    line = "آخر اس درد کی دوا کیا ہے"
+    alone = stack.engine.scan(line, config)
+    assert alone == stack.engine.scan_lines([line], config)[0]
+    assert alone.dominant is not None
+    assert alone.dominant.meter.slug == "khafif_musaddas_makhbun_mahzuf"

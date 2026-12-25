@@ -137,7 +137,10 @@ Classical terminology is the source of truth:
    spellings. **Done, signed off 2026-12-25.** Each kind of fallback has its
    own `ReadingSource`. Affix rules were measured
    and left out: the first guess for an unknown word is already right in 99% of cases.
-4. Costs and ranking: license penalties in `ScoringConfig`, a flag on ambiguous lines.
+4. Costs and ranking. A line alone now takes the canonical meter as a poem does.
+   **Done, signed off 2026-12-25.** Measured and left out: license penalties (they do not
+   help), and two unwritten izafats in a line (2 lines gained, 4 more broken ones pass).
+   Still open: a flag on ambiguous lines (needs a change to the locked `ScanResult`).
 5. Blame and traces: why a line breaks, and always against the poem's bahr.
 
 Loosen nothing to win lines: each step shows its corpus diff and the robustness figures.

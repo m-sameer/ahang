@@ -654,6 +654,10 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   the verbs in وے (کہوے); میء and مٔے are مئے; the و of خوا is silent inside a word
   too (غمخواری), unless a jazm shows it is spoken (اِخْوان). For every word a final ء
   after alif is silent when no izafat follows (بناء).
+* **C-41** — a line read alone is a poem of one line, so the `canonical` meter of
+  C-36 (b) leads there too (2026-12-25). `meter_priors`, if a caller sets any, go before
+  it. License penalties stay 0: each was tried at ±0.05 against half the Pritchett
+  set and the nusakh Iqbal, and none gained more than 0.12%.
 
 ## 14. Golden seed (12 canonical couplets)
 

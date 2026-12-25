@@ -34,8 +34,9 @@ class UrduScansionEngine:
         self._matcher = matcher
 
     def scan(self, raw: str, config: ScoringConfig) -> ScanResult:
-        line = self._normalizer.normalize(raw)
-        return self._matcher.match(line, self._scanner.read(line, self._lexicon), config)
+        """A line alone is a poem of one line: where it fits several classical
+        meters, the canonical one leads here too."""
+        return self.scan_lines((raw,), config)[0]
 
     def scan_lines(
         self, raw_lines: Sequence[str], config: ScoringConfig
@@ -101,7 +102,8 @@ def _poem_dominant(
     if best is None or best in free:
         return best
     tied = [slug for slug, n in fits.items() if n == fits[best] and slug not in free]
-    return min(tied, key=lambda slug: (slug not in canonical, ranks[slug]))
+    priors = config.meter_priors  # what a caller asks for goes before what is usual
+    return min(tied, key=lambda s: (-priors.get(s, 0.0), s not in canonical, ranks[s]))
 
 
 def _lead_with(bahr: str | None, candidates: Sequence[MeterCandidate]) -> list[MeterCandidate]:
