@@ -17,7 +17,7 @@ from aruuz.core import (
 )
 
 from .article import ArticleRules, head_readings
-from .letters import ALIF, strip_marks
+from .letters import ALIF, KHARI_ZABAR, strip_marks
 from .marks import constrain, has_telling_marks
 from .normalizer import surface_of
 from .spelling import medial_ghunna, spelling_readings
@@ -30,6 +30,8 @@ _SHORTEST_PART: Final = 2
 _SURE_PART: Final = 4
 _HAMZA_YE: Final = "ئے"
 _WAW: Final = "و"
+_HAMZA: Final = "ء"
+_VOWEL_LETTERS: Final = frozenset("اآویے")
 _HALF_SPACE: Final = "\u200c"
 
 Spellings = Callable[[str], tuple[str, ...]]  # the marked forms of a word on record
@@ -89,14 +91,18 @@ class UrduWordScanner:
             return _reading(index, parts, ReadingSource.COMPOUND_SPLIT)
         entry = lexicon.lookup(surface)
         if entry is not None and not (self._article and self._article.is_marked_compound(surface)):
-            return self._allowed(index, surface, entry.readings, ReadingSource.LEXICON)
+            readings = _less_final_hamza(surface, entry.readings)
+            return self._allowed(index, surface, readings, ReadingSource.LEXICON)
         if self._article and (parts := self._article.one_token(surface, lexicon)):
             return _reading(index, parts, ReadingSource.COMPOUND_SPLIT)
         if entry is not None:
-            return self._allowed(index, surface, entry.readings, ReadingSource.LEXICON)
+            readings = _less_final_hamza(surface, entry.readings)
+            return self._allowed(index, surface, readings, ReadingSource.LEXICON)
         if feminine := head_readings(strip_marks(surface), lexicon):  # کعبۃ
             return _reading(index, feminine, ReadingSource.LEXICON)
-        izafat = _hamza_izafat(strip_marks(surface), lexicon)
+        if spoken := _without_final_hamza(surface):
+            return self._read(index, spoken, lexicon)
+        izafat = _hamza_izafat(surface, lexicon) or _bare_ye(strip_marks(surface), lexicon)
         if izafat:
             return self._allowed(index, surface, izafat, ReadingSource.HEURISTIC)
         # The marks choose among the readings of the bare letters as well.
@@ -122,12 +128,51 @@ def _reading(index: int, readings: tuple[Weights, ...], source: ReadingSource) -
     return WordReading(index, readings[0], source, readings[1:])
 
 
-def _hamza_izafat(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
+def _without_final_hamza(word: str) -> str:
+    """اعضاء as it is said; empty if the word has no such hamza, or an izafat on it."""
+    return word.removesuffix(_HAMZA) if word.endswith(ALIF + _HAMZA) else ""
+
+
+def _less_final_hamza(word: str, readings: tuple[Weights, ...]) -> tuple[Weights, ...]:
+    """The dictionary counts the hamza of بناء; without an izafat it is silent."""
+    if not _without_final_hamza(word):
+        return readings
+    spoken = (r[:-1] if len(r) > 1 and r[-1] == WEIGHT_SHORT else r for r in readings)
+    return tuple(dict.fromkeys(spoken))
+
+
+def _bare_ye(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
+    """Older prints leave the hamza of ئے out: صداے, بوے, and میء for مئے.
+
+    Not after a vowel and waw, where Urdu verbs have their own ending (جاوے).
+    """
+    if word.endswith("یء"):
+        entry = lexicon.lookup(word[:-2] + _HAMZA_YE)
+        return entry.readings if entry else ()
+    if word[-1:] != "ے" or word[-2:-1] not in (ALIF, _WAW) or len(word) < 3:
+        return ()
+    if word[-2] == _WAW and word[-3] in _VOWEL_LETTERS:
+        return ()
+    full = word[:-1] + _HAMZA_YE
+    entry = lexicon.lookup(full)
+    found = entry.readings if entry else ()
+    found = found or _hamza_izafat(full, lexicon) or spelling_readings(full)
+    as_written = spelling_readings(word)
+    # کہوے is an Urdu verb; the meter tells it from the Persian بوے
+    both = (*as_written, *found) if word[-2] == _WAW else (*found, *as_written)
+    return tuple(dict.fromkeys(both))
+
+
+def _hamza_izafat(marked: str, lexicon: Lexicon) -> tuple[Weights, ...]:
     """Readings of a known word in alif or waw with ئے after it (تمنائے).
 
     A final waw may shorten before it, as any final vowel may (پہلوئے).
     """
+    word = strip_marks(marked)
     stem = word.removesuffix(_HAMZA_YE)
+    if marked.endswith(KHARI_ZABAR + _HAMZA_YE):  # دعوٰئے: the alif of دعویٰ
+        entry = lexicon.lookup(stem + "ی")
+        return tuple((*r[:-1], WEIGHT_LONG, WEIGHT_FLEX) for r in entry.readings) if entry else ()
     if stem == word or stem[-1:] not in (ALIF, _WAW):
         return ()
     entry = lexicon.lookup(stem)

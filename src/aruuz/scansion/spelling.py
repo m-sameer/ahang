@@ -210,8 +210,11 @@ def sounds_of(letters: Sequence[Letter]) -> list[Sound]:
             spelled += [(_HAMZA, _NO_MARKS), ("و", _NO_MARKS)] if not marks else [(letter, marks)]
         else:
             spelled.append((HE if letter in "ۂۀ" else letter, marks))
-    if [x for x, _ in spelled[:3]] == ["خ", "و", ALIF] and len(spelled) > 3:
-        del spelled[1]  # waw-e-ma'dula
+    for i in range(len(spelled) - 3, -1, -1):  # waw-e-ma'dula: خواری, غمخواری
+        (khe, on_khe), (waw, on_waw), (alif, _) = spelled[i : i + 3]
+        silent = JAZM not in on_khe and not on_waw  # but اِخْوان
+        if (khe, waw, alif) == ("خ", "و", ALIF) and silent and len(spelled) > 3:
+            del spelled[i + 1]
 
     # From the end, because a glide is a consonant when a vowel follows it.
     sounds: list[Sound] = []

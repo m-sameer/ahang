@@ -49,6 +49,7 @@ _COMPOSED: Final = {
 _ABOVE: Final = DIACRITICS | {sign for _, sign in _COMPOSED}  # stand on a letter
 _YE: Final = "ی"
 _YE_HAMZA: Final = "ئ"
+_CARRIERS: Final = frozenset("اوہیےء") | DIACRITICS  # a hamza on these is not of a ye
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,10 @@ def _joined_ye(word: _Chars) -> Iterator[_Char]:
     for n, each in enumerate(word):
         if n == skip:
             continue
+        # مٔے is مئے with its hamza typed as a mark
+        before_ye = each.char == HAMZA_ABOVE and [c.char for c in word[n + 1 :]] == ["ے"]
+        if before_ye and n and word[n - 1].char not in _CARRIERS:
+            each = replace(each, char=_YE_HAMZA)
         after = next((m for m in range(n + 1, len(word)) if not _is_mark(word[m])), len(word))
         if each.char == _YE and after < len(word):
             hamza = next((m for m in range(n + 1, after) if word[m].char == HAMZA_ABOVE), None)

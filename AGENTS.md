@@ -132,8 +132,10 @@ Classical terminology is the source of truth:
 2. Normalization, and written marks as constraints: one codepoint for each letter,
    half-spaces as compound boundaries, marks that rule readings out. **Done, signed off
    2026-12-25.**
-3. Lexicon and word formation: the rulings in `docs/reviews/`, declared affixes, a tag
-   for each kind of fallback.
+3. Lexicon and word formation: the rulings in `docs/reviews/` (91 of 97 hold), old
+   spellings. **Done, signed off 2026-12-25.** Still open: a tag for each kind of
+   fallback (needs a change to the locked `ReadingSource`). Affix rules were measured
+   and left out: the first guess for an unknown word is already right in 99% of cases.
 4. Costs and ranking: license penalties in `ScoringConfig`, a flag on ambiguous lines.
 5. Blame and traces: why a line breaks, and always against the poem's bahr.
 

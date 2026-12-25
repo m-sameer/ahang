@@ -68,6 +68,8 @@ class ArticleRules(BaseModel):
             stem = tail[len(ARTICLE) :]
             if len(parse_letters(stem)) >= _SHORTEST_STEM or tail in self.always_joined:
                 heads = ((S,),) if head in self.prepositions else head_readings(head, lexicon)
+                if not heads and tail in self.always_joined and len(head) >= _SHORTEST_STEM:
+                    heads = spelling_readings(head)[:1]  # استغفراللہ
                 if len(head) == 1 and head not in self.prepositions:
                     heads = ()
                 found = dict.fromkeys(

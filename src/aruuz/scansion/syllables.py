@@ -38,21 +38,32 @@ L: Final = WEIGHT_LONG
 X: Final = WEIGHT_FLEX
 
 _GLIDES: Final = frozenset("یےو")
+_NOT_ON_ALIF: Final = frozenset({SHADD, ZABAR})
+_VOWELLED: Final = SHORT_VOWEL_MARKS | {JAZM}
 _ARABIC: Final = "عربی"
 _PERSIAN: Final = "فارسی"
 
 
 def parse_letters(text: str) -> tuple[Letter, ...]:
-    """Letters that can carry weight, each with its diacritics."""
+    """Letters that can carry weight, each with its diacritics.
+
+    In سیاّر and لاَ the mark on the alif belongs to the letter before it, unless that
+    one has a vowel of its own (تَاَثُّر).
+    """
     letters: list[Letter] = []
-    for char in strip_weightless(text):
+    bare = strip_weightless(text)
+    for i, char in enumerate(bare):
         if char in DIACRITICS:
-            # An alif carries neither: in سیاّر, لاَ they belong to the letter before.
-            on_alif = len(letters) > 1 and letters[-1][0] == ALIF
-            at = -2 if on_alif and char in (SHADD, ZABAR) else -1
-            if letters:
-                base, marks = letters[at]
-                letters[at] = (base, marks | {char})
+            if not letters:
+                continue
+            at = -1
+            inside = len(letters) > 1 and bare[i - 1] == ALIF and not bare[i - 2].isspace()
+            if char in _NOT_ON_ALIF and inside:
+                before, its_marks = letters[-2]
+                on_glide = char == ZABAR and before in _GLIDES  # ذُواَربعہ
+                at = -1 if on_glide or its_marks & _VOWELLED else -2
+            base, marks = letters[at]
+            letters[at] = (base, marks | {char})
         elif char.isalpha():
             letters.append((char, frozenset()))
     return tuple(letters)

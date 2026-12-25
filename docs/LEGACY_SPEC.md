@@ -649,6 +649,11 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
 * **C-39** — one letter, one code point: arabic ي ى ك ه ة, decomposed letters,
   presentation forms and tatweel are brought to one form, with their raw spans. A
   half-space inside an unknown word is where the compound is cut (پری‌وش).
+* **C-40** — old spellings, rulings of the user, 2026-12-25. For a word the lexicon
+  lacks: a bare ے after ا or و is ئے (صداے), with the Urdu reading first after و, for
+  the verbs in وے (کہوے); میء and مٔے are مئے; the و of خوا is silent inside a word
+  too (غمخواری), unless a jazm shows it is spoken (اِخْوان). For every word a final ء
+  after alif is silent when no izafat follows (بناء).
 
 ## 14. Golden seed (12 canonical couplets)
 

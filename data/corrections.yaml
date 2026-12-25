@@ -709,3 +709,38 @@ corrections:
 
   # جب درد دل کا کہنا میں دل میں ٹھانتا ہوں
   - {word: ٹھانتا, marks: [ٹھانْتا], weights: ["=-x"], status: approved}
+
+  # --- ruled on by the user, 2026-12-25 (docs/reviews/rulings-2026-12-25.md)
+
+  # now کُرْتا ==; پروانہ تجھ سے کرتا ہے اے شمع! پیار کیوں
+  - {word: کرتا, weights: ["=x"], status: approved}
+
+  # now =--; سلسلہ ہستی کا ہے اک بحرِ نا پیدا کنار
+  - {word: سلسلہ, marks: [سِلْسِلَہ], weights: ["=-x"], status: approved}
+
+  # now ===; both are right.  اس نظارے سے ترا ننھّا سا دل حیران ہے
+  - {word: نظارے, marks: [نَظّارے, نَظارے], weights: ["==x", "-=x"], status: approved}
+
+  # now ===; both are right.  کیفیت ایسی ہے ناکامی کی اس تصویر میں
+  - {word: کیفیت, marks: [کَیفِیَّت, کَیفِیَت], weights: ["===", "=-="], status: approved}
+
+  # not in the dictionary; both are right.  انجمن پیاسی ہے اور پیمانہ بے صہبا ترا!
+  - {word: پیاسی, weights: ["=x", "-=x"], status: approved}
+
+  # not in the dictionary; both are right.  سمندر سے ملے پیاسے کو شبنم
+  - {word: پیاسے, weights: ["=x", "-=x"], status: approved}
+
+  # not in the dictionary; شکستِ آرزو کے رنگ کی کرتا ہوں صیادی
+  - {word: صیادی, marks: [صَیّادی], status: approved}
+
+  # not in the dictionary; اخبارِ لدھیانہ میں، میری نظر پڑی
+  - {word: لدھیانہ, weights: ["=-=x"], status: approved}
+
+  # not in the dictionary, always long; تیرے دیوانے بھی ہیں منتظرِ ’ھُو‘ بیٹھے
+  - {word: ھو, marks: [ھُو], weights: ["="], status: approved}
+
+  # now ==- only; the final he is optional.  اَلْحُکْمُ لِلّٰہ! اَلْمُلْکُ لِلّٰہ!
+  - {word: للہ, marks: [لِلّٰہ], weights: ["==", "==-"], status: approved}
+
+  # now -x; the izafat of جو, a stream.  سکُوتِ کوہ و لبِ جُوے و لالۀ خود رُو!
+  - {word: جوے, weights: ["-x", "=x"], status: approved}
