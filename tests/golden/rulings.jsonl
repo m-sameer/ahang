@@ -41,9 +41,9 @@
 {"id": "z3-gh-bari-ye-003-s03-l1", "text": "گدازِ سعیٔ بینش شست و شوے نقشِ خود کامی", "meter": "hazaj_musamman_salim", "group": "ye", "ruling": "engine"}
 {"id": "z4-qadir-nama-s50-l2", "text": "شوے خاوند اور ہے انباغ سَوت", "meter": "ramal_musaddas_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "bang-e-dra-bd-3-nazm-022-c1524-l2", "text": "“بآب و رنگ و خال و خط چہ حاجت رُوے زیبا را”", "meter": "hazaj_musamman_salim", "group": "ye", "ruling": "engine"}
-{"id": "bang-e-dra-bd-3-nazm-031-c1798-l1", "text": "“محلِّ نورِ تجلّی ست راے انور شاہ", "meter": "mujtathth_musamman_makhbun_mahzuf", "group": "ye", "ruling": "engine", "failing": true}
+{"id": "bang-e-dra-bd-3-nazm-031-c1798-l1", "text": "“محلِّ نورِ تجلّی ست راے انور شاہ", "meter": "mujtathth_musamman_makhbun_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "bang-e-dra-bd-3-nazm-056-c2095-l2", "text": "ندارد تنگناے شہر تابِ حُسنِ صحرائی”", "meter": "hazaj_musamman_salim", "group": "ye", "ruling": "engine"}
-{"id": "bang-e-dra-bd-3-nazm-069-c2241-l1", "text": "گُفت رومیؔ “ہر بِناے کُہنہ کآباداں کنند”", "meter": "ramal_musamman_mahzuf", "group": "ye", "ruling": "engine", "failing": true}
+{"id": "bang-e-dra-bd-3-nazm-069-c2241-l1", "text": "گُفت رومیؔ “ہر بِناے کُہنہ کآباداں کنند”", "meter": "ramal_musamman_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "bang-e-dra-bd-3-nazm-070-c2322-l1", "text": "بیا ساقی نواے مرغِ زار از شاخسار آمد", "meter": "hazaj_musamman_salim", "group": "ye", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-ghazal-1-009-c2528-l2", "text": "سکُوتِ کوہ و لبِ جُوے و لالۀ خود رُو!", "meter": "mujtathth_musamman_makhbun_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-ghazal-1-014-c2567-l1", "text": "تھی کسی درماندہ رہرو کی صداے درد ناک", "meter": "ramal_musamman_mahzuf", "group": "ye", "ruling": "engine"}
@@ -51,7 +51,7 @@
 {"id": "bal-e-jibril-bj-ghazal-2-046-c2903-l1", "text": "مٔے یقیں سے ضمیرِ حیات ہے پُرسوز", "meter": "mujtathth_musamman_makhbun_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-manzumat-009-c3220-l1", "text": "کس سے کہوں کہ زہر ہے میرے لیے مٔے حیات", "meter": "rajaz_musamman_matwi_makhbun", "group": "ye", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-manzumat-019-c3296-l1", "text": "پِلا دے مجھے وہ میء پردہ سوز", "meter": "mutaqarib_musamman_mahzuf", "group": "ye", "ruling": "engine"}
-{"id": "bal-e-jibril-bj-manzumat-019-c3386-l1", "text": "’اگر یک سرِ مُوے برتر پَرم", "meter": "mutaqarib_musamman_mahzuf", "group": "ye", "ruling": "engine", "failing": true}
+{"id": "bal-e-jibril-bj-manzumat-019-c3386-l1", "text": "’اگر یک سرِ مُوے برتر پَرم", "meter": "mutaqarib_musamman_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-manzumat-020-c3390-l2", "text": "مِرا طریقہ نہیں کہ رکھ لوں کسی کی خاطر میء شبانہ", "meter": "jamil_musamman_salim", "group": "ye", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-manzumat-023-c3462-l2", "text": "جُستجوے اہلِ دل بگذاشتی", "meter": "ramal_musaddas_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-manzumat-024-c3474-l2", "text": "سوز و ساز و درد و داغ و جستجوے و آرزو", "meter": "ramal_musamman_mahzuf", "group": "ye", "ruling": "engine"}
@@ -59,7 +59,7 @@
 {"id": "zarb-e-kalim-zk-taleem-028-c4029-l2", "text": "باقی ہے کہاں مٔے شبانہ!", "meter": "hazaj_musaddas_akhrab_maqbuz_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "zarb-e-kalim-zk-taleem-028-c4047-l1", "text": "“جاے کہ بزرگ بایدت بود", "meter": "hazaj_musaddas_akhrab_maqbuz_mahzuf", "group": "ye", "ruling": "engine"}
 {"id": "zarb-e-kalim-zk-adabiyat-023-c4196-l1", "text": "“خود بوے چنیں جہاں تواں برُد", "meter": "hazaj_musaddas_akhrab_maqbuz_mahzuf", "group": "ye", "ruling": "engine"}
-{"id": "armaghan-e-hijaz-ah-mullazada-007-c4672-l1", "text": "چہ بے پروا گذشتند از نواے صبحگاہِ من", "meter": "hazaj_musamman_salim", "group": "ye", "ruling": "engine", "failing": true}
+{"id": "armaghan-e-hijaz-ah-mullazada-007-c4672-l1", "text": "چہ بے پروا گذشتند از نواے صبحگاہِ من", "meter": "hazaj_musamman_salim", "group": "ye", "ruling": "engine"}
 {"id": "armaghan-e-hijaz-ah-mullazada-018-c4721-l2", "text": "شمشیرِ پدر خواہی بازوے پدر آور", "meter": "hazaj_musamman_akhrab_salim", "group": "ye", "ruling": "engine"}
 {"id": "diwan-gh-alif-036-s05-l2", "text": "رخ پہ ہر قطرہ عرق دیدۂ حیراں سمجھا", "meter": "ramal_musamman_makhbun_mahzuf", "group": "izoff", "ruling": "text"}
 {"id": "diwan-gh-alif-042-s02-l2", "text": "ہر پارہ سنگ لختِ دلِ کوہِ طور تھا", "meter": "mudari_musamman_akhrab_makfuf_mahzuf", "group": "izoff", "ruling": "text"}
@@ -85,11 +85,11 @@
 {"id": "zarb-e-kalim-zk-siyasiyat-026-c4352-l2", "text": "ََبَرّے پہ اگر فاش کریں قاعدۀ شیر", "meter": "hazaj_musamman_akhrab_makfuf_mahzuf", "group": "glyph", "ruling": "engine"}
 {"id": "diwan-qs-007-s09-l1", "text": "اخبارِ لدھیانہ میں، میری نظر پڑی", "meter": "mudari_musamman_akhrab_makfuf_mahzuf", "group": "foreign", "ruling": "engine", "words": [{"word": "لدھیانہ", "weights": ["=-=x", "=-=-"]}]}
 {"id": "diwan-gh-alif-021-s01-l1", "text": "دوست غمخواری میں میری سعی فرمائیں گے کیا", "meter": "ramal_musamman_mahzuf", "group": "weight", "ruling": "engine", "words": [{"word": "غمخواری", "weights": ["==x"]}]}
-{"id": "diwan-rb-006-s01-l4", "text": "گویم مشکل و گر نگویم مشکل", "meter": "rubai_akhrab_akhram_abtar", "group": "persian", "ruling": "engine", "failing": true}
+{"id": "diwan-rb-006-s01-l4", "text": "گویم مشکل و گر نگویم مشکل", "meter": "rubai_akhrab_akhram_abtar", "group": "persian", "ruling": "engine"}
 {"id": "diwan-gh-nun-008-s07-l2", "text": "دل میں چُھری چبھو مژہ گر خوں چکاں نہیں", "meter": "mudari_musamman_akhrab_makfuf_mahzuf", "group": "arabic", "ruling": "text"}
 {"id": "diwan-qs-011-s17-l2", "text": "وَقِنَا رَبَّنَا عَذَابَ النَّار!", "meter": "khafif_musaddas_makhbun_mahzuf", "group": "arabic", "ruling": "engine", "words": [{"word": "وَقِنَا", "weights": ["--="]}]}
 {"id": "bang-e-dra-bd-3-nazm-013-c1421-l2", "text": "تیرے دیوانے بھی ہیں منتظرِ ’ھُو‘ بیٹھے", "meter": "ramal_musamman_makhbun_mahzuf", "group": "arabic", "ruling": "engine", "words": [{"word": "ھُو", "weights": ["="]}]}
-{"id": "bang-e-dra-bd-3-ghazal-008-c2379-l2", "text": "“اِنَّ وعْد اﷲِ حقُ” یاد رکھ”", "meter": "ramal_musaddas_mahzuf", "group": "arabic", "ruling": "engine", "failing": true}
+{"id": "bang-e-dra-bd-3-ghazal-008-c2379-l2", "text": "“اِنَّ وعْد اﷲِ حقُ” یاد رکھ”", "meter": "ramal_musaddas_mahzuf", "group": "arabic", "ruling": "engine"}
 {"id": "bal-e-jibril-bj-rubaiyat-032-c3055-l1", "text": "ولیکن بندگی، استغفراﷲ!", "meter": "hazaj_musaddas_mahzuf", "group": "arabic", "ruling": "engine", "words": [{"word": "استغفراللہ", "weights": ["==-==", "==-==-"]}]}
 {"id": "bal-e-jibril-bj-manzumat-001-c3076-l2", "text": "تجھ سے مرے سینے میں آتشِ ’اَﷲ ھو‘", "meter": "munsarih_musamman_matwi_maksuf", "group": "arabic", "ruling": "engine"}
 {"id": "zarb-e-kalim-zk-taleem-024-c4011-l2", "text": "نِگاہ چاہیے اسرارِ ’لا اِلہ‘ کے لیے", "meter": "mujtathth_musamman_makhbun_mahzuf", "group": "arabic", "ruling": "engine", "words": [{"word": "اِلہ", "weights": ["-="]}]}

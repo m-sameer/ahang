@@ -300,3 +300,10 @@ def _many(letters: Sequence[Letter]) -> Weights:
     if e[0] == ALIF:
         return (S, L, L)
     return (L, S, L) if e[0] in VOWELS_AND_HE else (L, L, S)
+
+
+def opens_syllable(weights: Weights) -> Weights:
+    """The final consonant leaves its syllable and starts a flexible one."""
+    if not weights:
+        return weights
+    return (*weights[:-1], X) if weights[-1] == S else (*weights[:-1], S, X)

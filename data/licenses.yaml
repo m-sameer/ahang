@@ -53,6 +53,7 @@ licenses:
     urdu: واوِ عطف
     # After an alif it stays a syllable of its own, after ی, ے or و it may (C-32).
     description: A conjunctive waw is read with the word before it.
+    blocked_before: [گر]  # va-gar, one word also where it is written as two
   - kind: word-grafting
     urdu: وصالِ الف
     description: A final consonant is carried over to a following word that begins with alif.

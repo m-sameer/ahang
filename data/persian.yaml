@@ -1,0 +1,103 @@
+# Persian verb forms, for words the dictionary does not have.  A form that is spelled
+# as a word it does have (پرم) is taken for the verb only if the text marks it so (پَرم).
+# Noun endings were tried and left out: the spelling rules read them as well
+# (LEGACY_SPEC C-44).
+# ``said`` is the stem with all its vowels, as it is heard (خور is khur).  An
+# ending begins with the vowel it puts on the last letter of the stem.
+verbs:
+  - {past: {word: گذشت, said: گُذَشْت}, present: {word: گذر, said: گُذَر}}
+  - {past: {word: گزشت, said: گُزَشْت}, present: {word: گزر, said: گُزَر}}
+  - {past: {word: رفت, said: رَفْت}, present: {word: رو, said: رَو}}
+  - {past: {word: گفت, said: گُفْت}, present: {word: گوی, said: گوی}}
+  - {past: {word: آمد, said: آمَد}, present: {word: آی, said: آی}}
+  - {past: {word: شد, said: شُد}, present: {word: شو, said: شَو}}
+  - {past: {word: بود, said: بُود}, present: {word: باش, said: باش}}
+  - {past: {word: کرد, said: کَرْد}, present: {word: کن, said: کُن}}
+  - {past: {word: داشت, said: داشْت}, present: {word: دار, said: دار}}
+  - {past: {word: داد, said: داد}, present: {word: دہ, said: دِہ}}
+  - {past: {word: دید, said: دِید}, present: {word: بین, said: بِین}}
+  - {past: {word: زد, said: زَد}, present: {word: زن, said: زَن}}
+  - {past: {word: خورد, said: خُرْد}, present: {word: خور, said: خُر}}
+  - {past: {word: خواست, said: خاسْت}, present: {word: خواہ, said: خاہ}}
+  - {past: {word: خواند, said: خانْد}, present: {word: خوان, said: خان}}
+  - {past: {word: نشست, said: نِشَسْت}, present: {word: نشین, said: نِشِین}}
+  - {past: {word: بست, said: بَسْت}, present: {word: بند, said: بَنْد}}
+  - {past: {word: شکست, said: شِکَسْت}, present: {word: شکن, said: شِکَن}}
+  - {past: {word: برد, said: بُرْد}, present: {word: بر, said: بَر}}
+  - {past: {word: آورد, said: آوَرْد}, present: {word: آور, said: آوَر}}
+  - {past: {word: گرفت, said: گِرِفْت}, present: {word: گیر, said: گِیر}}
+  - {past: {word: ماند, said: مانْد}, present: {word: مان, said: مان}}
+  - {past: {word: دانست, said: دانِسْت}, present: {word: دان, said: دان}}
+  - {past: {word: توانست, said: تَوانِسْت}, present: {word: توان, said: تَوان}}
+  - {past: {word: یافت, said: یافْت}, present: {word: یاب, said: یاب}}
+  - {past: {word: ساخت, said: ساخْت}, present: {word: ساز, said: ساز}}
+  - {past: {word: سوخت, said: سوخْت}, present: {word: سوز, said: سوز}}
+  - {past: {word: دوخت, said: دوخْت}, present: {word: دوز, said: دوز}}
+  - {past: {word: انداخت, said: اَنْداخْت}, present: {word: انداز, said: اَنْداز}}
+  - {past: {word: آموخت, said: آموخْت}, present: {word: آموز, said: آموز}}
+  - {past: {word: ریخت, said: ریخْت}, present: {word: ریز, said: ریز}}
+  - {past: {word: آمیخت, said: آمیخْت}, present: {word: آمیز, said: آمیز}}
+  - {past: {word: گریخت, said: گُریخْت}, present: {word: گریز, said: گُریز}}
+  - {past: {word: آویخت, said: آویخْت}, present: {word: آویز, said: آویز}}
+  - {past: {word: فروخت, said: فَروخْت}, present: {word: فروش, said: فَروش}}
+  - {past: {word: شناخت, said: شِناخْت}, present: {word: شناس, said: شِناس}}
+  - {past: {word: نواخت, said: نَواخْت}, present: {word: نواز, said: نَواز}}
+  - {past: {word: پرداخت, said: پَرْداخْت}, present: {word: پرداز, said: پَرْداز}}
+  - {past: {word: گداخت, said: گُداخْت}, present: {word: گداز, said: گُداز}}
+  - {past: {word: تاخت, said: تاخْت}, present: {word: تاز, said: تاز}}
+  - {past: {word: باخت, said: باخْت}, present: {word: باز, said: باز}}
+  - {past: {word: پرستید, said: پَرَسْتِید}, present: {word: پرست, said: پَرَسْت}}
+  - {past: {word: پرسید, said: پُرْسِید}, present: {word: پرس, said: پُرْس}}
+  - {past: {word: ترسید, said: تَرْسِید}, present: {word: ترس, said: تَرْس}}
+  - {past: {word: رسید, said: رَسِید}, present: {word: رس, said: رَس}}
+  - {past: {word: کشید, said: کَشِید}, present: {word: کش, said: کَش}}
+  - {past: {word: پرید, said: پَرِید}, present: {word: پر, said: پَر}}
+  - {past: {word: دوید, said: دَوِید}, present: {word: دو, said: دَو}}
+  - {past: {word: چشید, said: چَشِید}, present: {word: چش, said: چَش}}
+  - {past: {word: خرید, said: خَرِید}, present: {word: خر, said: خَر}}
+  - {past: {word: بخشید, said: بَخْشِید}, present: {word: بخش, said: بَخْش}}
+  - {past: {word: پوشید, said: پوشِید}, present: {word: پوش, said: پوش}}
+  - {past: {word: نوشید, said: نوشِید}, present: {word: نوش, said: نوش}}
+  - {past: {word: جوشید, said: جوشِید}, present: {word: جوش, said: جوش}}
+  - {past: {word: کوشید, said: کوشِید}, present: {word: کوش, said: کوش}}
+  - {past: {word: خندید, said: خَنْدِید}, present: {word: خند, said: خَنْد}}
+  - {past: {word: لرزید, said: لَرْزِید}, present: {word: لرز, said: لَرْز}}
+  - {past: {word: گردید, said: گَرْدِید}, present: {word: گرد, said: گَرْد}}
+  - {past: {word: گشت, said: گَشْت}, present: {word: گرد, said: گَرْد}}
+  - {past: {word: شنید, said: شَنِید}, present: {word: شنو, said: شَنَو}}
+  - {past: {word: شنود, said: شُنُود}, present: {word: شنو, said: شَنَو}}
+  - {past: {word: دمید, said: دَمِید}, present: {word: دم, said: دَم}}
+  - {past: {word: طلبید, said: طَلَبِید}, present: {word: طلب, said: طَلَب}}
+  - {past: {word: فہمید, said: فَہْمِید}, present: {word: فہم, said: فَہْم}}
+  - {past: {word: نالید, said: نالِید}, present: {word: نال, said: نال}}
+  - {past: {word: مرد, said: مُرْد}, present: {word: میر, said: مِیر}}
+  - {past: {word: کشت, said: کُشْت}, present: {word: کش, said: کُش}}
+  - {past: {word: نوشت, said: نِوِشْت}, present: {word: نویس, said: نِوِیس}}
+  - {past: {word: چید, said: چِید}, present: {word: چین, said: چِین}}
+  - {past: {word: گزید, said: گُزِید}, present: {word: گزین, said: گُزِین}}
+  - {past: {word: آفرید, said: آفَرِید}, present: {word: آفرین, said: آفَرِین}}
+  - {past: {word: افتاد, said: اُفْتاد}, present: {word: افت, said: اُفْت}}
+  - {past: {word: نہاد, said: نِہاد}, present: {word: نہ, said: نِہ}}
+  - {past: {word: کشاد, said: کُشاد}, present: {word: کشای, said: کُشای}}
+  - {past: {word: فرمود, said: فَرْمُود}, present: {word: فرمای, said: فَرْمای}}
+  - {past: {word: نمود, said: نُمُود}, present: {word: نمای, said: نُمای}}
+  - {past: {word: ستود, said: سِتُود}, present: {word: ستای, said: سِتای}}
+  - {past: {word: ربود, said: رُبُود}, present: {word: ربای, said: رُبای}}
+  - {past: {word: افزود, said: اَفْزُود}, present: {word: افزای, said: اَفْزای}}
+  - {past: {word: آسود, said: آسُود}, present: {word: آسای, said: آسای}}
+  - {past: {word: پیمود, said: پَیمُود}, present: {word: پیمای, said: پَیمای}}
+  - {past: {word: آلود, said: آلُود}, present: {word: آلای, said: آلای}}
+  - {past: {word: زاد, said: زاد}, present: {word: زای, said: زای}}
+  - {past: {word: جست, said: جُسْت}, present: {word: جوی, said: جوی}}
+  - {past: {word: شست, said: شُسْت}, present: {word: شوی, said: شوی}}
+verb_endings:
+  # -am -ii -iim -iid -and, the participle in -a and the infinitive in -an
+  past: ["", َم, ی, یم, ید, َنْد, َہ, َن]
+  present: ["", َم, ی, َد, یم, ید, َنْد, َنْدَہ]
+# نمی گوید is written apart, نکند and بکن are not.  Not before an alif (نیامد).
+verb_prefixes: [نَ, بِ]
+# کہ and از before a word in آ lose their own vowel: کآباداں is kaa-baa-daa.
+contractions: [ک, ز]
+# Arabic words whose written last vowel may be heard: in-na, haq-qu, la-ka, ghaa-li-ba.
+# Only these: as a rule for every word it let more broken lines pass (user, 2026-12-25).
+heard_at_end: [اِنَّ, حقُ, رَفَعْنَالَکَ, لَاغَالِبَ]

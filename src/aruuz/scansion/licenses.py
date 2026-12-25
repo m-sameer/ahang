@@ -42,9 +42,10 @@ from .letters import (
     strip_marks,
     strip_weightless,
 )
+from .marks import fits, has_telling_marks, marked_readings
 from .meter_data import MeterDataError, load_yaml
 from .spelling import medial_ghunna
-from .syllables import Weights
+from .syllables import Weights, opens_syllable
 
 S: Final = WEIGHT_SHORT
 L: Final = WEIGHT_LONG
@@ -154,7 +155,11 @@ def word_options(
             options[i] = [*joining, *izafat]
     for i in range(1, len(words)):
         joins = any(o.joins_next for o in options[i])  # و الشمس is Arabic
-        if LicenseKind.WAW_E_ATF in rules and words[i].surface == _WAW and not joins:
+        atf = rules.get(LicenseKind.WAW_E_ATF)
+        if atf is None or words[i].surface != _WAW or joins:
+            continue
+        following = strip_marks(words[i + 1].surface) if i + 1 < len(words) else ""
+        if following not in atf.blocked_before:
             _atf(words, options, i, rules.get(LicenseKind.WORD_GRAFTING))
     for i in range(len(words) - 1):
         plain = [o for o in options[i] if not o.joins_next]
@@ -193,13 +198,6 @@ def _unique(options: list[Option]) -> tuple[Option, ...]:
 def _last_letter(word: WordToken) -> CharSpan:
     """Raw span of the word's final character (letter or izafat mark)."""
     return CharSpan(word.span.end - 1, word.span.end)
-
-
-def _opens_syllable(weights: Weights) -> Weights:
-    """The final consonant leaves its syllable and starts a flexible one."""
-    if not weights:
-        return weights
-    return (*weights[:-1], X) if weights[-1] == S else (*weights[:-1], S, X)
 
 
 def _nasalized(word: WordToken, i: int, options: list[Option]) -> list[Option]:
@@ -291,13 +289,24 @@ def rare_words(
     line: NormalizedLine,
     options: Sequence[tuple[Option, ...]],
     rare: Mapping[str, tuple[Weights, ...]],
+    homographs: Mapping[str, tuple[Weights, ...]],
 ) -> Iterator[tuple[tuple[Option, ...], ...]]:
     """The options again, each time with one word taken as the rarer of two that
-    are spelled alike (بہ).  That is another word, not a license."""
+    are spelled alike (بہ).  That is another word, not a license.  A word is taken
+    for one of the ``homographs`` only if it has marks, and they allow it (پَرم)."""
     for i, word in enumerate(line.words):
-        if found := rare.get(word.surface):
+        if found := rare.get(word.surface) or _as_marked(word.surface, homographs):
             other = tuple(Option(weights, is_alternative=True) for weights in found)
             yield (*options[:i], other, *options[i + 1 :])
+
+
+def _as_marked(
+    word: str, homographs: Mapping[str, tuple[Weights, ...]]
+) -> tuple[Weights, ...]:
+    """The homographs that the marks of a word leave open; none if it has no marks."""
+    found = homographs.get(strip_marks(word), ()) if has_telling_marks(word) else ()
+    allowed = marked_readings(word) if found else ()
+    return tuple(r for r in found if any(fits(r, a) for a in allowed))
 
 
 def _with_unwritten_izafat(
@@ -344,13 +353,13 @@ def _izafat(word: WordToken, i: int, options: list[Option], in_lexicon: bool) ->
             readings = [(*weights, X)]  # سلسلۂ: the silent he keeps its short
         elif in_lexicon and bare[-1:] == _WAW and weights[-1:] != (S,):
             # A long waw takes ئے instead, so this one is a consonant (par-ta-ve).
-            readings = [_opens_syllable(weights), (*weights[:-1], L, X)]
+            readings = [opens_syllable(weights), (*weights[:-1], L, X)]
         elif in_lexicon and bare[-1:] == "ا" and weights[-1:] != (S,):
             readings = [(*weights[:-1], L, X)]
         elif in_lexicon and bare[-1:] == "ی" and weights[-1:] != (S,):
-            readings = [_opens_syllable(weights), (*weights, X)]
+            readings = [opens_syllable(weights), (*weights, X)]
         else:
-            readings = [_opens_syllable(weights)]
+            readings = [opens_syllable(weights)]
         result.extend(_with(option, r, used) for r in readings)
     return result
 
@@ -386,7 +395,7 @@ def _with_waw(bare: str, weights: Weights, *, is_glide: bool) -> tuple[Weights, 
     if _two_consonants(bare):
         return ((X, X),)
     if bare[-1] not in _LONG_VOWELS or is_glide or weights[-1:] in ((), (S,)):
-        return (_opens_syllable(weights),)
+        return (opens_syllable(weights),)
     head = weights[:-1]
     if bare[-1] == "ا":
         return ((*head, L, X),)

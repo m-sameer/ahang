@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Final
 
 from aruuz.core import (
@@ -107,10 +108,12 @@ class TrieMeterMatcher:
         registry: YamlMeterRegistry,
         rules: LicenseRules,
         rare: Mapping[str, tuple[Weights, ...]],
+        homographs: Mapping[str, tuple[Weights, ...]] = MappingProxyType({}),
     ) -> None:
         self._registry = registry
         self._rules = rules
         self._rare = rare  # by word: readings tried only within a known meter
+        self._homographs = homographs  # the same, if the word has marks that allow them
         self._nearest = NearestMeters(registry)
         families: dict[str, list[str]] = {}
         for meter in registry.meters():
@@ -172,7 +175,7 @@ class TrieMeterMatcher:
         tried against every meter, such a reading finds a wrong one as often as
         the right one."""
         options = word_options(line, readings, self._rules)
-        changed = [*rare_words(line, options, self._rare)]
+        changed = [*rare_words(line, options, self._rare, self._homographs)]
         # A meter of free count fits too much for an izafat to mean anything.
         if self._registry.by_slug(slug).category not in FREE_COUNT:
             changed.extend(rare_options(line, readings, options, self._rules))

@@ -744,3 +744,7 @@ corrections:
 
   # now -x; the izafat of جو, a stream.  سکُوتِ کوہ و لبِ جُوے و لالۀ خود رُو!
   - {word: جوے, weights: ["-x", "=x"], status: approved}
+
+  # now = only, the Sanskrit word.  The Persian enclitic is a consonant cluster of
+  # which only the te counts (user, 2026-12-25).  “محلِّ نورِ تجلّی ست راے انور شاہ
+  - {word: ست, weights: ["-", "="], status: approved}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import replace
 from itertools import chain, product
 from math import prod
 from typing import Final
@@ -17,12 +18,13 @@ from aruuz.core import (
     WordReading,
 )
 
-from .article import ArticleRules, head_readings
-from .letters import ALIF, KHARI_ZABAR, strip_marks
+from .article import ARTICLE, ArticleRules, head_readings
+from .letters import ALIF, KHARI_ZABAR, SHADD, final_marks, strip_marks
 from .marks import MOST_READINGS, constrain, has_telling_marks
 from .normalizer import surface_of
+from .persian import Persian
 from .spelling import medial_ghunna, spelling_readings
-from .syllables import Weights, parse_letters
+from .syllables import Weights, opens_syllable, parse_letters
 
 # A long unknown word may be two known ones written together.  Counted over the
 # lexicon, such a cut beats the spelling rules only if both halves are long.
@@ -48,8 +50,12 @@ class UrduWordScanner:
     """
 
     def __init__(
-        self, article: ArticleRules | None = None, spellings: Spellings | None = None
+        self,
+        article: ArticleRules | None = None,
+        spellings: Spellings | None = None,
+        persian: Persian | None = None,
     ) -> None:
+        self._persian = persian
         self._article = article
         self._spellings = spellings
 
@@ -58,8 +64,23 @@ class UrduWordScanner:
         for i, word in enumerate(line.words):
             parts = line.raw[word.span.start : word.span.end].split(_HALF_SPACE)
             by_parts = self._by_parts(i, parts, lexicon) if len(parts) > 1 else None
-            found.append(by_parts or self._read(i, word.surface, lexicon))
+            reading = by_parts or self._read(i, word.surface, lexicon)
+            following = line.words[i + 1].surface if i + 1 < len(line.words) else ""
+            found.append(self._with_ending(reading, word.surface, following))
         return tuple(found)
+
+    def _with_ending(self, reading: WordReading, word: str, following: str) -> WordReading:
+        """A word of those whose last short vowel may be heard, also with it, unless
+        that leads into an article."""
+        heard = self._persian.rules.heard_at_end if self._persian else frozenset[str]()
+        if word not in heard or following.startswith(ARTICLE):
+            return reading
+        doubled = SHADD in final_marks(word) or (
+            self._article is not None and strip_marks(word) in self._article.doubled_final
+        )
+        known = (reading.weights, *reading.alternatives)
+        longer = [(*r, WEIGHT_FLEX) if doubled else opens_syllable(r) for r in known]
+        return replace(reading, alternatives=tuple(dict.fromkeys((*known, *longer)))[1:])
 
     def _by_parts(self, index: int, raw: list[str], lexicon: Lexicon) -> WordReading | None:
         """A compound cut by half-spaces; ``None`` if it is a word on record or an
@@ -110,9 +131,15 @@ class UrduWordScanner:
             return self._allowed(index, surface, izafat, ReadingSource.IZAFAT_FORM)
         if modern := _bare_ye(strip_marks(surface), lexicon):
             return self._allowed(index, surface, modern, ReadingSource.OLD_SPELLING)
+        if self._persian and (rest := self._persian.after_contraction(surface)):
+            read = self._read(index, rest, lexicon)
+            return replace(read, source=ReadingSource.COMPOUND_SPLIT)
         # The marks choose among the readings of the bare letters as well.
         both = (*spelling_readings(surface), *spelling_readings(strip_marks(surface)))
         spelled = tuple(dict.fromkeys(both))
+        if self._persian and spelled:
+            forms = self._persian.verb_forms.get(strip_marks(surface), ())
+            spelled = forms or spelled
         nasal = medial_ghunna(surface)
         if nasal:
             spelled = tuple(dict.fromkeys((*spelled, nasal[0])))
