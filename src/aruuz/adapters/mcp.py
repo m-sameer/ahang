@@ -7,6 +7,7 @@ from typing import Any
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from starlette.applications import Starlette
 
 from .bootstrap import Form, Services
 from .limits import InputError, poem_lines, require_words, single_line
@@ -91,6 +92,18 @@ def create_mcp(services: Services) -> FastMCP:
             raise ToolError(f"no meter is called {slug!r}; see meters_list") from None
 
     return server
+
+
+def create_mcp_app(server: FastMCP, public_host: str | None = None) -> Starlette:
+    """``server`` over HTTP, at ``/mcp``.  Only this computer and ``public_host`` are
+    admitted as Host, and no pages of other sites.  Without sessions, since no tool
+    remembers anything between calls."""
+    return server.http_app(
+        stateless_http=True,
+        json_response=True,
+        host_origin_protection=True,
+        allowed_hosts=[public_host] if public_host is not None else None,
+    )
 
 
 def _checked(answer: Callable[[], dict[str, Any]]) -> dict[str, Any]:

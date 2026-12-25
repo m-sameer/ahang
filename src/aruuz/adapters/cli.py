@@ -230,13 +230,24 @@ def mcp(
     ctx: typer.Context,
     http: Annotated[bool, typer.Option(help="Serve over HTTP instead of stdio.")] = False,
     port: int = 8001,
+    host: Annotated[
+        str,
+        typer.Option(help="Address to bind for --http (default: 127.0.0.1, this computer only)."),
+    ] = "127.0.0.1",
+    public_host: Annotated[
+        str | None,
+        typer.Option(help="Public hostname to admit (with the local ones); for a "
+                         "reverse-proxied deployment."),
+    ] = None,
 ) -> None:
-    """Serve the engines to AI assistants (MCP), on this computer only."""
-    from .mcp import create_mcp
+    """Serve the engines to AI assistants (MCP; default: this computer only)."""
+    from .mcp import create_mcp, create_mcp_app
 
     server = create_mcp(_services(ctx))
     if http:
-        server.run("http", show_banner=False, host="127.0.0.1", port=port)
+        import uvicorn
+
+        uvicorn.run(create_mcp_app(server, public_host), host=host, port=port, log_level="warning")
     else:
         server.run("stdio", show_banner=False)
 

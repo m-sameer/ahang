@@ -64,7 +64,8 @@ web app leaked state across requests — do not copy it).
   process) — the legacy HTTP-bridge MCP (`mcp/aruuznigar.py` posting to a
   running Flask server) is forbidden: it couples MCP availability to a
   live web server and loses core explainability fields.
-* One FastMCP instance, `stdio` by default, HTTP on 127.0.0.1 as an opt-in.
+* One FastMCP instance, `stdio` by default, HTTP as an opt-in: on 127.0.0.1
+  unless `--host` and `--public-host` name a public server.
 * MCP tools map 1:1 to port methods: `scan_line`, `scan_poem`,
   `meters_list`, `meter`, `qafiya_check`, `islah`. Each tool returns the full
   `ScanResult`/`KafiyaResult` shape (lineage, licenses, top-K,

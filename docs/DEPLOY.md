@@ -1,4 +1,4 @@
-# Deploying the web app
+# Deploying the web app and the MCP server
 
 The server holds a plain copy of the files, not a git checkout, in
 `~/apps/ahang/current`, with its own `.venv` there and a systemd user service,
@@ -8,6 +8,18 @@ The server holds a plain copy of the files, not a git checkout, in
 .venv/bin/python -c "from aruuz.adapters.cli import main; main()" \
     serve --host 0.0.0.0 --port PORT --public-host HOSTNAME
 ```
+
+The MCP server is a second service, `ahang-mcp.service`, from the same folder and
+`.venv`. The web server sends the path `/mcp` of the same hostname to its port:
+
+```sh
+.venv/bin/python -c "from aruuz.adapters.cli import main; main()" \
+    mcp --http --host 0.0.0.0 --port MCP_PORT --public-host HOSTNAME
+uberspace web backend add HOSTNAME/mcp PORT MCP_PORT     # once
+```
+
+It needs no sign-in, like the web app and its JSON API. To add it to an assistant:
+`claude mcp add --transport http ahang https://HOSTNAME/mcp`.
 
 `--public-host` names the public hostname to admit; requests for any other host
 are refused. `ARUUZ_DATA_DIR` points at `current/data`.
@@ -33,16 +45,17 @@ are refused. `ARUUZ_DATA_DIR` points at `current/data`.
        -c "from aruuz.adapters.cli import main; main()" poem -'
    ```
 
-4. If `uv.lock` changed, the `.venv` needs the new packages as well.
+4. If `uv.lock` changed, the `.venv` needs the new packages as well: after the
+   switch, `uv sync --frozen --no-dev --extra mcp` in `current`, then restart both.
 5. Switch. The `.venv` moves along, since its paths name `current`:
 
    ```sh
-   ssh SERVER 'cd ~/apps/ahang && systemctl --user stop ahang && mv current previous \
-     && mv next current && mv previous/.venv current/.venv && systemctl --user start ahang'
+   ssh SERVER 'cd ~/apps/ahang && systemctl --user stop ahang ahang-mcp && mv current previous \
+     && mv next current && mv previous/.venv current/.venv && systemctl --user start ahang ahang-mcp'
    ```
 
 6. Open the site. The analysis pages need a few minutes to work out their figures
    after every start.
 
-To go back, stop the service, move `.venv` back to `previous`, swap the two
-folders and start it again.
+To go back, stop both services, move `.venv` back to `previous`, swap the two
+folders and start them again.

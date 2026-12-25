@@ -54,7 +54,7 @@ MCP server for AI assistants, running the engines in its own process:
 
 ```sh
 uv run ahang mcp                        # stdio
-uv run ahang mcp --http --port 8001     # http://127.0.0.1:8001/mcp
+uv run ahang mcp --http --port 8001     # http://127.0.0.1:8001/mcp; docs/DEPLOY.md for a public server
 ```
 
 Tools: `scan_line`, `scan_poem`, `qafiya_check`, `islah`, `meters_list`, `meter`.
