@@ -43,7 +43,8 @@ def create_mcp(services: Services) -> FastMCP:
     @server.tool
     def scan_poem(text: str) -> dict[str, Any]:
         """Scan a poem, one misra per line: its bahr, and every line as in scan_line
-        with whether it follows that bahr."""
+        with whether it follows that bahr.  A line that fits no meter is held against
+        the poem's own first."""
 
         def answer() -> dict[str, Any]:
             scanned = scan_lines(services, poem_lines(text))

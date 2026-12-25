@@ -174,7 +174,9 @@ def measure_damage(
                 count["accepted"] += 1
                 count["izafat"] += bool(review.unwritten)
                 continue
-            count["blamed"] += not damaged.places.isdisjoint(_blamed(review.result))
+            blamed = _blamed(review.result)
+            count["blamed"] += not damaged.places.isdisjoint(blamed)
+            count["only"] += bool(blamed) and blamed <= damaged.places
     return {
         kind: {
             "harmless": n["harmless"],
@@ -182,6 +184,8 @@ def measure_damage(
             "accepted_by_unwritten_izafat": n["izafat"],
             "another_meter_alone": _ratio(n["alone"], n["broken"]),
             "blame_right": _ratio(n["blamed"], n["broken"] - n["accepted"]),
+            # Blaming every word would always be right: here no sound word is blamed.
+            "blame_only_right": _ratio(n["only"], n["broken"] - n["accepted"]),
         }
         for kind, n in counts.items()
     }

@@ -2,13 +2,14 @@
 
 The line is a lattice (each word offers several weight sequences), the
 meters are a trie.  One dynamic-programming row per trie node finds the best
-distances; the few winners are then re-aligned to locate each divergence.
+distances; the few winners are then re-aligned to locate each divergence, at the
+shortest break if there is one (``breaks``).
 """
 
 from __future__ import annotations
 
 import heapq
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from math import inf
 
@@ -24,8 +25,9 @@ from aruuz.core import (
     ScoringConfig,
 )
 
+from .breaks import Break, Options, Weights, shortest_breaks
 from .licenses import Option
-from .registry import MeterForm, TrieNode, YamlMeterRegistry, insert_form
+from .registry import Ending, MeterForm, TrieNode, YamlMeterRegistry, insert_form
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,13 @@ def _next_row(
     return row
 
 
+def _walk(node: TrieNode, path: Weights = ()) -> Iterator[tuple[Weights, Ending]]:
+    for ending in node.endings:
+        yield path, ending
+    for weight, child in node.children.items():
+        yield from _walk(child, (*path, weight))
+
+
 class NearestMeters:
     """Edit-distance search over the regular and rubāʿī meters.
 
@@ -120,6 +129,9 @@ class NearestMeters:
             if meter.category in (MeterCategory.REGULAR, MeterCategory.RUBAI):
                 for form in registry.forms(meter.slug):
                     insert_form(self._root, form)
+        self._endings: dict[str, list[tuple[Weights, Ending]]] = {}
+        for sequence, ending in _walk(self._root):
+            self._endings.setdefault(ending.form.slug, []).append((sequence, ending))
 
     def rank(
         self,
@@ -169,7 +181,7 @@ class NearestMeters:
         order = self._registry.order
         nearest = sorted(best.items(), key=lambda item: (item[1][0], order[item[0]]))
         candidates = [
-            self._candidate(lattice, sequence, form, distance, config, drafting)
+            self._candidate(options, sequence, form, distance, config, drafting)
             for _, (distance, sequence, form) in nearest[: config.top_k]
         ]
         candidates.sort(key=lambda c: -c.score)  # stable: nearest first on equal scores
@@ -177,16 +189,22 @@ class NearestMeters:
 
     def _candidate(
         self,
-        lattice: _Lattice,
-        sequence: tuple[int, ...],
+        options: Options,
+        sequence: Weights,
         form: MeterForm,
         distance: float,
         config: ScoringConfig,
-        late: bool,
+        drafting: bool,
     ) -> MeterCandidate:
-        divergences, broken, licenses, word_weights = _align(
-            lattice, sequence, form, config, late
-        )
+        """If one break accounts for all that is wrong, it is shown there; else by
+        the cheapest alignment."""
+        place = self._break(options, form.slug, drafting) if distance else None
+        if place is None:
+            trace = _trace(options, sequence, config, drafting)
+        else:
+            found, sequence, form = place
+            trace = _trace_around(found, options, sequence, config, drafting)
+        divergences, broken, word_weights = _describe(trace, form)
         meter = self._registry.by_slug(form.slug)
         matched = len(form.feet) - len(broken)
         return MeterCandidate(
@@ -199,28 +217,51 @@ class NearestMeters:
             matched_feet=matched,
             total_feet=len(form.feet),
             divergences=divergences,
-            licenses=licenses,
+            licenses=tuple(license_ for used in trace[1] for license_ in used),
             word_weights=word_weights,
         )
 
+    def _break(
+        self, options: Options, slug: str, drafting: bool
+    ) -> tuple[Break, Weights, MeterForm] | None:
+        """The shortest break against any form of the meter.  Of equals the last, so
+        that all before it is in the meter."""
+        ends_short = not drafting or _Lattice(options).ends_short
+        found = [
+            (place, sequence, ending.form)
+            for sequence, ending in self._endings.get(slug, ())
+            if ends_short or not ending.overlong_final
+            for place in shortest_breaks(options, sequence, drafting)
+        ]
+        return min(
+            found, key=lambda each: (each[0].words, each[0].cost, -each[0].first), default=None
+        )
 
-def _align(
-    lattice: _Lattice,
-    sequence: tuple[int, ...],
-    form: MeterForm,
-    config: ScoringConfig,
-    late: bool,
-) -> tuple[
-    tuple[Divergence, ...], set[int], tuple[LicenseUsed, ...], tuple[tuple[int, ...], ...]
-]:
-    """Trace the cheapest alignment: divergences, broken feet, licenses, word weights.
+
+@dataclass(frozen=True)
+class _Fault:
+    """One step of an alignment; ``kind`` is None where line and meter agree."""
+
+    kind: DivergenceKind | None
+    expected: int
+    actual: int
+    word: int
+    at: int  # syllables of the meter up to and with this one
+
+
+type _Trace = tuple[list[_Fault], list[tuple[LicenseUsed, ...]]]  # by word, the licenses
+
+
+def _trace(options: Options, sequence: Weights, config: ScoringConfig, late: bool) -> _Trace:
+    """The cheapest alignment, in the order of the line.
 
     It is traced from the end; ``late`` takes a break there as soon as it can."""
+    lattice = _Lattice(options)
     rows = [_first_row(lattice, config)]
     for weight in sequence:
         rows.append(_next_row(lattice, rows[-1], weight, config))
 
-    found: list[tuple[DivergenceKind | None, int, int, int, int]] = []
+    found: list[_Fault] = []
     used: list[tuple[LicenseUsed, ...]] = []
     at, position, word = len(sequence), len(rows[0]) - 1, -1
     while at or position:
@@ -241,35 +282,61 @@ def _align(
                 step = 0.0 if same else config.mismatch_cost
                 if rows[at - 1][edge.source] + step == here:
                     kind = None if same else DivergenceKind.SYLLABLE_MISMATCH
-                    found.append((kind, expected, edge.weight, edge.word, at))
+                    found.append(_Fault(kind, expected, edge.weight, edge.word, at))
                     at, position = at - 1, edge.source
                     continue
             if is_extra:
-                found.append(
-                    (DivergenceKind.EXTRA_SYLLABLE, WEIGHT_FLEX, edge.weight, edge.word, at)
-                )
+                extra = DivergenceKind.EXTRA_SYLLABLE
+                found.append(_Fault(extra, WEIGHT_FLEX, edge.weight, edge.word, at))
                 position = edge.source
                 continue
-        found.append((DivergenceKind.MISSING_SYLLABLE, sequence[at - 1], WEIGHT_FLEX, word, at))
+        missing = DivergenceKind.MISSING_SYLLABLE
+        found.append(_Fault(missing, sequence[at - 1], WEIGHT_FLEX, word, at))
         at -= 1
+    return found[::-1], used[::-1]
 
+
+def _trace_around(
+    place: Break, options: Options, sequence: Weights, config: ScoringConfig, late: bool
+) -> _Trace:
+    """The alignment that leaves the meter only at ``place``."""
+    last = place.first + place.words
+    found: list[_Fault] = []
+    used: list[tuple[LicenseUsed, ...]] = []
+    for words, syllables in (
+        (slice(0, place.first), slice(0, place.start)),
+        (slice(place.first, last), slice(place.start, place.end)),
+        (slice(last, None), slice(place.end, None)),
+    ):
+        faults, licenses = _trace(options[words], sequence[syllables], config, late)
+        # A gap belongs to the word before it.
+        found.extend(
+            replace(f, word=max(words.start + f.word, 0), at=syllables.start + f.at) for f in faults
+        )
+        used.extend(licenses)
+    return found, used
+
+
+def _describe(
+    trace: _Trace, form: MeterForm
+) -> tuple[tuple[Divergence, ...], set[int], tuple[tuple[int, ...], ...]]:
+    """Divergences, broken feet, and the weights of each word."""
+    found, used = trace
     divergences: list[Divergence] = []
     broken: set[int] = set()
     words: list[list[int]] = [[] for _ in used]
     index = 0  # into the weights the line actually has
-    for kind, expected, actual, word_index, meter_at in reversed(found):
+    for fault in found:
+        kind, expected, actual = fault.kind, fault.expected, fault.actual
         if kind is not None:
-            divergences.append(
-                Divergence(kind, index, expected, actual, word_index, _NOTES[kind])
-            )
-            broken.add(_foot_at(form, max(meter_at - 1, 0)))
+            divergences.append(Divergence(kind, index, expected, actual, fault.word, _NOTES[kind]))
+            broken.add(_foot_at(form, max(fault.at - 1, 0)))
         if kind is not DivergenceKind.MISSING_SYLLABLE:
             # A flexible syllable counts as what the meter wants, and as long
             # where the meter has no syllable to compare it with.
-            words[word_index].append(actual or expected or WEIGHT_LONG)
+            words[fault.word].append(actual or expected or WEIGHT_LONG)
             index += 1
-    licenses = tuple(u for part in reversed(used) for u in part)
-    return tuple(divergences), broken, licenses, tuple(map(tuple, words))
+    return tuple(divergences), broken, tuple(map(tuple, words))
 
 
 _NOTES = {

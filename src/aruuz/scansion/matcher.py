@@ -181,6 +181,19 @@ class TrieMeterMatcher:
             return None
         return self._candidate(min(found, key=lambda m: m.step.cost), 1, config)
 
+    def nearest_in(
+        self,
+        line: NormalizedLine,
+        readings: tuple[WordReading, ...],
+        slug: str,
+        config: ScoringConfig,
+    ) -> MeterCandidate | None:
+        """Where a line that fits no meter leaves the meter ``slug``."""
+        if not readings or self._registry.by_slug(slug).category in FREE_COUNT:
+            return None
+        options = word_options(line, readings, self._rules)
+        return next(iter(self._nearest.rank(options, config, self.target([slug]).whole)), None)
+
     def target(self, slugs: Iterable[str]) -> Target:
         tries: dict[int | None, TrieNode] = {}
         whole = TrieNode(0)

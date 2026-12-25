@@ -63,7 +63,7 @@
 {% endmacro %}
 
 {% macro reading(line, meter) %}
-{% if line.nearest %}<p class="note">قریب ترین بحر: {{ meter_link(line.nearest[0]) }}</p>{% endif %}
+{% if line.nearest %}<p class="note">{{ "نظم کی بحر کے مقابل" if meter and line.nearest[0].slug == meter.slug else "قریب ترین بحر" }}: {{ meter_link(line.nearest[0]) }}</p>{% endif %}
 {% if line.taqti %}{{ taqti(line.taqti, licenses=line.meter is not none) }}{% endif %}
 <dl class="notes">
   {% if line.meter and line.meter.slug != (meter.slug if meter) %}<div><dt>اس مصرعے کی بحر</dt><dd>{{ meter_link(line.meter) }}</dd></div>{% endif %}

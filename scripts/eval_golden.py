@@ -415,6 +415,7 @@ def print_robustness(report: dict[str, Any], before: dict[str, Any]) -> None:
               f" {found['accepted_by_unwritten_izafat']} by an unwritten izafat")
         print(f"  {'':<18}another meter alone {figure('damage', kind, 'another_meter_alone')}")
         print(f"  {'':<18}right word blamed {figure('damage', kind, 'blame_right')}")
+        print(f"  {'':<18}and no sound word {figure('damage', kind, 'blame_only_right')}")
     print("same line in another spelling, meter kept:")
     for name in report["spelling"]:
         print(f"  {name + ':':<18}{figure('spelling', name)}")

@@ -10,14 +10,19 @@
       },
       "accepted_by_unwritten_izafat": 52,
       "another_meter_alone": {
-        "ok": 591,
+        "ok": 589,
         "total": 1332,
-        "pct": 44.4
+        "pct": 44.2
       },
       "blame_right": {
-        "ok": 808,
+        "ok": 877,
         "total": 1254,
-        "pct": 64.4
+        "pct": 69.9
+      },
+      "blame_only_right": {
+        "ok": 875,
+        "total": 1254,
+        "pct": 69.8
       }
     },
     "word repeated": {
@@ -34,9 +39,14 @@
         "pct": 17.7
       },
       "blame_right": {
-        "ok": 657,
+        "ok": 682,
         "total": 1267,
-        "pct": 51.9
+        "pct": 53.8
+      },
+      "blame_only_right": {
+        "ok": 680,
+        "total": 1267,
+        "pct": 53.7
       }
     },
     "word inserted": {
@@ -53,9 +63,14 @@
         "pct": 17.2
       },
       "blame_right": {
-        "ok": 716,
+        "ok": 732,
         "total": 1271,
-        "pct": 56.3
+        "pct": 57.6
+      },
+      "blame_only_right": {
+        "ok": 728,
+        "total": 1271,
+        "pct": 57.3
       }
     },
     "words swapped": {
@@ -72,9 +87,14 @@
         "pct": 28.7
       },
       "blame_right": {
-        "ok": 739,
+        "ok": 786,
         "total": 874,
-        "pct": 84.6
+        "pct": 89.9
+      },
+      "blame_only_right": {
+        "ok": 780,
+        "total": 874,
+        "pct": 89.2
       }
     }
   },

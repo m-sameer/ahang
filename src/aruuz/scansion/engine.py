@@ -10,9 +10,11 @@ from aruuz.core import (
     Lexicon,
     Meter,
     MeterCandidate,
+    NormalizedLine,
     Normalizer,
     ScanResult,
     ScoringConfig,
+    WordReading,
     WordScanner,
 )
 
@@ -39,9 +41,7 @@ class UrduScansionEngine:
         meters, the canonical one leads here too."""
         return self.scan_lines((raw,), config)[0]
 
-    def scan_lines(
-        self, raw_lines: Sequence[str], config: ScoringConfig
-    ) -> tuple[ScanResult, ...]:
+    def scan_lines(self, raw_lines: Sequence[str], config: ScoringConfig) -> tuple[ScanResult, ...]:
         """Scan a poem; its dominant bahr leads every line that fits it."""
         lines = [self._normalizer.normalize(raw) for raw in raw_lines]
         readings = [self._scanner.read(line, self._lexicon) for line in lines]
@@ -56,12 +56,28 @@ class UrduScansionEngine:
                 found = self._matcher.within_meter(lines[i], readings[i], bahr, config)
                 if found is not None:
                     ranked[i] = [found, *candidates]
+                elif not any(map(_is_exact, candidates)):
+                    ranked[i] = self._held_against(bahr, lines[i], readings[i], candidates, config)
         ranked = [_lead_with(bahr, candidates) for candidates in ranked]
         fits = Counter(c.meter.slug for each in ranked for c in filter(_is_exact, each))
         return tuple(
             replace(self._matcher.result(line, r, each, config), rivals=_rivals(each, fits))
             for line, r, each in zip(lines, readings, ranked, strict=True)
         )
+
+    def _held_against(
+        self,
+        bahr: str,
+        line: NormalizedLine,
+        readings: tuple[WordReading, ...],
+        candidates: Sequence[MeterCandidate],
+        config: ScoringConfig,
+    ) -> list[MeterCandidate]:
+        """The nearest meters of a line that fits none, the poem's own before all:
+        where it breaks is where it leaves that."""
+        near = self._matcher.nearest_in(line, readings, bahr, config)
+        others = [c for c in candidates if c.meter.slug != bahr]
+        return others if near is None else [near, *others]
 
 
 def _rivals(candidates: Sequence[MeterCandidate], fits: Mapping[str, int]) -> tuple[Meter, ...]:

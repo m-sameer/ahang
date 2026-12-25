@@ -658,6 +658,10 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   C-36 (b) leads there too (2026-12-25). `meter_priors`, if a caller sets any, go before
   it. License penalties stay 0: each was tried at ±0.05 against half the Pritchett
   set and the nusakh Iqbal, and none gained more than 0.12%.
+* **C-42** — a line that fits no meter is held against its poem's own first, then the
+  nearest others (2026-12-25). It breaks at the fewest neighbouring words, two at most,
+  that must change for the line to fit; of equals at the last. A line with more faults
+  is blamed syllable by syllable, as before. No line gains or loses a meter by this.
 
 ## 14. Golden seed (12 canonical couplets)
 
