@@ -36,6 +36,7 @@ from .licenses import (
 from .nearest import NearestMeters
 from .registry import MeterForm, TrieNode, YamlMeterRegistry, insert_form
 from .syllables import Weights
+from .taqti import meter_family
 
 # On equal scores a classical bahr is the more specific claim than the
 # free-count hindi and zamzama meters, which accept far more lines.
@@ -116,6 +117,9 @@ class TrieMeterMatcher:
     def canonical(self) -> frozenset[str]:
         return self._registry.canonical
 
+    def family(self, slug: str) -> str:
+        return meter_family(self._registry.by_slug(slug))
+
     def match(
         self, line: NormalizedLine, readings: tuple[WordReading, ...], config: ScoringConfig
     ) -> ScanResult:
@@ -188,11 +192,15 @@ class TrieMeterMatcher:
         slug: str,
         config: ScoringConfig,
     ) -> MeterCandidate | None:
-        """Where a line that fits no meter leaves the meter ``slug``."""
-        if not readings or self._registry.by_slug(slug).category in FREE_COUNT:
+        """Where a line leaves the meter ``slug``, or one that counts as the same."""
+        meter = self._registry.by_slug(slug)
+        if not readings or meter.category in FREE_COUNT:
             return None
+        family = meter_family(meter)
+        same = self.target(m.slug for m in self._registry.meters() if meter_family(m) == family)
         options = word_options(line, readings, self._rules)
-        return next(iter(self._nearest.rank(options, config, self.target([slug]).whole)), None)
+        near = next(iter(self._nearest.rank(options, config, same.whole)), None)
+        return near if near is not None and near.divergences else None
 
     def target(self, slugs: Iterable[str]) -> Target:
         tries: dict[int | None, TrieNode] = {}

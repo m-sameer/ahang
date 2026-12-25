@@ -27,9 +27,9 @@ _LONGEST_GAP: Final = 4
 
 
 @dataclass(frozen=True, order=True)
-class Break:
-    """Words ``first`` to ``first + words`` stand where the meter has its
-    syllables ``start`` to ``end``."""
+class Place:
+    """A break, and what the meter has there: words ``first`` to ``first + words``
+    stand where it has its syllables ``start`` to ``end``."""
 
     words: int
     cost: int  # syllables that differ
@@ -38,14 +38,14 @@ class Break:
     end: int
 
 
-def shortest_breaks(options: Options, meter: Weights, drafting: bool = False) -> list[Break]:
+def shortest_breaks(options: Options, meter: Weights, drafting: bool = False) -> list[Place]:
     """Every break of the fewest words and then syllables, in the order of the line;
     none if the line has more than one fault."""
     before, after = _from_start(options, meter), _from_end(options, meter)
     count = len(options)
     for words in range(min(_MOST_WORDS, count) + 1):
         found = [
-            Break(words, _distance(options[first : first + words], meter[i:j]), first, i, j)
+            Place(words, _distance(options[first : first + words], meter[i:j]), first, i, j)
             for first in range(count - words + 1)
             for i in before[first]
             for j in after[first + words]

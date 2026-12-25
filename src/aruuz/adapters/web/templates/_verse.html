@@ -65,7 +65,9 @@
 {% macro reading(line, meter) %}
 {% if line.nearest %}<p class="note">{{ "نظم کی بحر کے مقابل" if meter and line.nearest[0].slug == meter.slug else "قریب ترین بحر" }}: {{ meter_link(line.nearest[0]) }}</p>{% endif %}
 {% if line.taqti %}{{ taqti(line.taqti, licenses=line.meter is not none) }}{% endif %}
+{% if line.departure %}<p class="note">نظم کی بحر کے مقابل: {{ meter_link(line.departs_from) }}</p>{{ taqti(line.departure, compare=true) }}{% endif %}
 <dl class="notes">
+  {% if line.breaks %}<div><dt>ان میں سے کسی ایک جگہ تبدیلی درکار ہے</dt><dd>{{ line.breaks | join("، ") }}</dd></div>{% endif %}
   {% if line.meter and line.meter.slug != (meter.slug if meter) %}<div><dt>اس مصرعے کی بحر</dt><dd>{{ meter_link(line.meter) }}</dd></div>{% endif %}
   {% if line.split %}<div><dt>شکستِ ناروا</dt><dd>«{{ line.split }}» مصرعے کے دونوں حصوں میں بٹ جاتا ہے</dd></div>{% endif %}
   {% if line.rivals %}<div><dt>اتنی ہی موزوں بحریں</dt><dd>{{ meter_links(line.rivals) }}</dd></div>{% endif %}
@@ -103,5 +105,5 @@
   {% endif %}
   {% endfor %}
 </ol>
-{{ legend(read | rejectattr("meter") | list) }}
+{{ legend(read | rejectattr("meter") | list or read | selectattr("departure") | list) }}
 {% endmacro %}

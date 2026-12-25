@@ -80,6 +80,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-24 | `ScoringConfig.poem_regular_share` added (default 0.75): the share of a poem's lines a classical meter must fit to lead it over a free-count one. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-24 |
 | 2026-12-25 | `ReadingSource` + `OLD_SPELLING`, `IZAFAT_FORM`, `HALF_SPACE`, `MARKS`: why a word was read as it was. Existing values unchanged; no line scans differently. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-25 |
 | 2026-12-25 | `ScanResult.rivals` (default `()`) and `ScanResult.is_ambiguous`: the other classical meters a line fits as well as its dominant one. No line scans differently. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-25 |
+| 2026-12-25 | `Break`, `MeterCandidate.breaks` (default `()`): every place where one change would mend a line. `ScanResult.departure` (default `None`): where a line in another meter leaves its poem's. No line scans differently. LEGACY_SPEC C-42. | Mohammad Sameer — 2026-12-25 |
 
 ## Terminology
 
@@ -142,7 +143,10 @@ Classical terminology is the source of truth:
    **Done, signed off 2026-12-25.** Measured and left out: license penalties (they do not
    help), and two unwritten izafats in a line (2 lines gained, 4 more broken ones pass).
    An ambiguous line names its `rivals`.
-5. Blame and traces: why a line breaks, and always against the poem's bahr.
+5. Blame and traces. A line that fits no meter is held against its poem's own, and
+   breaks at the fewest neighbouring words that must change (`scansion/breaks.py`).
+   `breaks` lists every such place, `departure` shows a line that strays into another
+   meter. **Done, signed off 2026-12-25.**
 
 Loosen nothing to win lines: each step shows its corpus diff and the robustness figures.
 

@@ -31,7 +31,8 @@ def create_mcp(services: Services) -> FastMCP:
     def scan_line(line: str) -> dict[str, Any]:
         """Scan one misra: its bahr, feet, weights, licenses and other meters that
         fit.  If it is ambiguous, "rivals" are the meters that
-        fit as well.  If none fits, the nearest meters and where the line leaves them."""
+        fit as well.  If none fits, the nearest meters and where the line leaves them:
+        "breaks" are all the places where one change would mend it."""
 
         def answer() -> dict[str, Any]:
             result = services.engine.scan(single_line(line), services.config)
@@ -44,7 +45,8 @@ def create_mcp(services: Services) -> FastMCP:
     def scan_poem(text: str) -> dict[str, Any]:
         """Scan a poem, one misra per line: its bahr, and every line as in scan_line
         with whether it follows that bahr.  A line that fits no meter is held against
-        the poem's own first."""
+        the poem's own first; one that fits another meter has in "departure" where it
+        leaves the poem's."""
 
         def answer() -> dict[str, Any]:
             scanned = scan_lines(services, poem_lines(text))

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 
 from aruuz.core import (
@@ -58,11 +58,23 @@ class UrduScansionEngine:
                     ranked[i] = [found, *candidates]
                 elif not any(map(_is_exact, candidates)):
                     ranked[i] = self._held_against(bahr, lines[i], readings[i], candidates, config)
+        departures = [
+            self._matcher.nearest_in(line, r, bahr, config)
+            if bahr is not None and _is_elsewhere(candidates, bahr, self._matcher.family)
+            else None
+            for line, r, candidates in zip(lines, readings, ranked, strict=True)
+        ]
         ranked = [_lead_with(bahr, candidates) for candidates in ranked]
         fits = Counter(c.meter.slug for each in ranked for c in filter(_is_exact, each))
         return tuple(
-            replace(self._matcher.result(line, r, each, config), rivals=_rivals(each, fits))
-            for line, r, each in zip(lines, readings, ranked, strict=True)
+            replace(
+                self._matcher.result(line, r, each, config),
+                rivals=_rivals(each, fits),
+                departure=departure,
+            )
+            for line, r, each, departure in zip(
+                lines, readings, ranked, departures, strict=True
+            )
         )
 
     def _held_against(
@@ -76,8 +88,9 @@ class UrduScansionEngine:
         """The nearest meters of a line that fits none, the poem's own before all:
         where it breaks is where it leaves that."""
         near = self._matcher.nearest_in(line, readings, bahr, config)
-        others = [c for c in candidates if c.meter.slug != bahr]
-        return others if near is None else [near, *others]
+        if near is None:
+            return list(candidates)
+        return [near, *(c for c in candidates if c.meter.slug != near.meter.slug)]
 
 
 def _rivals(candidates: Sequence[MeterCandidate], fits: Mapping[str, int]) -> tuple[Meter, ...]:
@@ -101,6 +114,14 @@ def _rivals(candidates: Sequence[MeterCandidate], fits: Mapping[str, int]) -> tu
 
 def _is_exact(candidate: MeterCandidate) -> bool:
     return not candidate.divergences
+
+
+def _is_elsewhere(
+    candidates: Sequence[MeterCandidate], bahr: str, family: Callable[[str], str]
+) -> bool:
+    """Whether a line has a meter, but not the poem's."""
+    exact = {family(c.meter.slug) for c in filter(_is_exact, candidates)}
+    return bool(exact) and family(bahr) not in exact
 
 
 def _is_settled(candidates: Sequence[MeterCandidate], bahr: str) -> bool:

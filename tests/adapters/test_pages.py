@@ -19,7 +19,7 @@ from aruuz.adapters.web.taqti import pieces
 from aruuz.core import LicenseKind
 from aruuz.core.models import CharSpan
 
-from .conftest import AAH, AMBIGUOUS, KAUN, LOCAL, NEAR_MISS, RESTORED
+from .conftest import AAH, AMBIGUOUS, INSERTED, KAUN, LOCAL, NEAR_MISS, RAMAL_POEM, RESTORED, STRAY
 
 CSS = Path(web.__file__).parent / "static" / "css"
 SLUG = "ramal_musamman_makhbun_mahzuf"
@@ -328,4 +328,11 @@ def test_an_ambiguous_line_names_the_other_meters(client: TestClient) -> None:
     html = client.post("/", data={"text": AMBIGUOUS}).text
     assert "ایک سے زیادہ بحریں ممکن" in html
     assert f'href="/buhur/{SLUG}"' in html
+    assert re.findall(r"[A-Za-z]+", visible(html)) == []
+
+
+def test_a_poem_shows_where_its_lines_break(client: TestClient) -> None:
+    html = client.post("/", data={"text": "\n".join([*RAMAL_POEM, INSERTED, STRAY])}).text
+    assert "ان میں سے کسی ایک جگہ تبدیلی درکار ہے" in html
+    assert html.count("نظم کی بحر کے مقابل") == 2
     assert re.findall(r"[A-Za-z]+", visible(html)) == []

@@ -80,6 +80,7 @@ def _candidate(candidate: MeterCandidate, terms: Terms) -> dict[str, Any]:
         "word_weights": [list(w) for w in candidate.word_weights],
         "licenses": [asdict(used) for used in candidate.licenses],
         "divergences": [asdict(d) for d in candidate.divergences],
+        "breaks": [asdict(b) for b in candidate.breaks],
         "shikast_e_narawa": terms.split_word(candidate),
     }
 
@@ -104,6 +105,7 @@ def result_to_dict(result: ScanResult, terms: Terms) -> dict[str, Any]:
             for word, reading in zip(line.words, result.readings, strict=True)
         ],
         "candidates": [_candidate(c, terms) for c in result.candidates],
+        "departure": _candidate(result.departure, terms) if result.departure else None,
     }
 
 

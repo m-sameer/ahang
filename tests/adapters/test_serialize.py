@@ -7,7 +7,7 @@ import json
 from aruuz.adapters.bootstrap import Services
 from aruuz.adapters.serialize import meter_to_dict, result_to_dict
 
-from .conftest import AAH, AMBIGUOUS, NEAR_MISS
+from .conftest import AAH, AMBIGUOUS, INSERTED, NEAR_MISS, RAMAL_POEM, STRAY
 
 
 def test_a_match_carries_everything_the_engine_knows(services: Services) -> None:
@@ -53,3 +53,16 @@ def test_an_ambiguous_line_carries_its_rivals(services: Services) -> None:
     sure = result_to_dict(services.engine.scan(NEAR_MISS, services.config), services.terms)
     assert sure["ambiguous"] is False
     assert sure["rivals"] == []
+
+
+def test_breaks_and_departures_are_carried(services: Services) -> None:
+    poem = [*RAMAL_POEM, INSERTED, STRAY]
+    results = services.engine.scan_lines(poem, services.config)
+    *_, broken, stray = (result_to_dict(r, services.terms) for r in results)
+    json.dumps([broken, stray])
+    assert len(broken["candidates"][0]["breaks"]) > 1
+    assert set(broken["candidates"][0]["breaks"][0]) == {"first", "words"}
+    assert broken["departure"] is None
+    assert stray["matched"] is True
+    assert stray["departure"]["meter"]["slug"] == "ramal_musamman_mahzuf"
+    assert stray["departure"]["divergences"]

@@ -6,7 +6,14 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from aruuz.core import LicenseKind, Meter, MeterCategory, ScanResult
+from aruuz.core import (
+    LicenseKind,
+    Meter,
+    MeterCandidate,
+    MeterCategory,
+    NormalizedLine,
+    ScanResult,
+)
 
 from ..poems import PoemScan
 from ..serialize import Terms
@@ -27,6 +34,9 @@ class LineView:
     rivals: tuple[Meter, ...]  # they fit as well: the meter shown is a choice
     others: tuple[Meter, ...]
     nearest: tuple[Meter, ...]
+    breaks: tuple[str, ...]  # where one change would mend it, if there are several places
+    departure: Taqti | None  # in the poem's meter, if the line is in another
+    departs_from: Meter | None
     split: str  # the word that runs over the middle of the line, if any
 
 
@@ -51,6 +61,7 @@ def line_view(
     line, candidates, best = result.line, result.candidates, result.dominant
     first = candidates[0] if candidates else None
     split = terms.split_word(best) if best else None
+    gone = result.departure or (None if best else first)
     return LineView(
         number=number,
         pieces=pieces(line.raw, (*broken(line, first), *marks)),
@@ -64,7 +75,23 @@ def line_view(
         if best
         else (),
         nearest=() if best else tuple(c.meter for c in candidates),
+        breaks=_places(line, gone) if gone else (),
+        departure=taqti(line, result.departure, terms) if result.departure else None,
+        departs_from=result.departure.meter if result.departure else None,
         split=raw_word(line.raw, line.words[split]) if split is not None else "",
+    )
+
+
+def _places(line: NormalizedLine, near: MeterCandidate) -> tuple[str, ...]:
+    if len(near.breaks) < 2:
+        return ()  # it is marked in the taqti
+    words = [raw_word(line.raw, word) for word in line.words]
+    return tuple(
+        labels.break_at(
+            words[place.first : place.first + place.words],
+            words[place.first] if place.first < len(words) else None,
+        )
+        for place in near.breaks
     )
 
 

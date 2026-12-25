@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from aruuz.core import (
     KafiyaKind,
     LicenseKind,
@@ -127,3 +129,10 @@ def ghazal(poet: str, number: str) -> str:
 def share(part: float, whole: float) -> float:
     """Percentage, to one decimal."""
     return round(100 * part / whole, 1) if whole else 0.0
+
+
+def break_at(words: Sequence[str], following: str | None) -> str:
+    """A place where a line may break: at ``words``, or in a gap if there are none."""
+    if words:
+        return f"«{' '.join(words)}»"
+    return f"«{following}» سے پہلے" if following else "مصرعے کے آخر میں"

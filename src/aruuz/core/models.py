@@ -290,6 +290,18 @@ class Divergence:
     note: str = ""
 
 
+@dataclass(frozen=True)
+class Break:
+    """A place where one change would bring a line into a meter."""
+
+    first: int  # index of the first word; for a gap, of the word after it
+    words: int  # 0: a word is missing here; else how many neighbours are at fault
+
+    def __post_init__(self) -> None:
+        if self.first < 0 or self.words < 0:
+            raise ValueError(f"Invalid break: first {self.first}, words {self.words}")
+
+
 class LicenseKind(StrEnum):
     """Classical licenses (rukhṣat / zarurat-e-sheri) the engine may apply to a line."""
 
@@ -327,6 +339,10 @@ class MeterCandidate:
     ``word_weights[i]`` is the weights ``line.words[i]`` has in this
     candidate: only WEIGHT_SHORT and WEIGHT_LONG, and empty for a word whose
     syllables all went to a neighbour.  Joined, they are the whole line.
+
+    ``breaks`` are all the places, equally likely, where one change would mend the
+    line, in its order; ``divergences`` show the last.  Empty if the line fits, or
+    has more than one fault.  A gap at the end has ``first == len(line.words)``.
     """
 
     meter: Meter
@@ -338,6 +354,7 @@ class MeterCandidate:
     divergences: tuple[Divergence, ...] = ()
     licenses: tuple[LicenseUsed, ...] = ()
     word_weights: tuple[tuple[int, ...], ...] = ()
+    breaks: tuple[Break, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -355,6 +372,9 @@ class ScanResult:
     * ``rivals`` are the other classical meters the line fits as well as the
       dominant one: each fits at least as many lines of the poem, with other
       weights.  They need not be among the top-K ``candidates``.
+    * ``departure`` is where a line that has a ``dominant`` meter leaves its
+      poem's, if that is another.  A line without one is held against the poem's
+      meter in ``candidates[0]``.
     """
 
     line: NormalizedLine
@@ -362,6 +382,7 @@ class ScanResult:
     dominant: MeterCandidate | None
     candidates: tuple[MeterCandidate, ...]
     rivals: tuple[Meter, ...] = ()
+    departure: MeterCandidate | None = None
 
     @property
     def is_ambiguous(self) -> bool:

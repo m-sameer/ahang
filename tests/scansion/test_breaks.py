@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from aruuz.core import ScanResult, ScoringConfig
-from aruuz.scansion.breaks import Break, shortest_breaks
+from aruuz.scansion.breaks import Place, shortest_breaks
 from aruuz.scansion.compose import ScansionStack, build_stack
 from aruuz.scansion.licenses import Option
 
@@ -33,13 +33,13 @@ def words(*weights: tuple[int, ...]) -> list[list[Option]]:
 
 def test_a_missing_word_is_a_gap() -> None:
     line = words((2, 1), (2, 2), (1, 2))  # a long is missing before the last word
-    assert Break(0, 1, 2, 4, 5) in shortest_breaks(line, METER)
+    assert Place(0, 1, 2, 4, 5) in shortest_breaks(line, METER)
     assert all(place.words == 0 for place in shortest_breaks(line, METER))
 
 
 def test_a_word_too_many_is_one_word() -> None:
     line = words((2, 1), (2, 2), (1, 1), (2,), (1, 2))
-    assert shortest_breaks(line, METER) == [Break(1, 2, 2, 4, 4)]
+    assert shortest_breaks(line, METER) == [Place(1, 2, 2, 4, 4)]
 
 
 def test_two_words_swapped_are_one_break() -> None:
@@ -55,7 +55,7 @@ def test_a_line_with_two_faults_has_no_single_break() -> None:
 
 def test_only_a_draft_may_lack_its_whole_end() -> None:
     line = words((2, 1))
-    assert shortest_breaks(line, METER, drafting=True) == [Break(0, 5, 1, 2, 7)]
+    assert shortest_breaks(line, METER, drafting=True) == [Place(0, 5, 1, 2, 7)]
     assert all(place.words for place in shortest_breaks(line, METER))
 
 
@@ -89,3 +89,34 @@ def test_a_broken_line_is_held_against_its_poem(stack: ScansionStack) -> None:
                 slugs = [c.meter.slug for c in result.candidates]
                 assert len(slugs) == len(set(slugs)) <= CONFIG.top_k
                 assert [c.rank for c in result.candidates] == [*range(1, len(slugs) + 1)]
+
+
+INSERTED = "سینۂ شمشیر سے بہت باہر ہے دم شمشیر کا"
+
+
+def test_every_equal_place_is_listed(stack: ScansionStack) -> None:
+    result = stack.engine.scan_lines([*POEM[:3], INSERTED], CONFIG)[3]
+    near = result.candidates[0]
+    added = [w.surface for w in result.line.words].index("بہت")
+    assert added in {b.first for b in near.breaks if b.words == 1}
+    assert list(near.breaks) == sorted(near.breaks, key=lambda b: (b.first, b.words))
+    # The one the divergences show is the last of them.
+    assert {d.word_index for d in near.divergences} == {near.breaks[-1].first}
+
+
+def test_a_line_that_fits_has_no_breaks(stack: ScansionStack) -> None:
+    for result in stack.engine.scan_lines(POEM, CONFIG):
+        assert result.dominant is not None
+        assert result.dominant.breaks == ()
+        assert result.departure is None
+
+
+def test_a_line_in_another_meter_says_where_it_leaves_the_poem(stack: ScansionStack) -> None:
+    alone = stack.engine.scan("ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم نکلے", CONFIG)
+    assert alone.departure is None
+    result = stack.engine.scan_lines([*POEM, alone.line.raw], CONFIG)[4]
+    assert result.dominant is not None
+    assert result.dominant.meter.slug == "hazaj_musamman_salim"
+    assert result.departure is not None
+    assert result.departure.meter.slug == RAMAL
+    assert result.departure.divergences

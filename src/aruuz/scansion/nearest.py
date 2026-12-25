@@ -17,6 +17,7 @@ from aruuz.core import (
     WEIGHT_FLEX,
     WEIGHT_LONG,
     WEIGHT_SHORT,
+    Break,
     Divergence,
     DivergenceKind,
     LicenseUsed,
@@ -25,7 +26,7 @@ from aruuz.core import (
     ScoringConfig,
 )
 
-from .breaks import Break, Options, Weights, shortest_breaks
+from .breaks import Options, Place, Weights, shortest_breaks
 from .licenses import Option
 from .registry import Ending, MeterForm, TrieNode, YamlMeterRegistry, insert_form
 
@@ -198,12 +199,13 @@ class NearestMeters:
     ) -> MeterCandidate:
         """If one break accounts for all that is wrong, it is shown there; else by
         the cheapest alignment."""
-        place = self._break(options, form.slug, drafting) if distance else None
-        if place is None:
-            trace = _trace(options, sequence, config, drafting)
+        places = self._places(options, form.slug, drafting) if distance else []
+        if places:
+            # Of equals the last, so that all before it is in the meter.
+            place, sequence, form = max(places, key=lambda each: each[0].first)
+            trace = _trace_around(place, options, sequence, config, drafting)
         else:
-            found, sequence, form = place
-            trace = _trace_around(found, options, sequence, config, drafting)
+            trace = _trace(options, sequence, config, drafting)
         divergences, broken, word_weights = _describe(trace, form)
         meter = self._registry.by_slug(form.slug)
         matched = len(form.feet) - len(broken)
@@ -219,13 +221,16 @@ class NearestMeters:
             divergences=divergences,
             licenses=tuple(license_ for used in trace[1] for license_ in used),
             word_weights=word_weights,
+            breaks=tuple(
+                Break(first, words)
+                for first, words in sorted({(p.first, p.words) for p, _, _ in places})
+            ),
         )
 
-    def _break(
+    def _places(
         self, options: Options, slug: str, drafting: bool
-    ) -> tuple[Break, Weights, MeterForm] | None:
-        """The shortest break against any form of the meter.  Of equals the last, so
-        that all before it is in the meter."""
+    ) -> list[tuple[Place, Weights, MeterForm]]:
+        """The shortest breaks against any form of the meter."""
         ends_short = not drafting or _Lattice(options).ends_short
         found = [
             (place, sequence, ending.form)
@@ -233,9 +238,8 @@ class NearestMeters:
             if ends_short or not ending.overlong_final
             for place in shortest_breaks(options, sequence, drafting)
         ]
-        return min(
-            found, key=lambda each: (each[0].words, each[0].cost, -each[0].first), default=None
-        )
+        least = min(((p.words, p.cost) for p, _, _ in found), default=None)
+        return [each for each in found if (each[0].words, each[0].cost) == least]
 
 
 @dataclass(frozen=True)
@@ -297,7 +301,7 @@ def _trace(options: Options, sequence: Weights, config: ScoringConfig, late: boo
 
 
 def _trace_around(
-    place: Break, options: Options, sequence: Weights, config: ScoringConfig, late: bool
+    place: Place, options: Options, sequence: Weights, config: ScoringConfig, late: bool
 ) -> _Trace:
     """The alignment that leaves the meter only at ``place``."""
     last = place.first + place.words

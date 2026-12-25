@@ -10,7 +10,14 @@ from typing import Annotated, Any, NoReturn
 
 import typer
 
-from aruuz.core import Meter, MeterCandidate, ScanResult, weight_to_legacy_glyph
+from aruuz.core import (
+    Break,
+    Meter,
+    MeterCandidate,
+    NormalizedLine,
+    ScanResult,
+    weight_to_legacy_glyph,
+)
 
 from .bootstrap import Form, Review, Services, build_services, default_data_dir
 from .limits import InputError, poem_lines, require_words, single_line
@@ -66,6 +73,24 @@ def _show_feet(candidate: MeterCandidate, terms: Terms) -> None:
         typer.echo(f"    {_glyphs(weights):<6} {terms.rukn_names[name]}")
 
 
+def _show_faults(line: NormalizedLine, near: MeterCandidate) -> None:
+    for d in near.divergences:
+        word = line.words[d.word_index].surface if d.word_index >= 0 else "start of line"
+        typer.echo(f"    {word}: {d.note}")
+    if len(near.breaks) > 1:
+        places = "; ".join(_place(line, each) for each in near.breaks)
+        typer.echo(f"    one change would mend it, at any of: {places}")
+
+
+def _place(line: NormalizedLine, place: Break) -> str:
+    words = [w.surface for w in line.words]
+    if place.words:
+        return " ".join(words[place.first : place.first + place.words])
+    if place.first == len(words):
+        return "a word missing at the end"
+    return f"a word missing before {words[place.first]}"
+
+
 def _show(result: ScanResult, terms: Terms) -> None:
     line = result.line
     typer.echo(line.raw)
@@ -73,15 +98,16 @@ def _show(result: ScanResult, terms: Terms) -> None:
         typer.echo("  No meter fits this line.")
         for near in result.candidates:
             typer.echo(f"  near: {near.meter.name_urdu}  [{near.meter.slug}]")
-            for d in near.divergences:
-                word = line.words[d.word_index].surface if d.word_index >= 0 else "start of line"
-                typer.echo(f"    {word}: {d.note}")
+            _show_faults(line, near)
         return
     best = result.dominant
     typer.echo(f"  {best.meter.name_urdu}  [{best.meter.slug}]")
     if result.is_ambiguous:
         names = ", ".join(f"{m.name_urdu} [{m.slug}]" for m in result.rivals)
         typer.echo(f"  ambiguous: fits as well {names}")
+    if (gone := result.departure) is not None:
+        typer.echo(f"  leaves the poem's {gone.meter.name_urdu}  [{gone.meter.slug}]")
+        _show_faults(line, gone)
     _show_feet(best, terms)
     pairs = zip(line.words, best.word_weights, strict=True)
     typer.echo("  " + "  ".join(f"{word.surface} {_glyphs(w) or '.'}" for word, w in pairs))

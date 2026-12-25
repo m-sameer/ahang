@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 
 from aruuz.adapters.cli import app
 
-from .conftest import AAH, AMBIGUOUS, KAUN, NEAR_MISS
+from .conftest import AAH, AMBIGUOUS, INSERTED, KAUN, NEAR_MISS, RAMAL_POEM, STRAY
 
 SLUG = "ramal_musamman_makhbun_mahzuf"
 run = CliRunner()
@@ -66,3 +66,10 @@ def test_mistakes_get_a_message_not_a_traceback(tmp_path: Path) -> None:
 def test_scan_says_when_a_line_is_ambiguous() -> None:
     assert "ambiguous: fits as well" in run.invoke(app, ["scan", AMBIGUOUS]).output
     assert "ambiguous" not in run.invoke(app, ["scan", NEAR_MISS]).output
+
+
+def test_poem_says_where_lines_break() -> None:
+    text = "\n".join([*RAMAL_POEM, INSERTED, STRAY])
+    output = run.invoke(app, ["poem", "-"], input=text).output
+    assert "one change would mend it, at any of" in output
+    assert "leaves the poem's" in output
