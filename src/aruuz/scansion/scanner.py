@@ -74,7 +74,7 @@ class UrduWordScanner:
             tuple(w for part in choice for w in part)
             for choice in product(*((r.weights, *r.alternatives) for r in each))
         )
-        return _reading(index, tuple(whole), ReadingSource.COMPOUND_SPLIT)
+        return _reading(index, tuple(whole), ReadingSource.HALF_SPACE)
 
     def _allowed(
         self, index: int, word: str, readings: tuple[Weights, ...], source: ReadingSource
@@ -84,7 +84,10 @@ class UrduWordScanner:
             return _reading(index, readings, source)
         known = self._spellings(word) if self._spellings else ()
         on_record = source is ReadingSource.LEXICON
-        return _reading(index, constrain(word, readings, known, on_record), source)
+        allowed = constrain(word, readings, known, on_record)
+        if on_record and allowed[0] != readings[0]:
+            source = ReadingSource.MARKS
+        return _reading(index, allowed, source)
 
     def _read(self, index: int, surface: str, lexicon: Lexicon) -> WordReading:
         if self._article and (parts := self._article.readings(surface, lexicon)):
@@ -102,9 +105,10 @@ class UrduWordScanner:
             return _reading(index, feminine, ReadingSource.LEXICON)
         if spoken := _without_final_hamza(surface):
             return self._read(index, spoken, lexicon)
-        izafat = _hamza_izafat(surface, lexicon) or _bare_ye(strip_marks(surface), lexicon)
-        if izafat:
-            return self._allowed(index, surface, izafat, ReadingSource.HEURISTIC)
+        if izafat := _hamza_izafat(surface, lexicon):
+            return self._allowed(index, surface, izafat, ReadingSource.IZAFAT_FORM)
+        if modern := _bare_ye(strip_marks(surface), lexicon):
+            return self._allowed(index, surface, modern, ReadingSource.OLD_SPELLING)
         # The marks choose among the readings of the bare letters as well.
         both = (*spelling_readings(surface), *spelling_readings(strip_marks(surface)))
         spelled = tuple(dict.fromkeys(both))

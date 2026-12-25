@@ -78,6 +78,7 @@ the user's sign-off, a row below and the new checksum in
 | 2026-12-23 | `QafiyaFaultKind` docstring: iqwa is the vowel on a mutaharrik rawi; another vowel before the ridf or qaid is sinad. Description only; members and values unchanged. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-23 |
 | 2026-12-24 | The project is renamed ahang: first docstring line of `models.py` and `protocols.py`. Description only. | Mohammad Sameer — 2026-12-24 |
 | 2026-12-24 | `ScoringConfig.poem_regular_share` added (default 0.75): the share of a poem's lines a classical meter must fit to lead it over a free-count one. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-24 |
+| 2026-12-25 | `ReadingSource` + `OLD_SPELLING`, `IZAFAT_FORM`, `HALF_SPACE`, `MARKS`: why a word was read as it was. Existing values unchanged; no line scans differently. No legacy cross-reference affected. | Mohammad Sameer — 2026-12-25 |
 
 ## Terminology
 
@@ -133,8 +134,8 @@ Classical terminology is the source of truth:
    half-spaces as compound boundaries, marks that rule readings out. **Done, signed off
    2026-12-25.**
 3. Lexicon and word formation: the rulings in `docs/reviews/` (91 of 97 hold), old
-   spellings. **Done, signed off 2026-12-25.** Still open: a tag for each kind of
-   fallback (needs a change to the locked `ReadingSource`). Affix rules were measured
+   spellings. **Done, signed off 2026-12-25.** Each kind of fallback has its
+   own `ReadingSource`. Affix rules were measured
    and left out: the first guess for an unknown word is already right in 99% of cases.
 4. Costs and ranking: license penalties in `ScoringConfig`, a flag on ambiguous lines.
 5. Blame and traces: why a line breaks, and always against the poem's bahr.

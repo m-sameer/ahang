@@ -50,6 +50,8 @@ S: Final = WEIGHT_SHORT
 L: Final = WEIGHT_LONG
 X: Final = WEIGHT_FLEX
 
+_ON_RECORD: Final = frozenset({ReadingSource.LEXICON, ReadingSource.MARKS})
+_IN_PARTS: Final = frozenset({ReadingSource.COMPOUND_SPLIT, ReadingSource.HALF_SPACE})
 _WAW: Final = "و"
 _NOT_PERSIAN: Final = frozenset("ٹڈڑھں")
 _SHORTEST_WITH_IZAFAT: Final = 3
@@ -120,16 +122,16 @@ def word_options(
     ]
     if LicenseKind.NUN_E_GHUNNA in rules:
         for i, reading in enumerate(readings):
-            if reading.source is not ReadingSource.LEXICON:
+            if reading.source not in _ON_RECORD:
                 options[i] = _nasalized(words[i], i, options[i])
     al = rules.get(LicenseKind.AL_PREFIX_ABSORPTION)
     # The scanner marks a word with the article as made of two parts.
     has_article = [
-        r.source is ReadingSource.COMPOUND_SPLIT and w.surface.startswith(ARTICLE)
+        r.source in _IN_PARTS and w.surface.startswith(ARTICLE)
         for w, r in zip(words, readings, strict=True)
     ]
     in_lexicon = [
-        r.source is ReadingSource.LEXICON or article
+        r.source in _ON_RECORD or article
         for r, article in zip(readings, has_article, strict=True)
     ]
     if (ishba := rules.get(LicenseKind.ISHBA)) is not None:
@@ -313,7 +315,7 @@ def _with_unwritten_izafat(
     for i, (word, following) in enumerate(pairwise(words)):
         letters = strip_marks(word.surface)
         if (
-            readings[i].source is not ReadingSource.LEXICON
+            readings[i].source not in _ON_RECORD
             or word.surface[-1:] in DIACRITICS
             or len(letters) < _SHORTEST_WITH_IZAFAT
             or not _NOT_PERSIAN.isdisjoint(letters)

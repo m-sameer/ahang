@@ -134,6 +134,10 @@ class ReadingSource(StrEnum):
     HEURISTIC = "heuristic"
     COMPOUND_SPLIT = "compound_split"
     FUZZY = "fuzzy"
+    OLD_SPELLING = "old_spelling"  # through its modern spelling: صداے, صدائے
+    IZAFAT_FORM = "izafat_form"  # a lexicon word with ئے added: تمنائے
+    HALF_SPACE = "half_space"  # by the parts a written half-space cuts it into
+    MARKS = "marks"  # a lexicon word whose written marks overrule the lexicon
 
 
 @dataclass(frozen=True)

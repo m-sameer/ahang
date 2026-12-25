@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from aruuz.core import legacy_glyph_to_weight
+from aruuz.core import ReadingSource, legacy_glyph_to_weight
 from aruuz.scansion.compose import ScansionStack, build_stack
 from aruuz.scansion.normalizer import UrduNormalizer
 
@@ -78,3 +78,22 @@ def test_a_waw_after_a_jazm_is_spoken(stack: ScansionStack) -> None:
 
 def test_allah_after_an_unknown_word(stack: ScansionStack) -> None:
     assert set(readings(stack, "استغفراللہ")) >= {w("==-=="), w("==-==-")}
+
+
+@pytest.mark.parametrize(
+    ("word", "source"),
+    [
+        ("دل", ReadingSource.LEXICON),
+        ("صداے", ReadingSource.OLD_SPELLING),
+        ("تمنائے", ReadingSource.IZAFAT_FORM),
+        ("پری\u200cوش", ReadingSource.HALF_SPACE),
+        ("امّید", ReadingSource.MARKS),
+        ("مُرَکَّب", ReadingSource.LEXICON),  # its marks agree with the dictionary
+        ("ربّانی", ReadingSource.HEURISTIC),  # no dictionary reading to overrule
+    ],
+)
+def test_a_reading_says_where_it_comes_from(
+    stack: ScansionStack, word: str, source: ReadingSource
+) -> None:
+    (r,) = stack.scanner.read(UrduNormalizer().normalize(word), stack.lexicon)
+    assert r.source is source

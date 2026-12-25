@@ -136,7 +136,7 @@ def test_a_marked_ghunna_is_never_counted() -> None:
 def test_a_half_space_cuts_a_compound_even_with_a_short_half() -> None:
     lexicon = FakeLexicon(پری=((1, 0),), وش=((2,),))
     (r,) = read("پری\u200cوش", lexicon)
-    assert (r.weights, r.source) == ((1, 0, 2), ReadingSource.COMPOUND_SPLIT)
+    assert (r.weights, r.source) == ((1, 0, 2), ReadingSource.HALF_SPACE)
 
 
 def test_a_word_on_record_is_not_cut_by_its_half_space() -> None:
