@@ -252,6 +252,7 @@ More in [`data/README.md`](data/README.md).
 | [`corpus_diff.py`](scripts/corpus_diff.py) | every line a change reads differently |
 | [`robustness.py`](scripts/robustness.py), [`rulings.py`](scripts/rulings.py) | spoiled lines, and lines ruled on by hand |
 | [`fetch_corpus.py`](scripts/fetch_corpus.py), [`build_lexicon.py`](scripts/build_lexicon.py), [`build_qafiya_set.py`](scripts/build_qafiya_set.py) | get the poems; build the dictionary and the rhyme set |
+| [`server_deploy.sh`](scripts/server_deploy.sh) | puts a new version into service, on the server |
 | [`export_legacy_baseline.py`](scripts/export_legacy_baseline.py), [`export_legacy_qafiya.py`](scripts/export_legacy_qafiya.py) | record what the earlier engine says |
 
 ### Tests

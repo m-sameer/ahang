@@ -190,6 +190,9 @@ the test's name. Where the prosody is unclear, mark it `question` and ask.
 engine reads goes into `force-include` in `pyproject.toml`. Addresses outside the site
 stand only in `web/links.py`. Publishing is in `docs/DEPLOY.md`.
 
+A push to `main` deploys the site (`.github/workflows/deploy.yml`), so push there only
+what the user agreed to put live.
+
 ## Tooling gates (every milestone must pass)
 
 ```sh

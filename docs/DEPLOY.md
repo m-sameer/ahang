@@ -26,39 +26,43 @@ are refused. `ARUUZ_DATA_DIR` points at `current/data`.
 
 ## Updating
 
-`SERVER` is the SSH name of the server. Run the gates first, and push `main`.
+A push to `main` deploys. `.github/workflows/deploy.yml` runs every check, uploads the
+files and starts the new version; a push that changes only documents is left out. To
+deploy by hand: `gh workflow run deploy.yml`. Runs are listed on GitHub under Actions,
+and the version in service under Deployments.
 
-1. If `previous` is still there from the last update, remove it.
-2. Upload the new version beside the running one, with the poems, which are not
-   in git:
+The server's side is `scripts/server_deploy.sh`, installed there as `~/bin/ahang-deploy`:
 
-   ```sh
-   git archive main AGENTS.md LICENSE README.md pyproject.toml uv.lock data docs src tests/golden \
-     | ssh SERVER 'cd ~/apps/ahang && mkdir next && tar -xf - -C next && cp -R current/data/corpus next/data/'
-   ```
+1. It unpacks the new version as `next`, with the poems, which are not in git, and its own
+   copy of the packages, brought up to date if `uv.lock` changed.
+2. It tries `next`: if a line does not scan or the site does not build, nothing changes.
+3. It switches, keeping the version before as `previous`, and waits for both services to
+   answer. If they do not, the version before comes back, and the new one is kept as
+   `failed`.
 
-3. Try it there before switching:
+The script does not update itself. After a change to it:
 
-   ```sh
-   ssh SERVER 'cd ~/apps/ahang/next && echo "کون جیتا ہے تری زلف کے سر ہونے تک" \
-     | PYTHONPATH=src ARUUZ_DATA_DIR=data ../current/.venv/bin/python \
-       -c "from aruuz.adapters.cli import main; main()" poem -'
-   ```
+```sh
+ssh SERVER 'cat > ~/bin/ahang-deploy.new && chmod 700 ~/bin/ahang-deploy.new && mv ~/bin/ahang-deploy.new ~/bin/ahang-deploy' < scripts/server_deploy.sh
+```
 
-4. If `uv.lock` changed, the `.venv` needs the new packages as well: after the
-   switch, `uv sync --frozen --no-dev --extra mcp` in `current`, then restart both.
-5. Switch. The `.venv` moves along, since its paths name `current`:
+GitHub signs in with a key of its own, which `~/.ssh/authorized_keys` on the server allows
+to run that script and nothing else. The key, the address and the host keys are secrets of
+the GitHub environment `production`, which only `main` may use. The code that is deployed
+does run on the account, so whoever can push to `main` can act there. To shut GitHub out,
+delete the line with `ahang-deploy` from `authorized_keys`.
 
-   ```sh
-   ssh SERVER 'cd ~/apps/ahang && systemctl --user stop ahang ahang-mcp && mv current previous \
-     && mv next current && mv previous/.venv current/.venv && systemctl --user start ahang ahang-mcp'
-   ```
+From this computer, without GitHub:
 
-6. Open the site. The analysis pages need a few minutes to work out their figures
-   after every start.
+```sh
+git archive main AGENTS.md LICENSE README.md pyproject.toml uv.lock data docs src tests/golden \
+  | ssh SERVER bin/ahang-deploy
+```
 
-To go back, stop both services, move `.venv` back to `previous`, swap the two
-folders and start them again.
+The analysis pages need a few minutes to work out their figures after every start.
+
+To go back by hand, stop both services, rename `current` to `failed` and `previous` to
+`current`, and start them again. Then revert on `main`, or the next push brings it back.
 
 # Publishing the package
 
@@ -71,7 +75,7 @@ https://pypi.org/manage/account/publishing/ add a GitHub publisher with project 
 owner `m-sameer`, repository `ahang`, workflow `publish-pypi.yml`, environment `pypi`. Then:
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag -m "ahang 0.2.0" v0.2.0 && git push origin v0.2.0
 ```
 
 **MCP Registry.** After a change of `server.json`: `gh workflow run publish-mcp.yml`.

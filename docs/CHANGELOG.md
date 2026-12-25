@@ -10,6 +10,9 @@ behind each commit are in its message.
   MCP server are extras, `ahang[web]` and `ahang[mcp]`.
 * The license is GPL-3.0, as the dictionary comes from Aruuz Nigar.
 * `server.json` describes the public MCP server for the MCP Registry.
+* It is on PyPI: `pip install ahang`.
+* A push to `main` runs every check and deploys the site, and a version that does not
+  work is taken back at once.
 * The site has a colophon (ترقیمہ, `/tarqeema`), and a footer with links to its pages, the
   source on GitHub, and the works it rests on.
 * The README is new, with an index of the whole project.
