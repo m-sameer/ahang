@@ -12,15 +12,19 @@ HE: Final = "ہ"
 DO_CHASHMI_HE: Final = "ھ"
 PESH: Final = "\u064f"
 HAMZA_ABOVE: Final = "\u0654"
+LAM: Final = "ل"
+KHARI_ZABAR: Final = "\u0670"  # a long aa
+KHARI_ZER: Final = "\u0656"  # a long ii with no letter of its own (بِہٖ)
+ULTA_PESH: Final = "\u0657"  # a long uu with no letter of its own (لَہٗ)
 GHUNNA_MARK: Final = "\u0658"  # on a noon that only nasalizes: ن٘
 
 SHORT_VOWEL_MARKS: Final = frozenset({ZER, ZABAR, PESH})
 IZAFAT_MARKS: Final = frozenset({ZER, HAMZA_ABOVE, "\u06c2"})
 
-# shadd, zer, jazm, khari zer, noon ghunna mark, khari zabar, do zabar,
-# do zer, zabar, pesh, hamza above
+# shadd, zer, jazm, khari zer, ulta pesh, noon ghunna mark, khari zabar, do zabar,
+# do pesh, do zer, zabar, pesh, hamza above
 DIACRITICS: Final = frozenset(
-    "\u0651\u0650\u0652\u0656\u0658\u0670\u064b\u064d\u064e\u064f\u0654"
+    "\u0651\u0650\u0652\u0656\u0657\u0658\u0670\u064b\u064c\u064d\u064e\u064f\u0654"
 )
 
 ALIF: Final = "ا"

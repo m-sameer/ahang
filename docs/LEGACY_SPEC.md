@@ -641,6 +641,14 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   stands for ں. Scansion always kept them apart (جان `=-`, جاں `=`); the qafiya
   engine took them for one sound and now reports ikfa (گمان / نہاں). None of the
   510 ghazals of the qafiya set rhymes one with the other.
+* **C-38** — written marks. Legacy looks a word up without its marks and lets the
+  dictionary decide. In v2 the marks rule readings out (user ruling 2026-12-25): a
+  tashdid, a jazm or a ghunna mark (`ن٘`) wins outright; a short vowel puts its reading
+  first and keeps the dictionary's behind it. A tashdid one letter off (میّسر) is read
+  as the dictionary has it, but only for a word the dictionary knows.
+* **C-39** — one letter, one code point: arabic ي ى ك ه ة, decomposed letters,
+  presentation forms and tatweel are brought to one form, with their raw spans. A
+  half-space inside an unknown word is where the compound is cut (پری‌وش).
 
 ## 14. Golden seed (12 canonical couplets)
 

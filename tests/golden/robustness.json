@@ -80,24 +80,24 @@
   },
   "spelling": {
     "arabic yeh": {
-      "ok": 758,
+      "ok": 1374,
       "total": 1374,
-      "pct": 55.2
+      "pct": 100.0
     },
     "arabic kaf": {
-      "ok": 998,
+      "ok": 1193,
       "total": 1193,
-      "pct": 83.7
+      "pct": 100.0
     },
     "arabic heh": {
-      "ok": 848,
+      "ok": 1352,
       "total": 1352,
-      "pct": 62.7
+      "pct": 100.0
     },
     "decomposed": {
-      "ok": 546,
+      "ok": 639,
       "total": 639,
-      "pct": 85.4
+      "pct": 100.0
     }
   },
   "ambiguity": {

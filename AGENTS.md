@@ -128,9 +128,10 @@ Classical terminology is the source of truth:
 
 ## Robustness roadmap (approved by the user, 2026-12-25)
 
-1. Measurement: rulings, broken lines, spellings, corpus diff. **Done, waits for sign-off.**
+1. Measurement: rulings, broken lines, spellings, corpus diff. **Done, committed 2026-12-25.**
 2. Normalization, and written marks as constraints: one codepoint for each letter,
-   half-spaces as compound boundaries, marks that rule readings out.
+   half-spaces as compound boundaries, marks that rule readings out. **Done, signed off
+   2026-12-25.**
 3. Lexicon and word formation: the rulings in `docs/reviews/`, declared affixes, a tag
    for each kind of fallback.
 4. Costs and ranking: license penalties in `ScoringConfig`, a flag on ambiguous lines.

@@ -109,12 +109,7 @@ def test_no_more_broken_lines_pass_than_on_record(
 
 @pytest.mark.parametrize(
     "name",
-    [
-        pytest.param("arabic yeh", marks=pytest.mark.xfail(strict=True, reason="phase 2")),
-        pytest.param("arabic kaf", marks=pytest.mark.xfail(strict=True, reason="phase 2")),
-        pytest.param("arabic heh", marks=pytest.mark.xfail(strict=True, reason="phase 2")),
-        pytest.param("decomposed", marks=pytest.mark.xfail(strict=True, reason="phase 2")),
-    ],
+    ["arabic yeh", "arabic kaf", "arabic heh", "decomposed"],
 )
 def test_another_spelling_has_the_same_readings(services: Services, name: str) -> None:
     text = "کوئی آئینہ یہ مئے کہن"

@@ -23,10 +23,12 @@ from .letters import (
     GHUNNA_MARK,
     HE,
     JAZM,
+    KHARI_ZER,
     NOON,
     PESH,
     SHADD,
     SHORT_VOWEL_MARKS,
+    ULTA_PESH,
     VOWELS_AND_HE,
     ZABAR,
     ZER,
@@ -38,6 +40,7 @@ L: Final = WEIGHT_LONG
 X: Final = WEIGHT_FLEX
 
 _HAMZA: Final = "ء"
+_VOICING: Final = SHORT_VOWEL_MARKS | {SHADD, KHARI_ZER, ULTA_PESH}  # only on a consonant
 _GLIDES: Final = frozenset("ویے")
 _LONG_VOWELS: Final = frozenset("اویے")
 _SUN_LETTERS: Final = "تثدذرزسشصضطظن"  # lam apart: it doubles itself (اللہ)
@@ -50,7 +53,7 @@ _NO_MARKS: Final[frozenset[str]] = frozenset()
 _AFTER_GHUNNA: Final = frozenset("وکگسبپجچدڈتٹ")
 
 
-class _Kind(Enum):
+class Kind(Enum):
     CONSONANT = 0
     VOWEL = 1
     SILENT_HE = 2
@@ -86,10 +89,10 @@ _CUTS: Final[dict[_Place, dict[int, tuple[Weights, ...]]]] = {
 
 
 @dataclass(frozen=True)
-class _Sound:
+class Sound:
     letter: str
     marks: frozenset[str]
-    kind: _Kind
+    kind: Kind
 
     @property
     def short_vowel(self) -> bool:
@@ -105,7 +108,7 @@ def spelling_readings(word: str) -> tuple[Weights, ...]:
     """
     letters = _counted(word)
     nasal = [x for i, x in enumerate(letters) if not _is_nasal(letters, i)]
-    return tuple(dict.fromkeys(w for ls in (nasal, letters) for w in _readings(_sounds(ls)) if w))
+    return tuple(dict.fromkeys(w for ls in (nasal, letters) for w in _readings(sounds_of(ls)) if w))
 
 
 def medial_ghunna(word: str) -> tuple[Weights, int] | None:
@@ -123,7 +126,7 @@ def medial_ghunna(word: str) -> tuple[Weights, int] | None:
         return None
     if letters[2][0] == "و" and not any(x in _LONG_VOWELS for x, _ in letters[3:5]):
         return None  # the waw is a vowel itself (ہنوز)
-    readings = _readings(_sounds([letters[0], *letters[2:]]))
+    readings = _readings(sounds_of([letters[0], *letters[2:]]))
     return (readings[0], word.index(NOON, 1)) if readings[0] else None
 
 
@@ -145,12 +148,12 @@ def marked_weights(word: str) -> Weights:
     """Weights of a word whose short vowels are all written."""
     word = _as_said(word)
     weights: list[int] = []
-    cluster: list[_Sound] = []
+    cluster: list[Sound] = []
     after_vowel = False
     letters = _counted(word)
-    sounds = _sounds([x for i, x in enumerate(letters) if not _is_nasal(letters, i)])
+    sounds = sounds_of([x for i, x in enumerate(letters) if not _is_nasal(letters, i)])
     for i, sound in enumerate(sounds):
-        if sound.kind is _Kind.CONSONANT:
+        if sound.kind is Kind.CONSONANT:
             cluster.append(sound)
             continue
         weights += _cut_by_marks(cluster[:-1], after_vowel)
@@ -172,7 +175,7 @@ def _close(weights: list[int]) -> None:
         weights[-1] = L
 
 
-def _cut_by_marks(cluster: Sequence[_Sound], after_vowel: bool) -> Weights:
+def _cut_by_marks(cluster: Sequence[Sound], after_vowel: bool) -> Weights:
     weights: list[int] = []
     is_open = False  # the last syllable is a consonant and a short vowel
     for sound in cluster:
@@ -197,7 +200,8 @@ def _is_nasal(letters: Sequence[Letter], i: int) -> bool:
     return after_long_vowel and after not in VOWELS_AND_HE
 
 
-def _sounds(letters: Sequence[Letter]) -> list[_Sound]:
+def sounds_of(letters: Sequence[Letter]) -> list[Sound]:
+    """What each letter stands for by its place."""
     spelled: list[Letter] = []
     for letter, marks in letters:
         if letter == ALIF_MADD:
@@ -210,46 +214,48 @@ def _sounds(letters: Sequence[Letter]) -> list[_Sound]:
         del spelled[1]  # waw-e-ma'dula
 
     # From the end, because a glide is a consonant when a vowel follows it.
-    sounds: list[_Sound] = []
+    sounds: list[Sound] = []
     for i in range(len(spelled) - 1, -1, -1):
         letter, marks = spelled[i]
         following = sounds[-1].kind if sounds else None
         kind = _kind(spelled, i, following)
-        sounds.append(_Sound(letter, marks, kind))
+        sounds.append(Sound(letter, marks, kind))
     sounds.reverse()
     # Of two vowels in a row the second starts a syllable of its own.
     for i in range(1, len(sounds)):
         now, before = sounds[i], sounds[i - 1]
-        if before.kind is _Kind.VOWEL and (
-            now.kind is _Kind.SILENT_HE or (now.kind is _Kind.VOWEL and now.letter != ALIF)
+        if before.kind is Kind.VOWEL and (
+            now.kind is Kind.SILENT_HE or (now.kind is Kind.VOWEL and now.letter != ALIF)
         ):
-            sounds[i] = _Sound(now.letter, now.marks, _Kind.CONSONANT)
+            sounds[i] = Sound(now.letter, now.marks, Kind.CONSONANT)
     return sounds
 
 
-def _kind(spelled: Sequence[Letter], i: int, following: _Kind | None) -> _Kind:
+def _kind(spelled: Sequence[Letter], i: int, following: Kind | None) -> Kind:
     letter, marks = spelled[i]
-    voiced = not SHORT_VOWEL_MARKS.isdisjoint(marks) or SHADD in marks
+    voiced = not _VOICING.isdisjoint(marks)
     if i == 0 or voiced:
-        return _Kind.CONSONANT
+        return Kind.CONSONANT
     before, before_marks = spelled[i - 1]
     if letter == ALIF:
-        return _Kind.CONSONANT if before == ALIF else _Kind.VOWEL
+        # after zer or pesh it opens a syllable: بِاذن is bi-izn
+        opens = before == ALIF or not before_marks.isdisjoint({ZER, PESH})
+        return Kind.CONSONANT if opens else Kind.VOWEL
     if letter in _GLIDES:
-        opens = following in (_Kind.VOWEL, _Kind.SILENT_HE)
-        return _Kind.CONSONANT if opens else _Kind.VOWEL
+        opens = following in (Kind.VOWEL, Kind.SILENT_HE)
+        return Kind.CONSONANT if opens else Kind.VOWEL
     vowel_before = before_marks & SHORT_VOWEL_MARKS
     if letter == HE and i == len(spelled) - 1 and (not vowel_before or ZABAR in vowel_before):
-        return _Kind.SILENT_HE
-    return _Kind.CONSONANT
+        return Kind.SILENT_HE
+    return Kind.CONSONANT
 
 
-def _readings(sounds: Sequence[_Sound]) -> list[Weights]:
+def _readings(sounds: Sequence[Sound]) -> list[Weights]:
     """The usual cut of every cluster, then each other cut of a single one."""
     slots: list[tuple[Weights, ...]] = []
     size, place = 0, _Place.FIRST
     for i, sound in enumerate(sounds):
-        if sound.kind is _Kind.CONSONANT:
+        if sound.kind is Kind.CONSONANT:
             size += 1
             continue
         final = i == len(sounds) - 1
@@ -279,11 +285,11 @@ def _cuts(place: _Place, size: int) -> tuple[Weights, ...]:
     return tuple((L, *rest) for rest in _cuts(place, size - 2))
 
 
-def _is_verb_ending(ending: Sequence[_Sound]) -> bool:
+def _is_verb_ending(ending: Sequence[Sound]) -> bool:
     """تا، تے، تی، نا، نے، نی after a stem such as سمجھ, which is -=."""
-    return ending[0].letter in "تن" and ending[1].kind is _Kind.VOWEL
+    return ending[0].letter in "تن" and ending[1].kind is Kind.VOWEL
 
 
-def _ends_in_iyyat(sounds: Sequence[_Sound], i: int) -> bool:
+def _ends_in_iyyat(sounds: Sequence[Sound], i: int) -> bool:
     """The abstract ending of اصلیت: its ye is doubled."""
     return i == len(sounds) - 2 and i > 2 and sounds[i].letter == "ی" and sounds[-1].letter == "ت"

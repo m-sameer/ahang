@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Any
 
 import pytest
@@ -138,3 +139,39 @@ def test_tokens_match_the_legacy_engine_over_the_corpus(baseline: list[dict[str,
         equal += ours == legacy
     assert compared > 16_000
     assert equal / compared > 0.97
+
+
+# --- one form for each letter ------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("raw", "surface"),
+    [
+        ("يہ", "یہ"),  # arabic yeh
+        ("موسى", "موسی"),  # alif maqsura
+        ("كون", "کون"),  # arabic kaf
+        ("وه", "وہ"),  # arabic heh
+        ("وە", "وہ"),  # ae
+        ("كعبة", "کعبۃ"),  # teh marbuta
+        ("جلوۂ", "جلوہ\u0654"),
+        ("جلوه\u0654", "جلوہ\u0654"),
+        ("مۓ", "مے\u0654"),
+        ("رشتہ\u0674", "رشتہ\u0654"),  # high hamza typed for the izafat
+        ("قسـمت", "قسمت"),  # tatweel
+        ("\u200fدل\u200e", "دل"),  # direction marks
+        ("ﺩﻝ", "دل"),  # presentation forms
+        ("\u064eبرے", "برے"),  # a mark with no letter to stand on
+    ],
+)
+def test_letters_have_one_form(raw: str, surface: str) -> None:
+    line = N.normalize(f"وہ {raw} تھا")
+    assert [w.surface for w in line.words] == ["وہ", surface, "تھا"]
+
+
+@pytest.mark.parametrize("word", ["آئینہ", "کوئی", "جاؤ", "شوخیٔ", "تأمل", "بندۂ", "گئے", "آؤں"])
+def test_a_decomposed_word_is_the_same_word(word: str) -> None:
+    whole = N.normalize(f"وہ {word} تھا")
+    apart = N.normalize(f"وہ {unicodedata.normalize('NFD', word)} تھا")
+    assert [w.surface for w in apart.words] == [w.surface for w in whole.words]
+    # and its span still covers every raw character of it
+    assert slices(apart)[1] == unicodedata.normalize("NFD", word)

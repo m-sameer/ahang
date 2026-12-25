@@ -23,7 +23,6 @@ from aruuz.scansion.letters import (
     ZER,
 )
 
-KHARI_ZABAR: Final = "\u0670"
 # with the ye or waw that only carries it: لیلیٰ, or لیلٰی as dictionaries write it
 _KHARI: Final = re.compile("[یوے]\u0670|\u0670[یو]$|\u0670")
 _GLIDES: Final = frozenset("ویؤ")

@@ -47,9 +47,12 @@ def parse_letters(text: str) -> tuple[Letter, ...]:
     letters: list[Letter] = []
     for char in strip_weightless(text):
         if char in DIACRITICS:
+            # An alif carries neither: in سیاّر, لاَ they belong to the letter before.
+            on_alif = len(letters) > 1 and letters[-1][0] == ALIF
+            at = -2 if on_alif and char in (SHADD, ZABAR) else -1
             if letters:
-                base, marks = letters[-1]
-                letters[-1] = (base, marks | {char})
+                base, marks = letters[at]
+                letters[at] = (base, marks | {char})
         elif char.isalpha():
             letters.append((char, frozenset()))
     return tuple(letters)

@@ -19,11 +19,17 @@ from aruuz.core import (
     QafiyaNoteKind,
     QafiyaWord,
 )
-from aruuz.scansion.letters import IZAFAT_MARKS, SHORT_VOWEL_MARKS, final_marks, strip_marks
+from aruuz.scansion.letters import (
+    IZAFAT_MARKS,
+    KHARI_ZABAR,
+    SHORT_VOWEL_MARKS,
+    final_marks,
+    strip_marks,
+)
 from aruuz.scansion.spelling import marked_weights, spelling_readings
 
 from .data import QafiyaData
-from .profile import KHARI_ZABAR, Before, Profile, Unit, is_long_vowel, profiles, units_of
+from .profile import Before, Profile, Unit, is_long_vowel, profiles, units_of
 from .radif import Ending, Word, find_radifs, split_ending, words_of
 from .scheme import Form, rhyming_groups
 

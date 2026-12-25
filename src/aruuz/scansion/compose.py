@@ -32,7 +32,7 @@ def build_stack(data_dir: Path) -> ScansionStack:
     lexicon = SqliteLexicon(data_dir / "aruuz_nigar.db")
     rules = load_license_rules(data_dir)
     article = rules.get(LicenseKind.AL_PREFIX_ABSORPTION)
-    scanner = UrduWordScanner(article.article if article else None)
+    scanner = UrduWordScanner(article.article if article else None, lexicon.spellings)
     matcher = TrieMeterMatcher(
         registry, rules, load_rare_readings(data_dir / "rare_readings.yaml")
     )

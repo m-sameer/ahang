@@ -131,3 +131,21 @@ def test_a_known_word_keeps_exactly_its_readings() -> None:
 def test_a_marked_ghunna_is_never_counted() -> None:
     (r,) = read("گَن٘وار", FakeLexicon())
     assert (r.weights, r.alternatives) == ((1, 2, 1), ())
+
+
+def test_a_half_space_cuts_a_compound_even_with_a_short_half() -> None:
+    lexicon = FakeLexicon(پری=((1, 0),), وش=((2,),))
+    (r,) = read("پری\u200cوش", lexicon)
+    assert (r.weights, r.source) == ((1, 0, 2), ReadingSource.COMPOUND_SPLIT)
+
+
+def test_a_word_on_record_is_not_cut_by_its_half_space() -> None:
+    lexicon = FakeLexicon(میخانہ=((2, 2, 0),), می=((0,),), خانہ=((2, 0),))
+    (r,) = read("می\u200cخانہ", lexicon)
+    assert (r.weights, r.source) == ((2, 2, 0), ReadingSource.LEXICON)
+
+
+@pytest.mark.parametrize("text", ["\u200cمیں", "میں\u200c"])
+def test_a_half_space_at_the_edge_of_a_word_is_nothing(text: str) -> None:
+    lexicon = FakeLexicon(میں=((0,),))
+    assert read(text, lexicon) == read("میں", lexicon)
