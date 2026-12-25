@@ -18,6 +18,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from dataclasses import replace
 from itertools import product
+from math import prod
 from typing import Final
 
 from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT
@@ -34,6 +35,7 @@ from .letters import (
     SHORT_VOWEL_MARKS,
     ULTA_PESH,
     ZER,
+    with_plain_alif,
 )
 from .spelling import Kind, Sound, sounds_of, spelling_readings
 from .syllables import Letter, Weights, parse_letters
@@ -47,6 +49,9 @@ _TELLING: Final = SHORT_VOWEL_MARKS | _BINDING
 _VOWEL_LETTERS: Final = frozenset("اآیے")
 _OWN_VOWEL: Final = {"و": frozenset({PESH}), "ی": frozenset({ZER})}
 _MOST_GLIDES: Final = 4
+# No word on record or in the corpus has more than 18.  Their number doubles with every
+# few letters, so a longer string is not read by its marks.
+MOST_READINGS: Final = 64
 _LONGEST_CLUSTER: Final = 6  # beyond it the marks are not worth unravelling
 
 
@@ -70,12 +75,14 @@ def constrain(
     letters = _inner(word)
     if not any(marks & _TELLING for _, marks in letters):
         return readings
+    written = [c for c, _ in letters]
+    plain = [with_plain_alif(c) for c in written]
     agreeing: list[Weights] = []
     doubtful: list[Weights] = []  # only a short vowel speaks against these
     clashes: list[frozenset[str]] = []
     for spelling in spellings:
         known = _inner(spelling)
-        if [c for c, _ in known] != [c for c, _ in letters]:
+        if [c for c, _ in known] not in (written, plain):
             continue
         clash = _clash(letters, known)
         clashes.append(clash)
@@ -188,9 +195,7 @@ def _as_consonants(sounds: Sequence[Sound]) -> Iterator[Sequence[Sound]]:
     ][:_MOST_GLIDES]
     for chosen in product((False, True), repeat=len(either)):
         turned = {i for i, yes in zip(either, chosen, strict=True) if yes}
-        yield [
-            replace(s, kind=Kind.CONSONANT) if i in turned else s for i, s in enumerate(sounds)
-        ]
+        yield [replace(s, kind=Kind.CONSONANT) if i in turned else s for i, s in enumerate(sounds)]
 
 
 def _may_be_nasal(letters: Sequence[Letter], i: int) -> bool:
@@ -215,6 +220,8 @@ def _whole(sounds: Sequence[Sound]) -> Iterator[Weights]:
         parts.append(((WEIGHT_FLEX if i == len(sounds) - 1 else L,),))
         cluster, after_vowel = [], True
     parts.append(_cuts(cluster, after_vowel, False, True))
+    if prod(map(len, parts)) > MOST_READINGS:
+        return iter(())
     readings: list[Weights] = [()]
     for part in parts:
         readings = [(*head, *tail) for head in readings for tail in part]

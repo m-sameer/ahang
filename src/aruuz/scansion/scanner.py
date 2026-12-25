@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from itertools import product
+from collections.abc import Callable, Iterable, Sequence
+from itertools import chain, product
+from math import prod
 from typing import Final
 
 from aruuz.core import (
@@ -18,7 +19,7 @@ from aruuz.core import (
 
 from .article import ArticleRules, head_readings
 from .letters import ALIF, KHARI_ZABAR, strip_marks
-from .marks import constrain, has_telling_marks
+from .marks import MOST_READINGS, constrain, has_telling_marks
 from .normalizer import surface_of
 from .spelling import medial_ghunna, spelling_readings
 from .syllables import Weights, parse_letters
@@ -72,7 +73,7 @@ class UrduWordScanner:
         each = [self._read(index, part, lexicon) for part in parts]
         whole = dict.fromkeys(
             tuple(w for part in choice for w in part)
-            for choice in product(*((r.weights, *r.alternatives) for r in each))
+            for choice in _combined([(r.weights, *r.alternatives) for r in each])
         )
         return _reading(index, tuple(whole), ReadingSource.HALF_SPACE)
 
@@ -126,6 +127,18 @@ class UrduWordScanner:
         # Digits and Latin carry no Urdu weight; one flexible syllable keeps
         # the word visible without deciding anything about it.
         return _reading(index, ((WEIGHT_FLEX,),), ReadingSource.HEURISTIC)
+
+
+def _combined(parts: Sequence[tuple[Weights, ...]]) -> Iterable[Sequence[Weights]]:
+    """One reading of each part, in every way; of a word of very many parts, the usual
+    ones, and then each other reading of a single part."""
+    if prod(map(len, parts)) <= MOST_READINGS:
+        return product(*parts)
+    usual = [part[0] for part in parts]
+    others = (
+        [*usual[:i], other, *usual[i + 1 :]] for i, part in enumerate(parts) for other in part[1:]
+    )
+    return chain([usual], others)
 
 
 def _reading(index: int, readings: tuple[Weights, ...], source: ReadingSource) -> WordReading:

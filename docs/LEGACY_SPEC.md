@@ -664,6 +664,8 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   is blamed syllable by syllable, as before. No line gains or loses a meter by this.
   All equally short places are in `MeterCandidate.breaks`; a line that fits a meter
   other than its poem's has its break from the poem's in `ScanResult.departure`.
+* **C-43** — a word with أ that is not on record is looked up with a plain alif (تأثیر
+  as تاثیر), however the hamza was typed (2026-12-25).
 
 ## 14. Golden seed (12 canonical couplets)
 

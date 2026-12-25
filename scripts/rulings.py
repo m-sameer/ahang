@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import Any
 
 from aruuz.adapters.bootstrap import Services
-from aruuz.core import WEIGHT_FLEX, legacy_glyph_to_weight
+from aruuz.core import legacy_glyph_to_weight
+from aruuz.scansion.marks import fits
 
 
 @dataclass(frozen=True)
@@ -43,10 +44,7 @@ def load_rulings(path: Path) -> tuple[Ruling, ...]:
 
 
 def _agrees(weights: Sequence[int], code: str) -> bool:
-    ruled = [legacy_glyph_to_weight(glyph) for glyph in code]
-    return len(ruled) == len(weights) and all(
-        a == b or WEIGHT_FLEX in (a, b) for a, b in zip(ruled, weights, strict=True)
-    )
+    return fits(tuple(map(legacy_glyph_to_weight, code)), tuple(weights))
 
 
 def is_held(services: Services, ruling: Ruling) -> bool:

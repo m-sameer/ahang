@@ -18,7 +18,7 @@ from typing import Final
 from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT, LexiconEntry, legacy_glyph_to_weight
 
 from .corrections import Status, load_corrections
-from .letters import ALIF, ALIF_MADD, strip_marks, strip_weightless
+from .letters import ALIF, ALIF_MADD, strip_marks, strip_weightless, with_plain_alif
 from .spelling import has_silent_lam, marked_weights
 from .syllables import Weights, parse_letters, weigh_dictionary_word
 
@@ -65,8 +65,12 @@ class SqliteLexicon:
         self._patterns = tuple(p for (p,) in patterns)
 
     def lookup(self, surface: str) -> LexiconEntry | None:
-        found = self._fetch("w.surface = ?", (strip_marks(surface),))
-        return next(found, None)
+        bare = strip_marks(surface)
+        # As written first: a few words are on record with أ.
+        for form in dict.fromkeys((bare, with_plain_alif(bare))):
+            if (entry := next(self._fetch("w.surface = ?", (form,)), None)) is not None:
+                return entry
+        return None
 
     def query_by_weights(self, weights: Sequence[int]) -> tuple[LexiconEntry, ...]:
         wanted = [p for p in self._patterns if _compatible(_decode(p), weights)]
@@ -80,9 +84,13 @@ class SqliteLexicon:
             "SELECT s.muarrab FROM spellings s JOIN words w ON w.id = s.word_id"
             " WHERE w.surface = ? ORDER BY s.rank"
         )
-        with self._lock:
-            rows = self._db.execute(query, (strip_marks(surface),)).fetchall()
-        return tuple(marked for (marked,) in rows)
+        bare = strip_marks(surface)
+        for form in dict.fromkeys((bare, with_plain_alif(bare))):
+            with self._lock:
+                rows = self._db.execute(query, (form,)).fetchall()
+            if rows:
+                return tuple(marked for (marked,) in rows)
+        return ()
 
     def _fetch(self, where: str, args: Sequence[str]) -> Iterator[LexiconEntry]:
         query = (

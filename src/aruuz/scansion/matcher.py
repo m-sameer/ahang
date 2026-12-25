@@ -112,6 +112,10 @@ class TrieMeterMatcher:
         self._rules = rules
         self._rare = rare  # by word: readings tried only within a known meter
         self._nearest = NearestMeters(registry)
+        families: dict[str, list[str]] = {}
+        for meter in registry.meters():
+            families.setdefault(meter_family(meter), []).append(meter.slug)
+        self._families = {name: self.target(slugs) for name, slugs in families.items()}
 
     @property
     def canonical(self) -> frozenset[str]:
@@ -196,8 +200,7 @@ class TrieMeterMatcher:
         meter = self._registry.by_slug(slug)
         if not readings or meter.category in FREE_COUNT:
             return None
-        family = meter_family(meter)
-        same = self.target(m.slug for m in self._registry.meters() if meter_family(m) == family)
+        same = self._families[meter_family(meter)]
         options = word_options(line, readings, self._rules)
         near = next(iter(self._nearest.rank(options, config, same.whole)), None)
         return near if near is not None and near.divergences else None
@@ -343,9 +346,7 @@ def _advance(
     return reached
 
 
-def _walk(
-    node: TrieNode, weights: tuple[int, ...]
-) -> Iterator[tuple[TrieNode, tuple[int, ...]]]:
+def _walk(node: TrieNode, weights: tuple[int, ...]) -> Iterator[tuple[TrieNode, tuple[int, ...]]]:
     """Nodes reachable through ``weights``, with the weights used to get there."""
     nodes: list[tuple[TrieNode, tuple[int, ...]]] = [(node, ())]
     for weight in weights:

@@ -19,6 +19,7 @@ from aruuz.core import (
 )
 
 from .matcher import FREE_COUNT, TrieMeterMatcher
+from .taqti import meter_family
 
 
 class UrduScansionEngine:
@@ -72,9 +73,7 @@ class UrduScansionEngine:
                 rivals=_rivals(each, fits),
                 departure=departure,
             )
-            for line, r, each, departure in zip(
-                lines, readings, ranked, departures, strict=True
-            )
+            for line, r, each, departure in zip(lines, readings, ranked, departures, strict=True)
         )
 
     def _held_against(
@@ -97,7 +96,7 @@ def _rivals(candidates: Sequence[MeterCandidate], fits: Mapping[str, int]) -> tu
     """The classical meters that have as good a claim to a line as its first one.
 
     ``fits`` is how many lines of the poem each meter fits.  Two names for the same
-    weights are no rivals.
+    weights are no rivals, nor are two patterns of the rubai.
     """
     exact = [c for c in candidates if _is_exact(c)]
     if not exact:
@@ -108,6 +107,7 @@ def _rivals(candidates: Sequence[MeterCandidate], fits: Mapping[str, int]) -> tu
         for c in others
         if c.meter.category not in FREE_COUNT
         and fits[c.meter.slug] >= fits[best.meter.slug]
+        and meter_family(c.meter) != meter_family(best.meter)
         and c.word_weights != best.word_weights
     )
 

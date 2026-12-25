@@ -16,7 +16,15 @@ from typing import Final
 
 from aruuz.core.models import CharSpan, NormalizedLine, WordToken
 
-from .letters import ALIF, ALIF_MADD, DIACRITICS, DO_CHASHMI_HE, HAMZA_ABOVE, VOWELS
+from .letters import (
+    ALIF,
+    ALIF_HAMZA,
+    ALIF_MADD,
+    DIACRITICS,
+    DO_CHASHMI_HE,
+    HAMZA_ABOVE,
+    VOWELS,
+)
 
 _STRIPPED: Final = frozenset(
     ",\"*'-۔،?!ؔ؟‘()؛;\u200b\u200c\u200d\ufeff.ؒ؎=ؑؓ\ufdfd\ufdfa:’"
@@ -42,7 +50,7 @@ _FORMS: Final = {
 # a letter and the sign above it that together are another letter
 _COMPOSED: Final = {
     (ALIF, "\u0653"): ALIF_MADD,
-    (ALIF, HAMZA_ABOVE): "أ",
+    (ALIF, HAMZA_ABOVE): ALIF_HAMZA,
     (ALIF, "\u0655"): "إ",
     ("و", HAMZA_ABOVE): "ؤ",
 }
@@ -62,16 +70,21 @@ class _Char:
 _Chars = list[_Char]
 
 
+def _is_empty(char: str) -> bool:
+    return char in _STRIPPED or unicodedata.category(char) == "Cf"  # direction marks
+
+
 @cache
 def _forms(char: str) -> str:
     """The letters a raw character stands for; none if it carries nothing."""
-    if char in _STRIPPED or unicodedata.category(char) == "Cf":  # direction marks
+    if _is_empty(char):
         return ""
     if char in _FORMS:
         return _FORMS[char]
     if "\ufb50" <= char <= "\ufeff":  # letters in the shape they have in a word
         plain = unicodedata.normalize("NFKC", char)
-        return "".join(_FORMS.get(c, c) for c in plain if not c.isspace())
+        # A mark comes with a tatweel to stand on, and there are shaped commas too.
+        return "".join(_FORMS.get(c, c) for c in plain if not (c.isspace() or _is_empty(c)))
     return char
 
 

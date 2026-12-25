@@ -29,6 +29,7 @@ DIACRITICS: Final = frozenset(
 
 ALIF: Final = "ا"
 ALIF_MADD: Final = "آ"
+ALIF_HAMZA: Final = "أ"
 NOON: Final = "ن"
 VOWELS_AND_HE: Final = frozenset("ایےوہؤ")  # a word-final one gives a flexible syllable
 VOWELS: Final = frozenset("اآایوے")
@@ -40,6 +41,11 @@ _NO_ASPIRATE_OR_GHUNNA: Final = {0x06BE: None, 0x06BA: None}
 def strip_marks(text: str) -> str:
     """Remove diacritics."""
     return text.translate(_NO_MARKS)
+
+
+def with_plain_alif(text: str) -> str:
+    """تأثیر as تاثیر, which is how the dictionary has most such words."""
+    return text.replace(ALIF_HAMZA, ALIF)
 
 
 def final_marks(word: str) -> str:

@@ -15,6 +15,7 @@ from typing import Final
 from aruuz.core import WEIGHT_FLEX
 
 from .licenses import Option
+from .marks import fits
 
 type Weights = tuple[int, ...]
 type Options = Sequence[Sequence[Option]]
@@ -44,23 +45,20 @@ def shortest_breaks(options: Options, meter: Weights, drafting: bool = False) ->
     before, after = _from_start(options, meter), _from_end(options, meter)
     count = len(options)
     for words in range(min(_MOST_WORDS, count) + 1):
-        found = [
-            Place(words, _distance(options[first : first + words], meter[i:j]), first, i, j)
-            for first in range(count - words + 1)
-            for i in before[first]
-            for j in after[first + words]
-            if i <= j and (words or j - i <= _LONGEST_GAP or (drafting and first == count))
-        ]
+        found: list[Place] = []
+        for first in range(count - words + 1):
+            ends = [
+                (i, j)
+                for i in before[first]
+                for j in after[first + words]
+                if i <= j and (words or j - i <= _LONGEST_GAP or (drafting and first == count))
+            ]
+            own = _spelled(options[first : first + words]) if ends else set[Weights]()
+            found.extend(Place(words, _distance(own, meter[i:j]), first, i, j) for i, j in ends)
         if found:
             least = min(each.cost for each in found)
             return sorted(each for each in found if each.cost == least)
     return []
-
-
-def _fits(weights: Weights, meter: Weights) -> bool:
-    return len(weights) == len(meter) and all(
-        own in (wanted, WEIGHT_FLEX) for own, wanted in zip(weights, meter, strict=True)
-    )
 
 
 # A word joined to the next by its article cannot be parted from it, so a run
@@ -76,7 +74,7 @@ def _from_start(options: Options, meter: Weights) -> list[set[int]]:
             (at + len(o.weights), o.joins_next)
             for at, joined in reached
             for o in choices
-            if o.is_joined == joined and _fits(o.weights, meter[at : at + len(o.weights)])
+            if o.is_joined == joined and fits(o.weights, meter[at : at + len(o.weights)])
         }
         found.append({at for at, joined in reached if not joined})
     return found
@@ -93,17 +91,19 @@ def _from_end(options: Options, meter: Weights) -> list[set[int]]:
             for o in choices
             if o.joins_next == joined
             and len(o.weights) <= at
-            and _fits(o.weights, meter[at - len(o.weights) : at])
+            and fits(o.weights, meter[at - len(o.weights) : at])
         }
         found.append({at for at, joined in reached if not joined})
     return found[::-1]
 
 
-def _distance(options: Options, meter: Weights) -> int:
-    return min((_edits(own, meter) for own in _spelled(options)), default=len(meter))
+def _distance(spelled: Iterable[Weights], meter: Weights) -> int:
+    return min((_edits(own, meter) for own in spelled), default=len(meter))
 
 
-def _spelled(options: Options) -> Iterable[Weights]:
+def _spelled(options: Options) -> set[Weights]:
+    """Every way to read the words, without their licenses."""
+
     def follow(rest: Options, joined: bool) -> Iterator[Weights]:
         if not rest:
             if not joined:
