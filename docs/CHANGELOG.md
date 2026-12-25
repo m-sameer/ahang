@@ -3,6 +3,12 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-25: the alif of الفِ وصل is not written
+
+In the row ہجے an alif that takes the last letter of the word before is left out, as it is
+not heard (user): in پھر اس انداز سے بہار آئی, سن for س ان and را for ر آ. The weights are as
+they were.
+
 ## 2026-12-25: a taqti by syllable
 
 Every taqti on the site has a row ہجے: the letters of each syllable over its weight

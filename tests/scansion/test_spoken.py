@@ -51,7 +51,7 @@ def test_a_waw_e_atf_takes_the_last_letter_of_its_word(engine: ScansionEngine) -
 
 
 def test_a_word_joined_to_an_alif_gives_it_its_last_letter(engine: ScansionEngine) -> None:
-    assert spoken(engine, "ہم اس کے ہیں ہمارا پوچھنا کیا")[:2] == [("ہ",), ("م اس",)]
+    assert spoken(engine, "ہم اس کے ہیں ہمارا پوچھنا کیا")[:2] == [("ہ",), ("مس",)]
 
 
 @pytest.mark.parametrize(
@@ -61,7 +61,7 @@ def test_a_word_joined_to_an_alif_gives_it_its_last_letter(engine: ScansionEngin
             "گل و بلبل کی شب و روز",
             [("ل و", "waw-e-atf"), ("کی", "isqat-e-harf"), ("ب و", "waw-e-atf")],
         ),
-        ("ہم اس کے ہیں ہمارا پوچھنا کیا", [("م اس", "word-grafting")]),
+        ("ہم اس کے ہیں ہمارا پوچھنا کیا", [("مس", "word-grafting")]),
         ("شدّتِ غم", [("تِ", "izafat")]),
     ],
 )
@@ -71,3 +71,8 @@ def test_a_license_is_heard_in_its_own_syllable(
     result = engine.scan(line, ScoringConfig())
     found = syllables_of(result.line, result.candidates[0])
     assert [(text, kind.value) for word in found for text, kinds in word for kind in kinds] == heard
+
+
+def test_an_alif_that_takes_a_letter_is_not_written(engine: ScansionEngine) -> None:
+    words = spoken(engine, "پھر اس انداز سے بہار آئی")
+    assert words == [("پھر",), ("ا",), ("سن", "دا", "ز"), ("سے",), ("ب", "ہا"), ("را", "ئی")]

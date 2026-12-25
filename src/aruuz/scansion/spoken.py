@@ -15,6 +15,7 @@ from aruuz.core import WEIGHT_SHORT, LicenseKind, MeterCandidate, NormalizedLine
 
 from .letters import (
     ALIF,
+    ALIF_HAMZA,
     ALIF_MADD,
     DIACRITICS,
     DO_CHASHMI_HE,
@@ -51,6 +52,9 @@ class _Unit:
     text: str
     opens_word: bool = False  # but not the first of the letters shared out
     half: bool = False  # the first of the two sounds of a letter with tashdid
+    # An alif that has taken the last letter of the word before.  It is not heard itself,
+    # so it is not written: اس انداز is ا سن داز, and بہار آئی is ب ہا را ئی.
+    grafted: bool = field(default=False, compare=False)
     # The licenses heard on it.  Not compared: they have no say in how a word is cut.
     licenses: tuple[LicenseKind, ...] = field(default=(), compare=False)
 
@@ -76,6 +80,7 @@ def syllables_of(
         used.word_index for used in candidate.licenses if used.kind is LicenseKind.WORD_GRAFTING
     }
     waiting: list[_Unit] = []  # letters heard with the next word
+    is_grafted = False  # whether they come of a graft
     last: int | None = None  # the last word with syllables
     for i, word in enumerate(line.words):
         units = _units(word.surface)
@@ -90,8 +95,11 @@ def syllables_of(
                 _join(waiting, units)
             continue
         gives = i in grafted and len(units) > 1 and any(weights[i + 1 :])
+        if waiting and is_grafted and units[0].base in (ALIF, ALIF_MADD, ALIF_HAMZA):
+            units[0] = replace(units[0], grafted=True)
         _join(shared[i], waiting)
         _join(shared[i], units[:-1] if gives else units)
+        is_grafted = gives
         waiting, last = units[-1:] if gives else [], i
     return tuple(
         tuple(
@@ -181,9 +189,13 @@ def _share(units: tuple[_Unit, ...], weights: tuple[int, ...]) -> tuple[tuple[in
 
 def _text(units: Sequence[_Unit]) -> str:
     heard = [unit for i, unit in enumerate(units) if not (unit.half and i + 1 < len(units))]
-    return "".join(
-        (" " if unit.opens_word and i else "") + unit.text for i, unit in enumerate(heard)
-    )
+    text = ""
+    for i, unit in enumerate(heard):
+        if unit.grafted and i:
+            text += (ALIF if unit.base == ALIF_MADD else "") + unit.text[1:]
+        else:
+            text += (" " if unit.opens_word and i else "") + unit.text
+    return text
 
 
 def _cost(units: Sequence[_Unit], weight: int, first: bool, last: bool) -> float:
