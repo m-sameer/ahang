@@ -158,7 +158,7 @@ Frances Pritchett gives each ghazal.
 |---|---|
 | Pritchett's set, each line alone: right meter | 97.2% |
 | Pritchett's set, whole ghazal together | 99.6% |
-| Ghalib and Iqbal, 18,218 lines read with their poem: in its meter | 96.3% |
+| Ghalib and Iqbal, 18,218 lines read with their poem: in its meter | 96.4% |
 | 510 ghazals of the masters, passed without a false rhyme fault | 510 |
 | Lines spoiled on purpose that still pass: word added, repeated, dropped, swapped | 0.6%, 0.8%, 5.9%, 9.1% |
 | Time for a line | about 0.4 ms |
