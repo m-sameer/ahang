@@ -1,5 +1,5 @@
 /* Every colour, size and space the site uses, each named for its job. */
-@layer tokens, base, layout, components, keyboard, verse, figures;
+@layer tokens, base, layout, components, keyboard, verse, figures, guide;
 
 @layer tokens {
   :root {

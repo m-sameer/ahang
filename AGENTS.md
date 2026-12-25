@@ -100,6 +100,11 @@ Classical terminology is the source of truth:
   ghulu.
   Kinds: muqayyad / mutlaq.
 
+## Record of work
+
+`docs/CHANGELOG.md` says what each piece of work changed, what was tried and left out,
+and the figures before and after. Add to it with every change of the engine or site.
+
 ## Golden evaluation loop
 
 * `tests/golden/baseline.jsonl` — **machine-generated** by
@@ -118,8 +123,8 @@ Classical terminology is the source of truth:
   transliteration in `pritchett.jsonl`; `qafiya_baseline.jsonl` is the
   legacy verdict on them (`scripts/export_legacy_qafiya.py`). Never hand-edit.
 * `tests/golden/rulings.jsonl` — 97 lines the user ruled on (2026-12-25), with the
-  weights of the ruled words. `failing` marks those not read as ruled yet; take it
-  off when a change mends the line. The answers themselves are in `docs/reviews/`.
+  weights of the ruled words. All hold (2026-12-25). `failing` marks one not read as
+  ruled; take it off when a change mends the line. The answers themselves are in `docs/reviews/`.
 * `tests/golden/robustness.json` — how many deliberately broken lines still pass, how
   often the right word is blamed, and what other spellings cost
   (`scripts/robustness.py`). A test refuses a change that lets more broken lines
@@ -135,7 +140,7 @@ Classical terminology is the source of truth:
 2. Normalization, and written marks as constraints: one codepoint for each letter,
    half-spaces as compound boundaries, marks that rule readings out. **Done, signed off
    2026-12-25.**
-3. Lexicon and word formation: the rulings in `docs/reviews/` (91 of 97 hold), old
+3. Lexicon and word formation: the rulings in `docs/reviews/` (all 97 hold), old
    spellings. **Done, signed off 2026-12-25.** Each kind of fallback has its
    own `ReadingSource`. Affix rules were measured
    and left out: the first guess for an unknown word is already right in 99% of cases.
@@ -169,6 +174,9 @@ Loosen nothing to win lines: each step shows its corpus diff and the robustness 
   (درد مند), are not reported.
 * Four poems of Ghalib in the `nusakh` text print a ن among ں rhymes (شبستان
   among گریباں) and so are reported as ikfa; likely misprints, not yet confirmed.
+
+* The guide on the home page explains شتر گربہ and تقابلِ ردیفین; no engine looks for
+  them.
 
 ## Bugs
 

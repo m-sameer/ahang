@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% import "_verse.html" as verse %}
+{% import "_qafiya.html" as rhyme %}
+{% block title %}علمِ عروض کی رہنما{% endblock %}
+
+{# Syllables as tiles: a long one is twice as wide as a short one. #}
+{% macro tiles(pieces, weights) %}<span class="beats">{% for text in pieces %}<span class="beat" data-weight="{{ weights[loop.index0] }}">{{ text }}</span>{% endfor %}</span>{% endmacro %}
+{% macro beats(weights) %}<span class="beats signs-row">{% for w in weights %}<span class="beat" data-weight="{{ w }}">{{ verse.sign(w) }}</span>{% endfor %}</span>{% endmacro %}
+{% macro units(pieces) %}<span class="units">{% for text, family in pieces %}<span data-unit="{{ family }}">{{ text }}</span>{% endfor %}</span>{% endmacro %}
+
+{% block main %}
+<header class="opening">
+  <h1>شعر کا وزن کیسے بنتا ہے</h1>
+  <p>ان دو مصرعوں کے لفظ الگ ہیں، مگر آواز کا نقشہ ایک ہے۔ اسی نقشے کو وزن کہتے ہیں۔ چوڑا خانہ لمبی آواز ہے، تنگ خانہ چھوٹی۔</p>
+  <p class="misra sher">{% for line in guide.SHER %}<span>{{ line }}</span>{% endfor %}</p>
+  <div class="pattern">
+    {% for first, second in guide.SHER_SYLLABLES %}
+    <div data-foot="{{ loop.index0 % 2 }}">
+      {{ tiles(first, guide.SHER_FOOT) }}
+      {{ tiles(second, guide.SHER_FOOT) }}
+      {{ beats(guide.SHER_FOOT) }}
+      <span class="rukn">مفاعیلن</span>
+    </div>
+    {% endfor %}
+  </div>
+  {{ verse.legend() }}
+  <p>مرزا غالبؔ۔ <a href="/taqti">اپنے شعر کی تقطیع کیجیے</a></p>
+</header>
+
+<div class="split">
+  <aside class="panel">
+    <h2>رہنما</h2>
+    {{ ui.contents([("hija", "بلند اور کوتاہ", none), ("juz", "سبب اور وتد", none), ("arkan", "آٹھ ارکان", none), ("bahr", "بحر اور دائرہ", none), ("naam", "بحر کا نام", none), ("zihaf", "زحاف", none), ("taqti", "تقطیع اور رعایتیں", none), ("qafiya", "قافیہ اور ردیف", none), ("uyub", "عیب", none), ("aage", "آگے کیا کریں", none)]) }}
+  </aside>
+  <article class="prose guide">
+    <section id="hija">
+      <h2>بلند اور کوتاہ</h2>
+      <p>لفظ بولتے ہوئے ہجوں میں ٹوٹتا ہے۔ جو ہجا ایک متحرک حرف پر ختم ہو وہ کوتاہ ہے، اور جس میں متحرک کے بعد ایک ساکن حرف بھی ہو وہ بلند۔ وزن آواز سے بنتا ہے، لکھائی سے نہیں۔</p>
+      <ul class="words-cut">
+        {% for word, pieces, weights in guide.WORDS %}
+        <li><span class="misra">{{ word }}</span>{{ tiles(pieces, weights) }}{{ beats(weights) }}</li>
+        {% endfor %}
+      </ul>
+      <p class="note">«کتاب» کے آخر کی بے اکیلی رہ جاتی ہے، اس لیے ایک کوتاہ گنی جاتی ہے۔</p>
+    </section>
+
+    <section id="juz">
+      <h2>سبب اور وتد</h2>
+      <p>ہجوں سے چھوٹے ٹکڑے بنتے ہیں۔ دو حرف کا ٹکڑا سبب ہے اور تین حرف کا وتد۔ حرف پر حرکت ہو تو وہ متحرک ہے، نہ ہو تو ساکن۔</p>
+      <ul class="cards">
+        {% for unit in guide.UNITS.values() %}
+        <li data-unit="{{ unit.family }}"><b>{{ unit.name }}</b>{{ verse.signs(unit.weights) }}<span>{{ unit.meaning }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section id="arkan">
+      <h2>آٹھ ارکان</h2>
+      <p>سبب اور وتد جوڑنے سے رکن بنتا ہے۔ اصل ارکان آٹھ ہیں، اور ہر ایک میں ایک ہی وتد ہوتا ہے۔</p>
+      <ul class="cards feet-cut">
+        {% for name, weights, parts in g.arkan %}
+        <li><b>{{ name }}</b><span class="units">{% for text, unit in parts %}<span data-unit="{{ unit.family }}" title="{{ unit.name }}">{{ text }}</span>{% endfor %}</span>{{ verse.signs(weights) }}</li>
+        {% endfor %}
+      </ul>
+      <p class="legend"><span><i data-unit="sabab"></i> سبب</span> <span><i data-unit="watad"></i> وتد</span></p>
+    </section>
+
+    <section id="bahr">
+      <h2>بحر اور دائرہ</h2>
+      <p>رکن بار بار آئے تو بحر بنتی ہے۔ بحریں آپس میں رشتہ دار ہیں: ٹکڑوں کو دائرے میں لکھ کر کسی اور جگہ سے پڑھنا شروع کیجیے تو دوسری بحر کا رکن نکل آتا ہے۔</p>
+      {% for ring in g.rings %}
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          {% for arc in ring.arcs %}<path data-unit="{{ arc.family }}" d="{{ arc.path }}"/><text x="{{ arc.x }}" y="{{ arc.y + 5 }}">{{ arc.text }}</text>{% endfor %}
+          {% for arc in ring.arcs %}<circle cx="{{ arc.start[0] }}" cy="{{ arc.start[1] }}" r="11"/><text class="start" x="{{ arc.start[0] }}" y="{{ arc.start[1] + 4 }}">{{ loop.index | urdu }}</text>{% endfor %}
+        </svg>
+        <ol>
+          {% for bahr, foot, pieces in ring.readings %}<li><span>{{ units(pieces) }}</span> <span>{{ foot }}: بحرِ {{ bahr }}</span></li>{% endfor %}
+        </ol>
+      </div>
+      {% endfor %}
+      <p class="note">دائرہ اوپر سے شروع کر کے بائیں طرف پڑھیے۔ ہر نمبر ایک آغاز ہے۔</p>
+    </section>
+
+    <section id="naam">
+      <h2>بحر کا نام</h2>
+      <p>بحر کا پورا نام اس کا نسخہ ہے۔ نام میں پہلے بحر آتی ہے، پھر ارکان کی گنتی، پھر وہ تبدیلیاں جو ارکان میں ہوئیں۔</p>
+      <dl class="name-cut">{% for word, meaning in guide.METER_NAME %}<div><dt>{{ word }}</dt><dd>{{ meaning }}</dd></div>{% endfor %}</dl>
+      <div class="scroll" tabindex="0" role="group" aria-label="اصل اور بدلے ہوئے ارکان">
+      <table class="change">
+        <tr><th scope="row">اصل</th>{% for name, weights in g.base %}<td>{{ name }}{{ verse.signs(weights) }}</td>{% endfor %}</tr>
+        <tr><th scope="row">زحاف</th>{% for foot in g.feet %}<td><span aria-hidden="true">↓</span> {{ foot.zihafat | join("، ") }}</td>{% endfor %}</tr>
+        <tr><th scope="row">بحر</th>{% for foot in g.feet %}<td data-foot="{{ loop.index0 % 2 }}">{{ foot.name }}{{ verse.signs(foot.weights) }}</td>{% endfor %}</tr>
+      </table>
+      </div>
+      <p>غالبؔ کا یہ مصرع اسی بحر میں ہے:</p>
+      {{ verse.taqti(g.line, licenses=true) }}
+      <p>گنتی پورے شعر کی ہوتی ہے، اس لیے مصرعے میں اس کے آدھے رکن ہوتے ہیں:</p>
+      <dl class="lengths">{% for name, feet in guide.LENGTHS %}<div><dt>{{ name }}</dt><dd>{% for line in range(2) %}<span>{% for n in range(feet) %}<i data-foot="{{ n % 2 }}"></i>{% endfor %}</span>{% endfor %}<span class="unseen">ہر مصرعے میں {{ feet | urdu }} رکن</span></dd></div>{% endfor %}</dl>
+    </section>
+
+    <section id="zihaf">
+      <h2>زحاف</h2>
+      <p>اصل رکن سے کوئی حرف گرا دینا یا ساکن کر دینا زحاف ہے۔ جس رکن میں کچھ نہ بدلے وہ سالم ہے۔ زیادہ کام آنے والے زحاف یہ ہیں:</p>
+      <div class="scroll" tabindex="0" role="group" aria-label="زحاف">
+      <table class="change zihafat">
+        {% for each in g.zihafat %}
+        <tr><th scope="row">{{ each.name }}</th><td>{{ each.before[0] }}{{ verse.signs(each.before[1]) }}</td><td><span aria-hidden="true">←</span><span class="unseen">سے</span></td><td data-foot="0">{{ each.after[0] }}{{ verse.signs(each.after[1]) }}</td><td class="how">{{ each.how }}</td></tr>
+        {% endfor %}
+      </table>
+      </div>
+      <p><a href="/buhur">سب بحریں اور ان کے زحاف دیکھیے</a></p>
+      {% if g.used %}
+      <h3>استاد کن بحروں میں لکھتے تھے</h3>
+      <p class="note">غالبؔ اور میرؔ کی {{ g.ghazals | urdu }} غزلیں، پریچٹ کی بتائی ہوئی بحروں کے مطابق</p>
+      <table class="stats">
+        {% for meter, count in g.used %}{{ ui.share_row(meter.name_urdu, count, g.ghazals, url="/buhur/" ~ meter.slug) }}{% endfor %}
+      </table>
+      {% endif %}
+    </section>
+
+    <section id="taqti">
+      <h2>تقطیع اور رعایتیں</h2>
+      <p>مصرعے کو بحر کے ارکان پر کاٹنا تقطیع ہے۔ شاعر کو کچھ رعایتیں حاصل ہیں، جن سے لفظ کا وزن ذرا بدل جاتا ہے۔ جس لفظ میں رعایت برتی گئی ہو اس کے نیچے رنگین لکیر ہے۔</p>
+      {% for each, note in g.licensed %}
+      <figure>{{ verse.taqti(each, licenses=true) }}<figcaption>{{ note }}</figcaption></figure>
+      {% endfor %}
+      <p><a href="/tareeqa#riayat">سب رعایتوں کی فہرست</a></p>
+    </section>
+
+    <section id="qafiya">
+      <h2>قافیہ اور ردیف</h2>
+      <p>ردیف وہ لفظ ہیں جو ہر شعر کے آخر میں جوں کے توں آتے ہیں۔ قافیہ ان سے پہلے کا لفظ ہے، جو بدلتا ہے مگر جس کی آخری آواز ایک رہتی ہے۔</p>
+      {% for pieces in g.rhymed %}<p class="misra">{{ ui.words(pieces) }}</p>{% endfor %}
+      <p class="legend">{{ rhyme.colours() }}</p>
+      <p>قافیے کی بنیاد ایک حرف ہے، حرفِ روی۔ یہاں وہ «{{ g.rhyme.rawi }}» ہے۔ باقی حرف اپنی جگہ سے پہچانے جاتے ہیں، کچھ روی سے پہلے اور کچھ بعد میں:</p>
+      <ul class="anatomy">
+        {% for words, letters in g.anatomy %}
+        <li><span class="misra">{{ words }}</span><span class="letter-row">{% for name, letter in letters %}<span{% if name == labels.LETTERS.rawi %} class="rawi"{% endif %}><b>{{ letter }}</b><small>{{ name }}</small></span>{% endfor %}</span></li>
+        {% endfor %}
+      </ul>
+      <p>روی ساکن ہو تو قافیہ {{ labels.KINDS.values() | first }} ہے، اور متحرک ہو تو {{ labels.KINDS.values() | last }}۔</p>
+    </section>
+
+    <section id="uyub">
+      <h2>عیب</h2>
+      <p>عیب وہ خامی ہے جس سے استاد منع کرتے آئے ہیں۔ کچھ عیب وزن کے ہیں، کچھ قافیے کے، اور کچھ بیان کے۔</p>
+
+      <h3>وزن کے عیب</h3>
+      <h4>خارج از وزن</h4>
+      <p>مصرع اپنی بحر سے ہٹ جائے تو وزن سے خارج ہے۔ غالبؔ کے اس مصرعے میں ہم نے ایک «تو» بڑھا دیا ہے:</p>
+      {{ verse.taqti(g.broken, compare=true) }}
+      <p class="note">«تو» تک کے ہجے ابھی بحر سے ملتے ہیں، اس لیے نشان اگلے لفظ پر ہے۔ یہیں پہلی بار ایک ہجا زائد نکلتا ہے۔</p>
+      <h4>شکستِ ناروا</h4>
+      <p>کچھ بحروں میں مصرع دو برابر حصوں میں بٹتا ہے اور بیچ میں ٹھہراؤ آتا ہے۔ لفظ یا ترکیب اس ٹھہراؤ پر ٹوٹ جائے تو یہ شکستِ ناروا ہے۔ مصرع وزن میں پھر بھی رہتا ہے۔</p>
+      <dl class="pause">
+        <div><dt>{{ ui.tag("good", "ٹھہراؤ درست") }} غالبؔ</dt><dd>{% for half in guide.PAUSE_KEPT %}<span>{{ half }}</span>{% endfor %}</dd></div>
+        <div><dt>{{ ui.tag("bad", "شکستِ ناروا") }} اقبالؔ</dt><dd>{% for half in guide.PAUSE_LOST %}<span>{{ half }}</span>{% endfor %}</dd></div>
+      </dl>
+      <p class="note">دوسرے مصرعے میں «پردۀ لالہ و گل» ایک ترکیب ہے، اور ٹھہراؤ اس کے بیچ میں آ جاتا ہے۔</p>
+
+      <h3>قافیے کے عیب</h3>
+      <ul class="faults-drawn">
+        {% for fault in g.faults %}
+        <li>
+          <h4>{{ fault.shown.name }}</h4>
+          <p class="misra">{% for word in fault.words %}<span>{{ word }}</span>{% endfor %}</p>
+          <div><p>{{ fault.shown.meaning }}۔</p><p class="note">{{ fault.why }}</p></div>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="note">ساکن روی سے پہلے کی حرکت الگ ہو، جیسے «پر» اور «کافر»، تو اسے سنادِ توجیہ کہتے ہیں، اور یہ جائز ہے۔</p>
+
+      <h3>بیان کے عیب</h3>
+      <p>یہ دو عیب آہنگ ابھی نہیں پکڑتا۔ انھیں خود دیکھنا ہوتا ہے۔</p>
+      <dl class="name-cut">
+        <div><dt>شتر گربہ</dt><dd>ایک ہی شخص کو ایک جگہ «تو» کہنا اور دوسری جگہ «تم» یا «آپ»</dd></div>
+        <div><dt>تقابلِ ردیفین</dt><dd>مطلع کے سوا کسی شعر کا پہلا مصرع بھی ردیف پر، یا اس کی آخری آواز پر ختم ہونا</dd></div>
+      </dl>
+    </section>
+
+    <section id="aage">
+      <h2>آگے کیا کریں</h2>
+      <ul>
+        <li><a href="/taqti">تقطیع</a>: کوئی شعر لکھیے اور اس کی بحر دیکھیے۔</li>
+        <li><a href="/qafiya">قافیہ</a>: اپنی غزل کے قافیے اور ان کے عیب دیکھیے۔</li>
+        <li><a href="/islah">اصلاح</a>: دیکھیے کہ مصرع بحر سے کہاں ہٹتا ہے۔</li>
+        <li><a href="/kalam">کلام</a>: غالبؔ اور اقبالؔ کی نظمیں تقطیع کے ساتھ پڑھیے۔</li>
+      </ul>
+    </section>
+  </article>
+</div>
+{% endblock %}

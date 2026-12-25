@@ -1,0 +1,187 @@
+/* The figures of the home page, which teach the theory. */
+@layer guide {
+  .opening { margin-bottom: var(--space-6); }
+  .opening > p:not(.legend) { max-width: 42rem; }
+  .sher { margin-block: var(--space-3); font-size: var(--text-xl); }
+  .sher > span { display: block; }
+
+  .pattern {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-1);
+
+    > div { display: grid; gap: 2px; padding: var(--space-2); border-radius: var(--corner); }
+    .beats { width: 100%; }
+    .rukn { text-align: center; }
+  }
+
+  /* Time drawn as width: a long syllable takes two columns, a short one takes one */
+  .beats { display: flex; gap: 2px; }
+
+  .beat {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 2px;
+    padding-top: var(--drop);
+    background: var(--paper);
+    text-align: center;
+    line-height: 1.9;
+    white-space: nowrap;
+
+    &[data-weight="2"] { flex-grow: 2; }
+  }
+
+  .signs-row .beat { padding: 0; background: none; font: 700 1.25rem / 1.6 var(--symbols); }
+
+  .guide {
+    max-width: var(--column);
+
+    h3 { margin-top: var(--space-4); }
+    h4 { margin: var(--space-3) 0 0; font-size: var(--text-m); font-weight: normal; color: var(--bad); }
+    figure { margin: var(--space-3) 0 0; }
+    figcaption { color: var(--ink-soft); font-size: var(--text-s); }
+
+    ul:is(.words-cut, .cards, .anatomy, .faults-drawn) { padding: 0; list-style: none; }
+  }
+
+  .pattern [data-foot="0"], .change [data-foot="0"], .lengths [data-foot="0"] { background: var(--foot-0); }
+  .pattern [data-foot="1"], .change [data-foot="1"], .lengths [data-foot="1"] { background: var(--foot-1); }
+  .guide [data-unit="sabab"] { background: var(--foot-1); fill: none; stroke: var(--foot-1); }
+  .guide [data-unit="watad"] { background: var(--foot-0); fill: none; stroke: var(--foot-0); }
+
+  .words-cut {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr));
+    gap: var(--space-3);
+
+    .beat { flex: none; width: 2.2rem; background: var(--wash); }
+    .beat[data-weight="2"] { width: calc(4.4rem + 2px); }
+    .signs-row .beat { background: none; }
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: var(--space-2);
+
+    li { display: grid; justify-items: center; margin: 0; border-radius: var(--corner); padding: var(--space-3); text-align: center; }
+    li:not([data-unit]) { background: var(--wash); }
+    b { font-size: var(--text-l); font-weight: normal; }
+    li > span:last-child:not(.signs) { font-size: var(--text-s); line-height: 1.9; }
+  }
+
+  .units {
+    display: inline-flex;
+    gap: 2px;
+
+    > span { border-radius: 2px; padding: var(--drop) var(--space-2) 0; line-height: 1.9; }
+  }
+
+  .ring {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-3);
+
+    svg { flex: none; width: 14rem; }
+    path { stroke-width: 38; }
+    text { fill: var(--ink); font-size: 17px; text-anchor: middle; }
+    circle { fill: var(--ink); }
+    .start { fill: var(--paper); font-size: 12px; }
+    li > span { margin-inline-end: var(--space-2); }
+  }
+
+  .name-cut > div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    border-top: 1px solid var(--rule);
+
+    dt { font-size: var(--text-l); }
+    dd { align-self: center; }
+  }
+
+  .change {
+    width: 100%;
+    margin-block: var(--space-3);
+    border-collapse: separate;
+    border-spacing: 3px;
+    text-align: center;
+
+    th { width: 1%; padding-inline-end: var(--space-3); color: var(--ink-soft); white-space: nowrap; }
+    td { border-radius: 2px; padding: var(--drop) var(--space-2) 0; line-height: 1.8; white-space: nowrap; }
+    .signs { display: block; }
+    .how { min-width: 11rem; font-size: var(--text-s); text-align: start; white-space: normal; }
+  }
+
+  .zihafat th { color: var(--ink); font-size: var(--text-l); }
+
+  .lengths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+
+    dd > span:not(.unseen) { display: flex; gap: 3px; margin-bottom: 3px; }
+    i { width: 2rem; height: 1rem; border-radius: 2px; }
+  }
+
+  .anatomy li {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0 var(--space-4);
+    border-top: 1px solid var(--rule);
+    padding-block: var(--space-2);
+  }
+
+  .letter-row {
+    display: flex;
+    gap: 3px;
+
+    > span { display: grid; min-width: 5.5rem; border-radius: 2px; padding: var(--drop) var(--space-2) 0; background: var(--wash); text-align: center; line-height: 1.8; }
+    .rawi { background: var(--foot-0); }
+    b { font-size: var(--text-l); font-weight: normal; }
+    small { font-size: var(--text-s); }
+  }
+
+  .pause {
+    dt { margin-top: var(--space-3); }
+    dd { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    dd > span { border-bottom: 3px solid var(--foot-1); padding-inline: var(--space-2); font-size: var(--text-l); }
+    dd > span:first-child { border-color: var(--foot-0); text-align: end; }
+  }
+
+  .faults-drawn li {
+    display: grid;
+    grid-template-columns: 6rem 12rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0 var(--space-3);
+    margin: 0;
+    border-top: 1px solid var(--rule);
+    padding-block: var(--space-2);
+
+    h4 { margin: 0; font-size: var(--text-l); }
+    p { margin: 0; }
+    .misra { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+  }
+
+  @media (max-width: 40rem) {
+    .pattern { grid-template-columns: 1fr 1fr; }
+    .pattern > div { padding: var(--space-1); }
+    .faults-drawn li { grid-template-columns: 1fr; }
+    .words-cut .beat { width: 1.9rem; }
+    .words-cut .beat[data-weight="2"] { width: calc(3.8rem + 2px); }
+    .change { border-spacing: 1px; font-size: var(--text-s); }
+    .change th { padding-inline-end: var(--space-1); }
+    .change td { padding-inline: 1px; }
+    .change .signs { font-size: 1rem; }
+    .change .how { min-width: 0; padding-inline-start: var(--space-2); }
+    .anatomy li { grid-template-columns: 1fr; }
+    .name-cut > div { grid-template-columns: 6rem minmax(0, 1fr); }
+    .pause dd { gap: var(--space-2); }
+    .pause dd > span { font-size: var(--text-m); }
+    .letter-row > span { min-width: 4.4rem; }
+  }
+
+  @media print { .pattern, .guide { print-color-adjust: exact; } }
+}

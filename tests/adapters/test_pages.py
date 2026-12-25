@@ -25,6 +25,7 @@ CSS = Path(web.__file__).parent / "static" / "css"
 SLUG = "ramal_musamman_makhbun_mahzuf"
 PAGES = [
     "/",
+    "/taqti",
     "/qafiya",
     "/islah",
     "/buhur",
@@ -68,20 +69,20 @@ def test_static_files_are_served(client: TestClient) -> None:
 
 
 def test_scan_shows_the_line_its_feet_and_its_meter(client: TestClient) -> None:
-    html = client.post("/", data={"text": AAH}).text
+    html = client.post("/taqti", data={"text": AAH}).text
     assert "رمل مثمن مخبون محذوف" in html
     assert AAH in visible(html).replace("\n", "")
     assert "<html" in html
 
 
 def test_htmx_gets_only_the_result(client: TestClient) -> None:
-    html = client.post("/", data={"text": AAH}, headers={"HX-Request": "true"}).text
+    html = client.post("/taqti", data={"text": AAH}, headers={"HX-Request": "true"}).text
     assert "<html" not in html
     assert "رمل" in html
 
 
 def test_the_cells_of_a_taqti_line_up(client: TestClient) -> None:
-    html = client.post("/", data={"text": f"{AAH}\n{KAUN}"}).text
+    html = client.post("/taqti", data={"text": f"{AAH}\n{KAUN}"}).text
     tables = re.findall(r'(?s)<table class="taqti.*?</table>', html)
     assert len(tables) == 2
     for table in tables:
@@ -94,7 +95,7 @@ def test_the_cells_of_a_taqti_line_up(client: TestClient) -> None:
 
 
 def test_a_near_miss_marks_the_word_and_names_the_nearest(client: TestClient) -> None:
-    html = client.post("/", data={"text": NEAR_MISS}).text
+    html = client.post("/taqti", data={"text": NEAR_MISS}).text
     assert "<mark" in html
     assert "ہزج" in html
     # The raw line survives the highlighting untouched.
@@ -104,14 +105,14 @@ def test_a_near_miss_marks_the_word_and_names_the_nearest(client: TestClient) ->
 
 def test_pasted_html_is_escaped(client: TestClient) -> None:
     text = f'<script>alert(1)</script> {AAH} "><img src=x onerror=alert(1)>'
-    html = client.post("/", data={"text": text}).text
+    html = client.post("/taqti", data={"text": text}).text
     assert "<script>alert" not in html
     assert "<img" not in html
 
 
 def test_empty_or_oversized_input_explains_itself(client: TestClient) -> None:
     for text in ("", "   ", "ا" * 5000):
-        response = client.post("/", data={"text": text})
+        response = client.post("/taqti", data={"text": text})
         assert response.status_code == 422
         assert 'role="alert"' in response.text
 
@@ -175,7 +176,7 @@ def test_a_line_can_be_cited_by_its_number(client: TestClient) -> None:
 
 
 def test_the_evidence_for_a_meter_is_counted(client: TestClient) -> None:
-    text = visible(client.post("/", data={"text": f"{AAH}\n{KAUN}\n{NEAR_MISS}"}).text)
+    text = visible(client.post("/taqti", data={"text": f"{AAH}\n{KAUN}\n{NEAR_MISS}"}).text)
     assert "۳ میں سے ۲ مصرعے اس بحر میں ہیں" in text
 
 
@@ -251,7 +252,7 @@ def test_text_stands_out_from_its_ground(theme: int) -> None:
 
 
 def test_the_keyboard_has_every_letter_and_no_key_twice(client: TestClient) -> None:
-    html = client.get("/").text
+    html = client.get("/taqti").text
     chars = re.findall(r'data-(?:char|shifted)="([^"]*)"', html)
     letters = "آابپتٹثجچحخدڈذرڑزژسشصضطظعغفقکگلمنںوؤہھۂۃءئیے"
     assert set(letters) <= set(chars)
@@ -262,12 +263,12 @@ def test_the_keyboard_has_every_letter_and_no_key_twice(client: TestClient) -> N
 
 
 def test_the_keyboard_is_offered_wherever_one_writes(client: TestClient) -> None:
-    for path in ("/", "/qafiya", "/islah", "/buhur", "/kalam/ghalib"):
+    for path in ("/taqti", "/qafiya", "/islah", "/buhur", "/kalam/ghalib"):
         assert "data-keyboard" in client.get(path).text, path
 
 
 def test_a_license_is_a_colour_under_its_word_and_the_legend_names_it(client: TestClient) -> None:
-    html = client.post("/", data={"text": f"{AAH}\n{KAUN}"}).text
+    html = client.post("/taqti", data={"text": f"{AAH}\n{KAUN}"}).text
     legend = re.search(r'(?s)<p class="legend licenses">(.*?)</p>', html)
     assert legend is not None
     named = set(re.findall(r'data-license="([^"]+)"', legend[1]))
@@ -293,11 +294,11 @@ def test_the_map_shows_every_key(client: TestClient) -> None:
     assert shown is not None
     for key in (*(k for row in keys.ROWS for k in row), keys.COMMA, keys.STOP):
         assert key.char in shown[0] and key.shifted in shown[0], key
-    assert 'href="/tareeqa#naqsha"' in client.get("/").text
+    assert 'href="/tareeqa#naqsha"' in client.get("/taqti").text
 
 
 def test_a_ghazal_shows_its_rhyme_in_the_lines_of_its_taqti(client: TestClient) -> None:
-    html = client.post("/", data={"text": f"{AAH}\n{KAUN}"}).text
+    html = client.post("/taqti", data={"text": f"{AAH}\n{KAUN}"}).text
     assert html.count('<span class="qafiya">') == html.count('<span class="radif">') == 2
     assert re.findall(r'<span class="qafiya">([^<]*)<', html) == ["اثر", "سر"]
 
@@ -309,7 +310,7 @@ def test_no_line_of_a_poem_is_printed_twice(client: TestClient) -> None:
 
 
 def test_lines_without_a_common_rhyme_are_left_plain(client: TestClient) -> None:
-    html = client.post("/", data={"text": f"{AAH}\nنقش فریادی ہے کس کی شوخیِ تحریر کا"}).text
+    html = client.post("/taqti", data={"text": f"{AAH}\nنقش فریادی ہے کس کی شوخیِ تحریر کا"}).text
     assert 'class="qafiya"' not in html
     assert "قافیہ نہیں" not in visible(html)
 
@@ -325,14 +326,14 @@ def test_a_word_may_break_the_meter_and_rhyme() -> None:
 
 
 def test_an_ambiguous_line_names_the_other_meters(client: TestClient) -> None:
-    html = client.post("/", data={"text": AMBIGUOUS}).text
+    html = client.post("/taqti", data={"text": AMBIGUOUS}).text
     assert "ایک سے زیادہ بحریں ممکن" in html
     assert f'href="/buhur/{SLUG}"' in html
     assert re.findall(r"[A-Za-z]+", visible(html)) == []
 
 
 def test_a_poem_shows_where_its_lines_break(client: TestClient) -> None:
-    html = client.post("/", data={"text": "\n".join([*RAMAL_POEM, INSERTED, STRAY])}).text
+    html = client.post("/taqti", data={"text": "\n".join([*RAMAL_POEM, INSERTED, STRAY])}).text
     assert "ان میں سے کسی ایک جگہ تبدیلی درکار ہے" in html
     assert html.count("نظم کی بحر کے مقابل") == 2
     assert re.findall(r"[A-Za-z]+", visible(html)) == []

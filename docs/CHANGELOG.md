@@ -1,0 +1,55 @@
+# What changed
+
+Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
+behind each commit are in its message.
+
+## 2026-12-25: Persian forms, and a guide to the theory
+
+**The engine.** Six lines the user had ruled on were still read otherwise. The user
+ruled again on each (C-44), and all 97 rulings now hold.
+
+* `data/persian.yaml` holds 85 Persian verbs. Their persons, tenses, and forms in نَ and
+  بِ are worked out by `scansion/persian.py`, and replace the guess from the spelling.
+* A word that is also in the dictionary is read as a verb only where its marks say so
+  (پَرم). Without marks, نہ and چشم would be read as verbs too, and more broken lines pass.
+* ست after a word counts one short. کہ and از merge into a word in آ (کآباداں, زآتش). و گر is
+  one word.
+* The last vowel is heard in four Arabic words: اِنَّ, حقُ, رَفَعْنَالَکَ, لَاغَالِبَ. As a rule for
+  every word, 17 of 471 broken lines passed instead of 11, so it stayed a list.
+* Tried and left out: Persian noun endings. They touched 14 words, most of them wrongly.
+
+**The site.** The home page is now a guide to prosody in figures: syllables, sabab and
+watad, the eight feet, the ring of related meters, how a meter is named, zihafat, taqti
+and its licenses, qafiya, and faults (عیب). Taqti moved from `/` to `/taqti`. The figures
+come from the engine and `data/`, and `tests/adapters/test_guide.py` holds them to both.
+شتر گربہ and تقابلِ ردیفین are explained there, but the engine does not look for them.
+
+**Figures**, against the version before (`0e0336c`):
+
+| | before | now |
+|---|---|---|
+| Pritchett set, line alone | 10,209 of 10,498 (97.2%) | the same |
+| Pritchett set, whole ghazal | 10,455 of 10,498 (99.6%) | the same |
+| Ghalib and Iqbal, line alone, a meter found | 17,774 of 18,218 (97.6%) | 17,784 (97.6%) |
+| … in the meter of most of its poem | 17,111 (93.9%) | 17,126 (94.0%) |
+| … read with its poem, in that meter | 17,524 (96.2%) | 17,543 (96.3%) |
+| Ghalib, no meter even with the poem | 235 of 8,745 | 232 |
+| Iqbal, no meter even with the poem | 144 of 9,473 | 134 |
+| Qafiya set, ghazals without a false fault | 510 of 510 | the same |
+| Rulings that hold | 91 of 97 | 97 |
+| Broken lines that pass: dropped, repeated, inserted, swapped | 78, 10, 8, 87 | the same |
+
+14 lines gained a meter and one lost a wrong one (دل تو بیند و اندیشۀ تو می داند). Of 2,658 broken
+versions of the lines these rules touch, 94 pass, where 123 did; this was measured
+before the last two Arabic words were added. Speed is unchanged, about 0.3 ms a line.
+
+## 2026-12-25: robustness
+
+* Measurement: rulings, damaged lines, other spellings, and a diff over the whole corpus.
+* One codepoint for each letter; half-spaces bound compounds; written marks rule readings out.
+* The user's rulings on words, old spellings and silent letters. A reading says where it
+  came from.
+* A line alone takes the canonical meter, and an ambiguous line names its rivals.
+* A line that fits nothing is held against its poem's meter, and every place where one
+  change would mend it is listed.
+* From the review: readings of very long words are bounded, and أ is found under ا (C-43).

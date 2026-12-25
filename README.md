@@ -64,14 +64,15 @@ JSON API: `POST /api/scan {"line"}`, `POST /api/poem {"text"}`,
 `GET /api/meters`, `GET /api/meters/{slug}`.
 
 The pages follow the reader's light or dark setting. Colours, sizes and spaces are
-named once, in `static/css/tokens.css`; `/tareeqa` tells readers how results are
+named once, in `static/css/tokens.css`. The home page is a guide to the theory in
+figures drawn from the engine; taqti is at `/taqti`; `/tareeqa` tells readers how results are
 found, from which sources, and with what limits. An Urdu keyboard opens beside every
 field; its layout is in `src/aruuz/adapters/web/keys.py` and is mapped on `/tareeqa`.
 
 The pages ship HTMX (0BSD) and the Gulzar font (OFL); both licenses are in
 `src/aruuz/adapters/web/static/vendor/`.
 
-See `AGENTS.md` for the phase plan, invariants and open work,
+See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for what changed, `AGENTS.md` for the phase plan, invariants and open work,
 [`docs/DEPLOY.md`](docs/DEPLOY.md) for updating the server, and
 [`docs/bugs.yaml`](docs/bugs.yaml) for reporting a bug.
 

@@ -38,10 +38,10 @@ from ..serialize import (
     qafiya_to_dict,
     result_to_dict,
 )
-from . import keys, labels
+from . import guide, keys, labels
+from .guide import build_guide
 from .islah_view import islah_view, line_of
 from .qafiya_view import QafiyaView, qafiya_view
-from .taqti import taqti
 from .view import feet_view, meter_groups, poem_view
 
 _HERE = Path(__file__).parent
@@ -55,8 +55,6 @@ _SAMPLE_DRAFT = """آہ کو چاہیے اک عمر اثر ہونے تک
 کون جیتا ہے تو تری زلف کے سر ہونے تک
 دام ہر موج میں ہے حلقۂ صد کامِ نہنگ
 دیکھیں کیا گزرے ہے قطرے پہ گہر ہونے تک"""
-_BROKEN = "کون جیتا ہے تو تری زلف کے سر ہونے تک"
-_BROKEN_METER = "ramal_musamman_makhbun_mahzuf"
 _EXAMPLES = 5  # poems shown for a meter, from each book
 _GOLDEN = "/kalam/tajziya/pritchett"
 _SECURITY_HEADERS = {
@@ -131,6 +129,7 @@ def create_app(
     _add_analysis(app, corpus, reports, templates, set(legacy or {}), verified, scored, rhymes)
     _add_qafiya_page(app, services, templates)
     _add_islah_page(app, services, templates)
+    _add_guide(app, services, golden, templates)
     _add_pages(app, services, corpus, reports, templates)
     _add_poem_page(app, services, corpus, reports, templates)
     return app
@@ -263,6 +262,21 @@ def _in_meter(book: Book, reports: CorpusReports, slug: str) -> list[Poem]:
 # --- pages --------------------------------------------------------------------
 
 
+def _add_guide(
+    app: FastAPI, services: Services, golden: Sequence[GoldenLine], templates: Jinja2Templates
+) -> None:
+    built = build_guide(services, golden)  # once: it never changes
+
+    @app.get("/")
+    def home(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(request, "guide.html", {"g": built, "guide": guide})
+
+    @app.get("/tareeqa")
+    def method(request: Request) -> HTMLResponse:
+        context = {"example": built.broken, "meters": len(services.registry.meters())}
+        return templates.TemplateResponse(request, "method.html", context)
+
+
 def _add_pages(
     app: FastAPI,
     services: Services,
@@ -282,11 +296,11 @@ def _add_pages(
             "qafiya": rhyme,
         }
 
-    @app.get("/")
-    def home(request: Request) -> HTMLResponse:
+    @app.get("/taqti")
+    def sample(request: Request) -> HTMLResponse:
         return page(request, "scan.html", text=_SAMPLE, **scan_context(_SAMPLE))
 
-    @app.post("/")
+    @app.post("/taqti")
     def scan(request: Request, text: Annotated[str, FormField()] = "") -> HTMLResponse:
         fragment = "HX-Request" in request.headers
         try:
@@ -333,15 +347,6 @@ def _add_pages(
             report=reports.get(slug),
             Problem=Problem,
         )
-
-    # Read once: the page explains the notation with a line that breaks.
-    sample = services.islah([_BROKEN], _BROKEN_METER, False).lines[0].result
-    example = taqti(sample.line, sample.candidates[0], services.terms)
-
-    @app.get("/tareeqa")
-    def method(request: Request) -> HTMLResponse:
-        meters = len(services.registry.meters())
-        return page(request, "method.html", example=example, meters=meters)
 
     @app.get("/kalam/{slug}/masail")
     def problems(

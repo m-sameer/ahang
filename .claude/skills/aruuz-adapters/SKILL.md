@@ -55,6 +55,8 @@ web app leaked state across requests — do not copy it).
   the form is not known, `ghazal_qafiya` shows it only if the whole rhymes without fault.
 * The keyboard, the typing of a Latin keyboard and the map on `/tareeqa` are all
   drawn from `web/keys.py`. Latin letters appear only there, in `<kbd>`.
+* The home page is the guide (`web/guide.py`, `guide.html`). Every figure on it is
+  checked against the engine or `data/` in `tests/adapters/test_guide.py`.
 * A state is a soft tag with words, never colour alone. Check pages in light and
   dark, at phone width too.
 
