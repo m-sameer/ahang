@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 from aruuz.core import (
     KafiyaKind,
@@ -108,6 +108,10 @@ BAD_REQUEST = "یہ پتا درست نہیں۔"
 FAILED = "تقطیع مکمل نہیں ہو سکی۔ دوبارہ کوشش کیجیے۔"
 
 _LONG, _SHORT = "بلند", "کوتاہ"
+
+
+def licenses(kinds: Iterable[LicenseKind]) -> str:
+    return "، ".join(LICENSES[kind] for kind in kinds)
 
 
 def weight(value: int) -> str:

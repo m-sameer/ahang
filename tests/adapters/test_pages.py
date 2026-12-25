@@ -97,6 +97,14 @@ def test_the_cells_of_a_taqti_line_up(client: TestClient) -> None:
         assert len(widths) == 1
 
 
+def test_a_taqti_shows_the_letters_of_each_syllable(client: TestClient) -> None:
+    html = client.post("/taqti", data={"text": AAH}).text
+    row = re.findall(r'(?s)<tr class="syllables">(.*?)</tr>', html)[0]
+    row = re.sub(r'<span class="unseen">.*?</span>', "", row)
+    cells = [re.sub(r"<[^>]+>", "", c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row)]
+    assert " ".join(cells) == "آ ہ کو چا ہ یے اک عم ر ا ثر ہو نے تک"
+
+
 def test_a_near_miss_marks_the_word_and_names_the_nearest(client: TestClient) -> None:
     html = client.post("/taqti", data={"text": NEAR_MISS}).text
     assert "<mark" in html
@@ -244,6 +252,7 @@ def test_text_stands_out_from_its_ground(theme: int) -> None:
         "ink-soft": ("paper", "wash"),
         "paper": ("ink",),
         "good": ("paper", "good-wash"),
+        **{f"license-{n}": ("paper",) for n in range(1, 6)},
         "odd": ("odd-wash",),
         "bad": ("paper", "wash", "bad-wash", "foot-0", "foot-1"),
         "on-off": ("off",),
@@ -270,25 +279,32 @@ def test_the_keyboard_is_offered_wherever_one_writes(client: TestClient) -> None
         assert "data-keyboard" in client.get(path).text, path
 
 
-def test_a_license_is_a_colour_under_its_word_and_the_legend_names_it(client: TestClient) -> None:
+def test_a_license_colours_its_syllable_and_the_legend_names_it(client: TestClient) -> None:
     html = client.post("/taqti", data={"text": f"{AAH}\n{KAUN}"}).text
     legend = re.search(r'(?s)<p class="legend licenses">(.*?)</p>', html)
     assert legend is not None
     named = set(re.findall(r'data-license="([^"]+)"', legend[1]))
-    used = set(re.findall(r'<td[^>]*>[^<]*<i class="license" data-license="([^"]+)"', html))
+    used = set(re.findall(r'<td[^>]*><span class="license" data-license="([^"]+)"', html))
     assert used and named == used
     assert "اسقاطِ حرف" in visible(legend[1])
     assert "<dt>رعایتیں</dt>" not in html
 
 
-def test_every_license_has_a_line_of_its_own() -> None:
+def test_every_license_has_a_colour_and_no_two_common_ones_share_it() -> None:
     css = (CSS / "verse.css").read_text(encoding="utf-8")
-    looks = {}
-    for kind in LicenseKind:
-        rules = re.findall(rf'&:is\([^{{]*"{kind.value}"[^{{]*{{ ([^}}]*) }}', css)
-        assert any("--license-" in rule for rule in rules), kind
-        looks[kind] = tuple(sorted(rules))
-    assert len(set(looks.values())) == len(LicenseKind)
+    colours = {
+        kind: re.findall(rf'&:is\([^{{]*"{kind.value}"[^{{]*{{ color: var\((.*?)\)', css)
+        for kind in LicenseKind
+    }
+    assert all(len(found) == 1 for found in colours.values()), colours
+    common = (
+        LicenseKind.ISQAT_E_HARF,
+        LicenseKind.IZAFAT,
+        LicenseKind.HE_E_MUKHTAFI,
+        LicenseKind.WORD_GRAFTING,
+        LicenseKind.WAW_E_ATF,
+    )
+    assert len({colours[kind][0] for kind in common}) == len(common)
 
 
 def test_the_map_shows_every_key(client: TestClient) -> None:

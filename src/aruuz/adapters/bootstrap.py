@@ -15,6 +15,7 @@ from aruuz.rhyme.engine import TAWJIH, RhymeGroup
 from aruuz.rhyme.scheme import Form
 from aruuz.scansion.compose import build_stack
 from aruuz.scansion.normalizer import UrduNormalizer
+from aruuz.scansion.spoken import syllables_of
 from aruuz.scansion.taqti import (
     follows,
     meter_family,
@@ -75,6 +76,7 @@ def build_services(data_dir: Path) -> Services:
         zihaf_names=stack.registry.zihaf_names,
         split_feet=split_feet,
         shikast_e_narawa=shikast_e_narawa,
+        syllables_of=syllables_of,
     )
     rhyme, normalizer = build_rhyme(data_dir, stack.lexicon), UrduNormalizer()
 

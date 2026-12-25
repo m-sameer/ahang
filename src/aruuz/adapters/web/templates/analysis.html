@@ -129,7 +129,7 @@
     <p class="note">جن مصرعوں کی بحر ملی، ان میں نئے انجن نے ہر رعایت کتنی بار برتی۔</p>
     <table class="stats">
       {% for kind, count in found.licenses %}
-      <tr><th scope="row">{{ verse.license(kind) }} {{ labels.LICENSES[kind] }}</th><td class="plot">{{ ui.bar(share(count, found.licenses[0][1])) }}</td><td class="figure">{{ count | urdu }}</td></tr>
+      <tr><th scope="row">{{ verse.license([kind], labels.LICENSES[kind]) }}</th><td class="plot">{{ ui.bar(share(count, found.licenses[0][1])) }}</td><td class="figure">{{ count | urdu }}</td></tr>
       {% endfor %}
     </table>
   </section>

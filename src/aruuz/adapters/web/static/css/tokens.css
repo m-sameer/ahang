@@ -28,11 +28,12 @@
     --off: light-dark(#b3204d, #c2315d); /* behind a syllable that does not agree */
     --on-off: #ffffff;
 
-    /* Licenses: four hues, told apart in colour blindness, in three strokes */
-    --license-1: light-dark(#2456c8, #4a86f0);
-    --license-2: light-dark(#dd7a00, #d98a1e);
-    --license-3: light-dark(#a3268a, #d458a8);
-    --license-4: light-dark(#2aa35c, #3fae80);
+    /* Licenses: the colour of letters, told apart in colour blindness too */
+    --license-1: light-dark(#1737f9, #457aff);
+    --license-2: light-dark(#b9550c, #f49422);
+    --license-3: light-dark(#95019f, #f09af4);
+    --license-4: light-dark(#0c4a21, #b9fd4f);
+    --license-5: light-dark(#178379, #149395);
 
     /* Figures: one colour for each engine, a neutral one where there is one series */
     --bar-now: light-dark(#3a55b8, #8ea4f5);

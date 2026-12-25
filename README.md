@@ -17,8 +17,8 @@
 ![Meter found: 99.6% of whole ghazals' lines](https://img.shields.io/badge/meter_in_its_ghazal-99.6%25-8a5a00)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/m-sameer/ahang/main/docs/images/home-dark.png">
-  <img src="https://raw.githubusercontent.com/m-sameer/ahang/main/docs/images/home-light.png" alt="The home page: two lines of Ghalib drawn syllable by syllable over their four feet" width="820">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/m-sameer/ahang/main/docs/images/taqti-dark.png">
+  <img src="https://raw.githubusercontent.com/m-sameer/ahang/main/docs/images/taqti-light.png" alt="A couplet of Ghalib scanned: the letters of each syllable over its weight and its foot, with the syllables that use a license in colour" width="820">
 </picture>
 
 </div>
@@ -106,7 +106,9 @@ take `--json`.
 ### Website
 
 [ahang.sameer.uber.space](https://ahang.sameer.uber.space) is in Urdu, and has a keyboard
-for typing it.
+for typing it. It draws every line syllable by syllable: the letters as they are heard, over
+their weights and feet. A syllable that uses a license is coloured, one colour for each of
+the common licenses, and one that leaves the meter is marked.
 
 | Page | |
 |---|---|

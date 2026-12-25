@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from math import cos, pi, sin
 
-from aruuz.core import Meter, QafiyaFaultKind
+from aruuz.core import LicenseKind, Meter, QafiyaFaultKind
 
 from ..bootstrap import Form, Services
 from ..golden import GoldenLine
@@ -108,22 +108,38 @@ ZIHAFAT = (  # zihaf, the foot it changes, what it becomes, how
     ("kharb", "mafāʿīlun", "mafʿūlu", "پہلا اور ساتواں حرف دونوں گر جاتے ہیں"),
 )
 
-LICENSED = (  # a line, and what to see in it
+ROWS = (  # of a taqti, from the top
+    ("الفاظ", "مصرعے کے لفظ، جیسے لکھے گئے"),
+    ("ہجے", "ہر ہجے کے حروف، جیسے بولے جاتے ہیں؛ باریک لکیر سے نیا لفظ شروع ہوتا ہے"),
+    ("تقطیع", "ہر ہجے کا وزن: = بلند ہے اور - کوتاہ"),
+    ("ارکان", "بحر کے رکن، باری باری دو رنگوں میں"),
+)
+
+LICENSED = (  # a license, a line that shows it, and what to see there
     (
+        LicenseKind.ISQAT_E_HARF,
         "کون جیتا ہے تری زلف کے سر ہونے تک",
         "«ہے» اور «کے» لکھے پورے جاتے ہیں مگر یہاں کوتاہ پڑھے جاتے ہیں۔ یہ اسقاطِ حرف ہے۔",
     ),
     (
+        LicenseKind.IZAFAT,
         "نقش فریادی ہے کس کی شوخیٔ تحریر کا",
         "«شوخیٔ تحریر» میں اضافت کی زیر ایک ہجا بڑھا دیتی ہے۔",
     ),
     (
+        LicenseKind.HE_E_MUKHTAFI,
+        "پردہ چھوڑا ہے وہ اس نے کہ اٹھائے نہ بنے",
+        "«پردہ» کے آخر کی ہ بولی نہیں جاتی، اس لیے «دہ» یہاں کوتاہ ہے۔ یہ ہائے مختفی ہے۔",
+    ),
+    (
+        LicenseKind.WAW_E_ATF,
         "ہوتا ہے شب و روز تماشا مرے آگے",
         "«شب و روز» میں واو پچھلے لفظ سے مل کر «شبو» بن جاتا ہے۔ یہ واوِ عطف ہے۔",
     ),
     (
+        LicenseKind.WORD_GRAFTING,
         "پھر اس انداز سے بہار آئی",
-        "«بہار آئی» کا رے اگلے الف سے مل جاتا ہے: «بہا رائی»۔ یہ وصالِ الف ہے۔",
+        "«بہار آئی» کا رے اگلے الف سے مل جاتا ہے: «بہا رائی»۔ یہ الفِ وصل ہے۔",
     ),
 )
 
@@ -245,7 +261,7 @@ def build_guide(services: Services, golden: Sequence[GoldenLine] = ()) -> Guide:
             Changed(services.terms.zihaf_names[slug], foot[before], foot[after], how)
             for slug, before, after, how in ZIHAFAT
         ),
-        licensed=tuple((_scanned(services, line), note) for line, note in LICENSED),
+        licensed=tuple((_scanned(services, line), note) for _, line, note in LICENSED),
         rhyme=rhyme.groups[0],
         rhymed=rhyme.lines,
         anatomy=tuple((" ، ".join(words), _letters(services, words)) for words in ANATOMY),

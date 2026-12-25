@@ -34,6 +34,7 @@ class Cell:
     marked: bool = False
     foot: int = 0
     licenses: tuple[LicenseKind, ...] = ()
+    opens: bool = False  # a syllable that begins a word
 
 
 @dataclass(frozen=True)
@@ -50,6 +51,7 @@ class Column:
 @dataclass(frozen=True)
 class Taqti:
     words: tuple[Cell, ...]
+    syllables: tuple[Cell, ...]
     columns: tuple[Column, ...]
     feet: tuple[Cell, ...]
 
@@ -64,7 +66,8 @@ def taqti(line: NormalizedLine, candidate: MeterCandidate, terms: Terms) -> Taqt
     names = [terms.rukn_names[name] for name in candidate.feet_found]
     widths = [sum(c.foot == i for c in columns) for i in range(len(names))]
     return Taqti(
-        tuple(_words(line, by_word, candidate)),
+        tuple(_words(line, by_word)),
+        tuple(_syllables(by_word, terms.syllables_of(line, candidate))),
         columns,
         tuple(
             Cell(name, width, foot=i)
@@ -145,23 +148,35 @@ def _columns(
     return tuple(columns)
 
 
-def _words(
-    line: NormalizedLine, by_word: Sequence[Sequence[_Pair]], candidate: MeterCandidate
-) -> list[Cell]:
+def _syllables(
+    by_word: Sequence[Sequence[_Pair]],
+    spoken: Sequence[Sequence[tuple[str, tuple[LicenseKind, ...]]]],
+) -> Iterator[Cell]:
+    """One cell per syllable, empty where the line has none; a word left whole has one."""
+    for own, letters in zip(by_word, spoken, strict=True):
+        if len(letters) < sum(weight is not None for weight, _ in own):
+            text, kinds = letters[0]
+            yield Cell(text, len(own), any(a != b for a, b in own), licenses=kinds, opens=True)
+            continue
+        left, opens = iter(letters), True
+        for weight, wazn in own:
+            heard = weight is not None
+            text, kinds = next(left) if heard else ("", ())
+            yield Cell(text, 1, weight != wazn, licenses=kinds, opens=opens and heard)
+            opens = opens and not heard
+
+
+def _words(line: NormalizedLine, by_word: Sequence[Sequence[_Pair]]) -> list[Cell]:
     """One cell per word; a word without syllables shares its neighbour's cell."""
     cells: list[Cell] = []
     start: int | None = None
-    waiting: list[LicenseKind] = []  # of the words that share the next cell
-    for index, (word, own) in enumerate(zip(line.words, by_word, strict=True)):
-        waiting += [used.kind for used in candidate.licenses if used.word_index == index]
+    for word, own in zip(line.words, by_word, strict=True):
         start = word.span.start if start is None else start
         if own:
             differs = any(a != b for a, b in own)
-            text, kinds = line.raw[start : word.span.end], tuple(dict.fromkeys(waiting))
-            cells.append(Cell(text, len(own), differs, licenses=kinds))
-            start, waiting = None, []
+            cells.append(Cell(line.raw[start : word.span.end], len(own), differs))
+            start = None
     if start is not None and cells:  # trailing words without syllables
         text = f"{cells[-1].text} {line.raw[start : line.words[-1].span.end]}"
-        kinds = tuple(dict.fromkeys((*cells[-1].licenses, *waiting)))
-        cells[-1] = replace(cells[-1], text=text, licenses=kinds)
+        cells[-1] = replace(cells[-1], text=text)
     return cells

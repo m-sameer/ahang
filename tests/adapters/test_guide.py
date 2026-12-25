@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
 import yaml
+from starlette.testclient import TestClient
 
 from aruuz.adapters.bootstrap import Form, Services
 from aruuz.adapters.golden import GoldenLine
@@ -90,11 +92,9 @@ def test_the_pause_falls_where_the_page_draws_it(services: Services) -> None:
 
 def test_every_line_shown_fits_and_uses_the_license_named(services: Services) -> None:
     built = guide.build_guide(services)
-    used = [{k.value for w in t.words for k in w.licenses} for t, _ in built.licensed]
-    for kind, seen in zip(
-        ("isqat-e-harf", "izafat", "waw-e-atf", "word-grafting"), used, strict=True
-    ):
-        assert kind in seen
+    used = [{k.value for s in t.syllables for k in s.licenses} for t, _ in built.licensed]
+    for (kind, _, _), seen in zip(guide.LICENSED, used, strict=True):
+        assert kind.value in seen
     assert not any(t.differs for t, _ in built.licensed)
     assert built.broken.differs and not built.line.differs
     best = services.engine.scan(guide.METER_LINE, services.config).dominant
@@ -112,3 +112,10 @@ def test_the_commonest_meters_are_counted_by_ghazal(services: Services) -> None:
     built = guide.build_guide(services, lines)
     assert built.ghazals == 4
     assert sum(count for _, count in built.used) == 4
+
+
+def test_the_rows_of_a_taqti_are_explained_in_their_order(client: TestClient) -> None:
+    html = client.get("/").text
+    shown = re.search(r'(?s)<table class="taqti">(.*?)</table>', html)
+    assert shown is not None
+    assert re.findall(r'<th scope="row">(.*?)</th>', shown[1]) == [row for row, _ in guide.ROWS]

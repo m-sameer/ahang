@@ -79,28 +79,22 @@
     td { padding: 0 var(--space-1); white-space: nowrap; }
     .words td { border-inline-start: 1px solid var(--rule); font-size: 1.25rem; vertical-align: top; }
     .words th + td { border-inline-start: 0; }
+    .syllables td { font-size: 1.1rem; }
+    .syllables .opens { border-inline-start: 1px solid var(--rule); }
+    .syllables th + .opens { border-inline-start: 0; }
     .weights td { background: var(--wash); font: 700 1.25rem / 1.6 var(--symbols); }
-    .weights .off { background: var(--off); color: var(--on-off); }
+    :is(.syllables, .weights) .off { background: var(--off); color: var(--on-off); }
     .feet td { line-height: 1.9; padding-top: var(--drop); }
   }
 
-  /* A license: hue and stroke together tell the kind */
+  /* A license: the common ones have a hue each, a rare one that of its nearest kin */
   .license {
-    display: block;
-    height: 0;
-    margin: 0 .15rem .3rem;
-    border-top: 4px solid;
-
-    &:is([data-license="isqat-e-harf"], [data-license="waw-e-atf"], [data-license="final-vowel-weakening"]) { color: var(--license-1); }
+    &:is([data-license="isqat-e-harf"], [data-license="final-vowel-weakening"]) { color: var(--license-1); }
     &:is([data-license="izafat"], [data-license="ishba"], [data-license="tashdid"]) { color: var(--license-2); }
     &:is([data-license="he-e-mukhtafi"], [data-license="nun-e-ghunna"], [data-license="nasal-coda-split"]) { color: var(--license-3); }
-    &:is([data-license="word-grafting"], [data-license="al-prefix-absorption"], [data-license="waw-e-ma-dula"]) { color: var(--license-4); }
-
-    &:is([data-license="word-grafting"], [data-license="waw-e-atf"], [data-license="ishba"], [data-license="nun-e-ghunna"]) { border-top-style: dashed; }
-    &:is([data-license="al-prefix-absorption"], [data-license="final-vowel-weakening"], [data-license="tashdid"], [data-license="nasal-coda-split"]) { border-top-style: dotted; }
+    &:is([data-license="word-grafting"], [data-license="al-prefix-absorption"]) { color: var(--license-4); }
+    &:is([data-license="waw-e-atf"], [data-license="waw-e-ma-dula"]) { color: var(--license-5); }
   }
-
-  :is(.licenses, .stats) .license { display: inline-block; width: 1.75rem; height: 0; margin: 0 0 0 .25rem; border-radius: 0; }
 
   /* It explains every line below it, so it stays in view above them */
   .finding ~ .licenses {
@@ -155,6 +149,7 @@
       th { padding-inline-end: var(--space-1); }
       td { padding-inline: 1px; }
       .words td { font-size: 1rem; }
+      .syllables td { font-size: .95rem; }
       .weights td { font-size: 1.05rem; }
       .feet td { font-size: .95rem; }
     }

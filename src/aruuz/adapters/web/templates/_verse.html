@@ -12,11 +12,11 @@
 
 {% macro feet(meter) %}<span class="feet-names">{% for name in meter.feet %}<span>{{ terms.rukn_names[name] }}</span> {% endfor %}</span>{% endmacro %}
 
-{# A license is a line under its word, of its own colour and stroke. #}
-{% macro license(kind, said=false) %}<i class="license" data-license="{{ kind.value }}"{% if said %} title="{{ labels.LICENSES[kind] }}"{% endif %}>{% if said %}<span class="unseen">{{ labels.LICENSES[kind] }}</span>{% endif %}</i>{% endmacro %}
+{# A license is the colour of the syllable it is heard in; the first of two gives it. #}
+{% macro license(kinds, text) %}<span class="license" data-license="{{ kinds[0].value }}" title="{{ labels.licenses(kinds) }}">{{ text }}</span>{% endmacro %}
 
 {% macro license_legend(kinds, rhymed=false) %}
-{% if kinds or rhymed %}<p class="legend licenses">{% if rhymed %}{{ rhyme.colours() }}{% endif %}{% if kinds %}<span>رعایتیں:</span>{% endif %}{% for kind in labels.LICENSES if kind in kinds %} <span>{{ license(kind) }} {{ labels.LICENSES[kind] }}</span>{% endfor %}</p>{% endif %}
+{% if kinds or rhymed %}<p class="legend licenses">{% if rhymed %}{{ rhyme.colours() }}{% endif %}{% if kinds %}<span>رعایتیں:</span>{% endif %}{% for kind in labels.LICENSES if kind in kinds %} {{ license([kind], labels.LICENSES[kind]) }}{% endfor %}</p>{% endif %}
 {% endmacro %}
 
 {# The meter's row is left out where it could only repeat the line's own. #}
@@ -24,7 +24,8 @@
 {% set both = compare or t.differs %}
 <div class="scroll" tabindex="0" role="group" aria-label="تقطیع">
 <table class="taqti">
-  <tr class="words"><th scope="row">الفاظ</th>{% for w in t.words %}<td colspan="{{ w.width }}">{% if w.marked %}<mark>{{ w.text }}</mark>{% else %}{{ w.text }}{% endif %}{% if licenses %}{% for kind in w.licenses %}{{ license(kind, true) }}{% endfor %}{% endif %}</td>{% endfor %}</tr>
+  <tr class="words"><th scope="row">الفاظ</th>{% for w in t.words %}<td colspan="{{ w.width }}">{% if w.marked %}<mark>{{ w.text }}</mark>{% else %}{{ w.text }}{% endif %}</td>{% endfor %}</tr>
+  <tr class="syllables"><th scope="row">ہجے</th>{% for s in t.syllables %}<td{% if s.width > 1 %} colspan="{{ s.width }}"{% endif %}{% if s.marked or s.opens %} class="{{ [s.marked and "off", s.opens and "opens"] | select | join(" ") }}"{% endif %}>{% if licenses and s.licenses %}{{ license(s.licenses, s.text) }}<span class="unseen"> ({{ labels.licenses(s.licenses) }})</span>{% else %}{{ s.text }}{% endif %}</td>{% endfor %}</tr>
   <tr class="weights own"><th scope="row">تقطیع</th>{% for c in t.columns %}<td{% if c.differs %} class="off"{% elif not both %} data-foot="{{ c.foot % 2 }}"{% endif %}>{{ sign(c.own, "؟", "ہجا کم ہے") }}</td>{% endfor %}</tr>
   {% if both %}
   <tr class="weights wazn"><th scope="row">بحر</th>{% for c in t.columns %}<td{% if c.differs %} class="off"{% else %} data-foot="{{ c.foot % 2 }}"{% endif %}>{{ sign(c.wazn, "×", "ہجا زائد ہے") }}</td>{% endfor %}</tr>

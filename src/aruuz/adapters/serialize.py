@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any
 
-from aruuz.core import Meter, MeterCandidate, ScanResult
+from aruuz.core import LicenseKind, Meter, MeterCandidate, NormalizedLine, ScanResult
 
 from .rhymes import PoemQafiya
 
@@ -27,6 +27,12 @@ class Terms:
 
     shikast_e_narawa: Callable[
         [MeterCandidate, Mapping[str, tuple[int, ...]]], int | None
+    ]
+    # By word, the letters of each of its weights and the licenses heard in them; one
+    # piece for a word best left whole.
+    syllables_of: Callable[
+        [NormalizedLine, MeterCandidate],
+        tuple[tuple[tuple[str, tuple[LicenseKind, ...]], ...], ...],
     ]
 
     def split_word(self, candidate: MeterCandidate) -> int | None:

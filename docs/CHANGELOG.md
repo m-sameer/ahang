@@ -3,6 +3,23 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-25: a taqti by syllable
+
+Every taqti on the site has a row ہجے: the letters of each syllable over its weight
+(آ ہ کو چا ہ یے), so that a break shows on the very syllable. `scansion/spoken.py` shares a
+word's letters out among the weights the engine gave it; no line scans differently. A
+letter that goes to the next word (الفِ وصل) or takes a و is shown where it is heard, and
+one with tashdid twice. A word that does not divide clearly is shown whole: 19 of 25,432
+in 3,000 lines of the golden set, nearly all of them Arabic with ال (بوالہوس).
+
+A license (رعایت) is now the colour of the syllable it is heard in, not a line under its
+word. Isqat, izafat, he-e-mukhtafi, wisal and waw-e-atf have a colour each; a rare one
+shares that of its nearest kin, and each is named in a tooltip and for screen readers.
+
+The guide says how to read a taqti row by row, lists those five colours, and has a line of
+Ghalib for he-e-mukhtafi beside the other four. The README shows the new taqti; the older
+pictures stay in `docs/images/`, as the page of 0.2.0 on PyPI uses them.
+
 ## 2026-12-25: what the notes of the reviews had in common
 
 Of the 106 lines with a note or a new answer, 88 scanned already. For the rest (C-46):

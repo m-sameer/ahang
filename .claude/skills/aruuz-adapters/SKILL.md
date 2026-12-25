@@ -49,8 +49,9 @@ web app leaked state across requests — do not copy it).
 * `static/css/` is layered: tokens, base, layout, components, verse, figures.
   Colours are written only in `tokens.css`, each as `light-dark(…)`. Tests check
   contrast in both themes and fail on undefined names and unused classes.
-* A license is a line under its word; hue and stroke together tell the kind, and a
-  legend names those in the poem. A new `LicenseKind` needs its line in `verse.css`.
+* A license is the colour of the syllable it is heard in (`scansion/spoken.py`), named in
+  its title and for screen readers; a legend names those in the poem. The common ones have
+  a hue each. A new `LicenseKind` needs its colour in `verse.css`.
 * A poem's rhyme is shown in the lines of its taqti, never in a second copy. Where
   the form is not known, `ghazal_qafiya` shows it only if the whole rhymes without fault.
 * The keyboard, the typing of a Latin keyboard and the map on `/tareeqa` are all
