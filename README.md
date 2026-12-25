@@ -7,9 +7,11 @@
 [Website](https://ahang.sameer.uber.space) ·
 [Guide to prosody](https://ahang.sameer.uber.space/) ·
 [Try a verse](https://ahang.sameer.uber.space/taqti) ·
+[PyPI](https://pypi.org/project/ahang/) ·
 [Changelog](https://github.com/m-sameer/ahang/blob/main/docs/CHANGELOG.md) ·
 [Report a mistake](https://github.com/m-sameer/ahang/issues)
 
+[![PyPI](https://img.shields.io/pypi/v/ahang?color=a3268a)](https://pypi.org/project/ahang/)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-2a5caa)
 ![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-1d7a72)
 ![Meter found: 99.6% of whole ghazals' lines](https://img.shields.io/badge/meter_in_its_ghazal-99.6%25-8a5a00)
@@ -46,7 +48,7 @@ on one engine.
 Python 3.12 or newer. The dictionary and meters are included.
 
 ```sh
-pip install "ahang @ git+https://github.com/m-sameer/ahang"
+pip install ahang
 ```
 
 | Install | What you get |
@@ -58,7 +60,7 @@ pip install "ahang @ git+https://github.com/m-sameer/ahang"
 To try it without installing, with [uv](https://docs.astral.sh/uv/):
 
 ```sh
-uvx --from git+https://github.com/m-sameer/ahang ahang scan "کون جیتا ہے تری زلف کے سر ہونے تک"
+uvx ahang scan "کون جیتا ہے تری زلف کے سر ہونے تک"
 ```
 
 ## Use
