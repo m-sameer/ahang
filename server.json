@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.m-sameer/ahang",
+  "title": "ahang",
+  "description": "Scansion (aruz, taqti) and rhyme (qafiya) of Urdu poetry, with every step explained",
+  "version": "0.2.0",
+  "websiteUrl": "https://ahang.sameer.uber.space",
+  "repository": {
+    "url": "https://github.com/m-sameer/ahang",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ahang.sameer.uber.space/mcp"
+    }
+  ]
+}

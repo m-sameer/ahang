@@ -3,6 +3,17 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-25: a package, a license and a colophon
+
+* ahang is a package that works without the repository: `import ahang`, `ahang.load()`,
+  and the `ahang` command. It carries the dictionary and the rules. The website and the
+  MCP server are extras, `ahang[web]` and `ahang[mcp]`.
+* The license is GPL-3.0, as the dictionary comes from Aruuz Nigar.
+* `server.json` describes the public MCP server for the MCP Registry.
+* The site has a colophon (ترقیمہ, `/tarqeema`), and a footer with links to its pages, the
+  source on GitHub, and the works it rests on.
+* The README is new, with an index of the whole project.
+
 ## 2026-12-25: Persian forms, and a guide to the theory
 
 **The engine.** Six lines the user had ruled on were still read otherwise. The user

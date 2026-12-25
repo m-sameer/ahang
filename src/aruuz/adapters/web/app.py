@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from aruuz import __version__
 from aruuz.core import Meter
 
 from ..analysis import Agreement, LineRecord, analyse
@@ -38,7 +39,7 @@ from ..serialize import (
     qafiya_to_dict,
     result_to_dict,
 )
-from . import guide, keys, labels
+from . import guide, keys, labels, links
 from .guide import build_guide
 from .islah_view import islah_view, line_of
 from .qafiya_view import QafiyaView, qafiya_view
@@ -115,6 +116,7 @@ def create_app(
     templates.env.globals["labels"] = labels
     templates.env.globals["keys"] = keys
     templates.env.globals["share"] = labels.share
+    templates.env.globals["links"] = links
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next: Any) -> Response:
@@ -275,6 +277,10 @@ def _add_guide(
     def method(request: Request) -> HTMLResponse:
         context = {"example": built.broken, "meters": len(services.registry.meters())}
         return templates.TemplateResponse(request, "method.html", context)
+
+    @app.get("/tarqeema")
+    def colophon(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(request, "colophon.html", {"version": __version__})
 
 
 def _add_pages(

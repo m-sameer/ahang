@@ -33,7 +33,7 @@ are refused. `ARUUZ_DATA_DIR` points at `current/data`.
    in git:
 
    ```sh
-   git archive main AGENTS.md README.md pyproject.toml uv.lock data docs src tests/golden \
+   git archive main AGENTS.md LICENSE README.md pyproject.toml uv.lock data docs src tests/golden \
      | ssh SERVER 'cd ~/apps/ahang && mkdir next && tar -xf - -C next && cp -R current/data/corpus next/data/'
    ```
 
@@ -59,3 +59,19 @@ are refused. `ARUUZ_DATA_DIR` points at `current/data`.
 
 To go back, stop both services, move `.venv` back to `previous`, swap the two
 folders and start them again.
+
+# Publishing the package
+
+The version stands in `pyproject.toml`, `src/aruuz/__init__.py` and `server.json`; a test
+keeps them the same. A version can be published only once.
+
+**PyPI.** `.github/workflows/publish-pypi.yml` runs when a tag is pushed, and publishes only
+if every check passes. PyPI has to trust it first, once: at
+https://pypi.org/manage/account/publishing/ add a GitHub publisher with project `ahang`,
+owner `m-sameer`, repository `ahang`, workflow `publish-pypi.yml`, environment `pypi`. Then:
+
+```sh
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+**MCP Registry.** After a change of `server.json`: `gh workflow run publish-mcp.yml`.

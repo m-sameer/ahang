@@ -37,6 +37,18 @@
     font-size: var(--text-s);
   }
 
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-3);
+
+    nav { margin: 0; }
+    h2 { font-size: var(--text-m); color: var(--ink); }
+    a { text-decoration-color: transparent; }
+    a:hover { text-decoration-color: currentcolor; }
+  }
+
   /* One column, for reading */
   .sheet { max-width: var(--column); margin-inline: auto; }
 
@@ -102,7 +114,7 @@
   }
 
   @media print {
-    .site nav, .workbench .panel, .panel nav, .filter, .folds, .pager, .keyboard { display: none !important; }
+    .site nav, .workbench .panel, .panel nav, .filter, .folds, .pager, .keyboard, .foot-links { display: none !important; }
     .split { display: block; }
   }
 }

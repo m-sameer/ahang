@@ -17,6 +17,8 @@
 pages, from github.com/m-sameer/nusakh (CC0 1.0):
 `uv run python scripts/fetch_corpus.py`.
 
+The files above are carried in the package; `corpus/` is not.
+
 **Rule:** meters compile from these files to a deterministic trie at startup.
 The `1`/`2` weights are only the compiled runtime representation; the YAML
 speaks classical terms (AGENTS.md invariant 5). A foot that its zihafat do not

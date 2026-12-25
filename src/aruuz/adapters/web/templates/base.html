@@ -29,6 +29,14 @@
   <main id="main">{% block main %}{% endblock %}</main>
   <footer class="site-foot">
     <p>یہ نتائج لغت اور عروض کے قاعدوں سے نکالے جاتے ہیں، اور ان میں غلطی ہو سکتی ہے۔ <a href="/tareeqa">طریقہ، ماخذ اور حدود</a></p>
+    <div class="foot-links">
+      {% for title, group in links.FOOTER %}
+      <nav aria-label="{{ title }}">
+        <h2>{{ title }}</h2>
+        <ul>{% for url, label in group %}<li><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul>
+      </nav>
+      {% endfor %}
+    </div>
   </footer>
   {% include "_keyboard.html" %}
 </body>

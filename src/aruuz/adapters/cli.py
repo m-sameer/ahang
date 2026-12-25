@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from dataclasses import asdict
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Annotated, Any, NoReturn
 
@@ -36,6 +37,12 @@ app = typer.Typer(
     help="Scan Urdu verse: = is a long syllable, - a short one.", add_completion=False
 )
 AsJson = Annotated[bool, typer.Option("--json", help="Print the full result as JSON.")]
+
+
+def _need(module: str, extra: str) -> None:
+    """The web app and the MCP server are extras of the package."""
+    if find_spec(module) is None:
+        _fail(f'this needs more packages: pip install "ahang[{extra}]"')
 
 
 def _fail(message: str) -> NoReturn:
@@ -272,6 +279,7 @@ def mcp(
     ] = None,
 ) -> None:
     """Serve the engines to AI assistants (MCP; default: this computer only)."""
+    _need("fastmcp", "mcp")
     from .mcp import create_mcp, create_mcp_app
 
     server = create_mcp(_services(ctx))
@@ -339,6 +347,7 @@ def serve(
     ] = None,
 ) -> None:
     """Open the web app (default: this computer only)."""
+    _need("fastapi", "web")
     import uvicorn
 
     from .corpus import load_corpus

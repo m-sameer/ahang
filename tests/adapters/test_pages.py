@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from aruuz.adapters import web
 from aruuz.adapters.bootstrap import Services
 from aruuz.adapters.corpus import Corpus
-from aruuz.adapters.web import keys
+from aruuz.adapters.web import keys, links
 from aruuz.adapters.web.app import create_app
 from aruuz.adapters.web.labels import urdu_digits
 from aruuz.adapters.web.taqti import pieces
@@ -37,6 +37,7 @@ PAGES = [
     "/kalam/tajziya",
     "/kalam/tajziya?kitab=ghalib",
     "/tareeqa",
+    "/tarqeema",
     "/no-such-page",
 ]
 
@@ -58,7 +59,9 @@ def test_pages_are_in_urdu_only(client: TestClient, path: str) -> None:
 @pytest.mark.parametrize("path", PAGES)
 def test_pages_load_nothing_from_elsewhere(client: TestClient, path: str) -> None:
     response = client.get(path)
-    assert not re.findall(r'(?:src|href|action)="(?:https?:)?//', response.text)
+    # A link may lead away; nothing the page itself needs may come from there.
+    loaded = re.sub(r"<a [^>]*>", "", response.text)
+    assert not re.findall(r'(?:src|href|action)="(?:https?:)?//', loaded)
     assert "default-src 'self'" in response.headers["content-security-policy"]
 
 
@@ -337,3 +340,16 @@ def test_a_poem_shows_where_its_lines_break(client: TestClient) -> None:
     assert "ان میں سے کسی ایک جگہ تبدیلی درکار ہے" in html
     assert html.count("نظم کی بحر کے مقابل") == 2
     assert re.findall(r"[A-Za-z]+", visible(html)) == []
+
+
+def test_every_page_leads_to_the_colophon_and_the_source(client: TestClient) -> None:
+    for path in PAGES:
+        html = client.get(path).text
+        assert 'href="/tarqeema"' in html, path
+        assert f'href="{links.REPOSITORY}"' in html, path
+
+
+def test_the_links_of_the_footer_on_this_site_work(client: TestClient) -> None:
+    for _, group in links.FOOTER:
+        for url, _ in group:
+            assert url.startswith("https://") or client.get(url).status_code == 200, url

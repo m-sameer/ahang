@@ -184,6 +184,12 @@ The user lists bugs in `docs/bugs.yaml`. On "fix the open bugs": reproduce each,
 group those with one cause, write a failing test, fix, then mark it `fixed` with
 the test's name. Where the prosody is unclear, mark it `question` and ask.
 
+## Package
+
+`src/ahang` is the public way in; `aruuz` holds the parts. A new file in `data/` that the
+engine reads goes into `force-include` in `pyproject.toml`. Addresses outside the site
+stand only in `web/links.py`. Publishing is in `docs/DEPLOY.md`.
+
 ## Tooling gates (every milestone must pass)
 
 ```sh

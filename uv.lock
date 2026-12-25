@@ -12,29 +12,24 @@ resolution-markers = [
 name = "ahang"
 version = "0.2.0"
 source = { editable = "." }
-
-[package.optional-dependencies]
-data = [
+dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
+    { name = "typer" },
 ]
+
+[package.optional-dependencies]
 mcp = [
     { name = "fastapi" },
     { name = "fastmcp" },
     { name = "jinja2" },
-    { name = "pydantic" },
     { name = "python-multipart" },
-    { name = "pyyaml" },
-    { name = "typer" },
     { name = "uvicorn" },
 ]
 web = [
     { name = "fastapi" },
     { name = "jinja2" },
-    { name = "pydantic" },
     { name = "python-multipart" },
-    { name = "pyyaml" },
-    { name = "typer" },
     { name = "uvicorn" },
 ]
 
@@ -50,18 +45,17 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ahang", extras = ["data"], marker = "extra == 'web'" },
     { name = "ahang", extras = ["web"], marker = "extra == 'mcp'" },
     { name = "fastapi", marker = "extra == 'web'" },
     { name = "fastmcp", marker = "extra == 'mcp'" },
     { name = "jinja2", marker = "extra == 'web'" },
-    { name = "pydantic", marker = "extra == 'data'", specifier = ">=2" },
+    { name = "pydantic", specifier = ">=2" },
     { name = "python-multipart", marker = "extra == 'web'" },
-    { name = "pyyaml", marker = "extra == 'data'" },
-    { name = "typer", marker = "extra == 'web'" },
+    { name = "pyyaml" },
+    { name = "typer" },
     { name = "uvicorn", marker = "extra == 'web'" },
 ]
-provides-extras = ["data", "web", "mcp"]
+provides-extras = ["web", "mcp"]
 
 [package.metadata.requires-dev]
 dev = [

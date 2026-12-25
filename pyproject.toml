@@ -1,25 +1,47 @@
 [project]
 name = "ahang"
 version = "0.2.0"
-description = "Classical Perso-Urdu prosody (ilm-e-aruz) and rhyme (ilm-e-qafiya) — clean-sheet v2"
-readme = "README.md"
+description = "Scansion (aruz, taqti) and rhyme (qafiya) of Urdu poetry: a Python library, command, web app and MCP server"
+dynamic = ["readme"]
 requires-python = ">=3.12"
-authors = [{ name = "Aruuz Team" }]
-dependencies = []
+authors = [{ name = "Mohammad Sameer" }]
+license = "GPL-3.0-only AND OFL-1.1 AND 0BSD"  # the last two: the font and htmx of the web app
+license-files = [
+    "LICENSE",
+    "src/aruuz/adapters/web/static/vendor/Gulzar-OFL.txt",
+    "src/aruuz/adapters/web/static/vendor/htmx-LICENSE",
+]
+keywords = [
+    "aruz", "arud", "bahr", "ghazal", "mcp", "meter", "poetry", "prosody", "qafiya",
+    "scansion", "taqti", "urdu",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Urdu",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+# The engines read YAML and check it (never in core); the command needs typer.
+dependencies = ["pydantic>=2", "pyyaml", "typer"]
+
+[project.urls]
+Homepage = "https://ahang.sameer.uber.space"
+Repository = "https://github.com/m-sameer/ahang"
+Issues = "https://github.com/m-sameer/ahang/issues"
+Changelog = "https://github.com/m-sameer/ahang/blob/main/docs/CHANGELOG.md"
 
 [project.optional-dependencies]
-# Phase 2 (data): YAML meter declarations + schema validation at load (never in core)
-data = ["pydantic>=2", "pyyaml"]
-# Phase 3 (adapters): thin FastAPI/HTMX web layer + Typer CLI
-web = [
-    "ahang[data]",
-    "fastapi",
-    "jinja2",
-    "python-multipart",
-    "typer",
-    "uvicorn",
-]
-# Phase 4 (MCP): in-process FastMCP server (stdio, or HTTP on this computer)
+# ahang serve: the web app and its JSON API
+web = ["fastapi", "jinja2", "python-multipart", "uvicorn"]
+# ahang mcp: the server for AI assistants (stdio, or HTTP)
 mcp = ["ahang[web]", "fastmcp"]
 
 [project.scripts]
@@ -36,11 +58,38 @@ dev = [
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
+# On PyPI the links into the repository need its address.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?:|#)([^)]+)\)'
+replacement = '](https://github.com/m-sameer/ahang/blob/main/\1)'
+
 [tool.hatch.build.targets.wheel]
-packages = ["src/aruuz"]
+packages = ["src/ahang", "src/aruuz"]
+
+# The package carries the data it needs, file by file: data/ also holds poems and
+# notes that do not belong in it.  tests/test_package.py keeps the list whole.
+[tool.hatch.build.targets.wheel.force-include]
+"data/arkan.yaml" = "aruuz/data/arkan.yaml"
+"data/aruuz_nigar.db" = "aruuz/data/aruuz_nigar.db"
+"data/buhur.yaml" = "aruuz/data/buhur.yaml"
+"data/corrections.yaml" = "aruuz/data/corrections.yaml"
+"data/corruptions.yaml" = "aruuz/data/corruptions.yaml"
+"data/islah.yaml" = "aruuz/data/islah.yaml"
+"data/licenses.yaml" = "aruuz/data/licenses.yaml"
+"data/persian.yaml" = "aruuz/data/persian.yaml"
+"data/qafiya.yaml" = "aruuz/data/qafiya.yaml"
+"data/rare_readings.yaml" = "aruuz/data/rare_readings.yaml"
+"data/zihafat.yaml" = "aruuz/data/zihafat.yaml"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/data/*.yaml", "/data/*.db", "/README.md", "/LICENSE"]
 
 # ---------------------------------------------------------------------------
 # Lint / typecheck / test configuration

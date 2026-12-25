@@ -58,9 +58,13 @@ class Services:
 
 
 def default_data_dir() -> Path:
-    """``$ARUUZ_DATA_DIR``, or ``data/`` of this checkout."""
+    """``$ARUUZ_DATA_DIR``, or the data in the package, or ``data/`` of this checkout."""
     configured = os.environ.get(DATA_DIR_VARIABLE)
-    return Path(configured) if configured else Path(__file__).resolve().parents[3] / "data"
+    if configured:
+        return Path(configured)
+    here = Path(__file__).resolve()
+    packaged = here.parents[1] / "data"
+    return packaged if packaged.is_dir() else here.parents[3] / "data"
 
 
 def build_services(data_dir: Path) -> Services:
