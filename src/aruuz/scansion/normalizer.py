@@ -31,6 +31,7 @@ _STRIPPED: Final = frozenset(
     "“”«»\u0610"  # not stripped by the legacy engine (C-16)
     "\u0640"  # tatweel only stretches the line
 )
+_HALF_SPACE: Final = "\u200c"
 _NASALS: Final = frozenset("نں")
 _STOPS: Final = frozenset("کگتدپبچج")
 _FORMS: Final = {
@@ -133,11 +134,14 @@ def _is_mark(each: _Char) -> bool:
     return each.char in DIACRITICS
 
 
-def _split_nasal_coda(word: _Chars) -> list[_Chars]:
-    """Split after a stop that closes a vowel + nasal syllable (جھانک|تے)."""
+def _split_nasal_coda(word: _Chars, raw: str) -> list[_Chars]:
+    """Split after a stop that closes a vowel + nasal syllable (جھانک|تے), but not
+    where a half-space already parts the two (خوںگشتہ)."""
     text = [c.char for c in word]
     for i in range(1, len(text) - 2):
         if text[i] not in _NASALS or text[i + 1] not in _STOPS or text[i - 1] not in VOWELS:
+            continue
+        if _HALF_SPACE in raw[word[i].end : word[i + 1].start]:
             continue
         if i == 1 and text[0] != ALIF_MADD:
             continue  # an opening alif only carries a short vowel (انجمن)
@@ -176,7 +180,9 @@ class UrduNormalizer:
         return NormalizedLine(
             raw=raw,
             text=" ".join(map(_surface, words)),
-            words=tuple(self._token(part) for word in words for part in _split_nasal_coda(word)),
+            words=tuple(
+                self._token(part) for word in words for part in _split_nasal_coda(word, raw)
+            ),
         )
 
     @staticmethod

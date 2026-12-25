@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict
 
 from aruuz.core import WEIGHT_LONG, WEIGHT_SHORT, Lexicon
 
-from .letters import SHADD, final_marks, strip_marks
+from .letters import SHADD, cut_after, final_marks, strip_marks
 from .spelling import spelling_readings
 from .syllables import Weights, parse_letters
 
@@ -72,9 +72,13 @@ class ArticleRules(BaseModel):
                     heads = spelling_readings(head)[:1]  # استغفراللہ
                 if len(head) == 1 and head not in self.prepositions:
                     heads = ()
+                # Nothing but an article follows ۃ, so what is after it need not be known.
+                marked = cut_after(word, at + len(ARTICLE))[1]
+                sure = head.endswith(_TA_MARBUTA)
+                after_ta = [(L, *r) for r in spelling_readings(marked)] if sure else []
                 found = dict.fromkeys(
                     self.join(head, h) + t[1:]
-                    for t in self.readings(tail, lexicon)
+                    for t in self.readings(tail, lexicon) or after_ta
                     for h in heads
                 )
                 if found:

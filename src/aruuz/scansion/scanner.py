@@ -19,7 +19,7 @@ from aruuz.core import (
 )
 
 from .article import ARTICLE, ArticleRules, head_readings
-from .letters import ALIF, KHARI_ZABAR, SHADD, final_marks, strip_marks
+from .letters import ALIF, KHARI_ZABAR, SHADD, cut_after, final_marks, strip_marks
 from .marks import MOST_READINGS, constrain, has_telling_marks
 from .normalizer import surface_of
 from .persian import Persian
@@ -33,8 +33,11 @@ _SHORTEST_PART: Final = 2
 _SURE_PART: Final = 4
 _HAMZA_YE: Final = "ئے"
 _WAW: Final = "و"
+_IYAT: Final = "یت"
 _HAMZA: Final = "ء"
 _VOWEL_LETTERS: Final = frozenset("اآویے")
+_NO: Final = "لا"  # the Arabic one: لاالٰہ
+_SAR_O: Final[Weights] = (WEIGHT_SHORT, WEIGHT_FLEX)
 _HALF_SPACE: Final = "\u200c"
 
 Spellings = Callable[[str], tuple[str, ...]]  # the marked forms of a word on record
@@ -61,11 +64,14 @@ class UrduWordScanner:
 
     def read(self, line: NormalizedLine, lexicon: Lexicon) -> tuple[WordReading, ...]:
         found: list[WordReading] = []
+        last = len(line.words) - 1
         for i, word in enumerate(line.words):
             parts = line.raw[word.span.start : word.span.end].split(_HALF_SPACE)
             by_parts = self._by_parts(i, parts, lexicon) if len(parts) > 1 else None
             reading = by_parts or self._read(i, word.surface, lexicon)
-            following = line.words[i + 1].surface if i + 1 < len(line.words) else ""
+            following = line.words[i + 1].surface if i < last else ""
+            if self._persian and self._persian.is_sar_o(word.surface, following):
+                reading = _reading(i, (_SAR_O,), ReadingSource.COMPOUND_SPLIT)
             found.append(self._with_ending(reading, word.surface, following))
         return tuple(found)
 
@@ -98,6 +104,15 @@ class UrduWordScanner:
         )
         return _reading(index, tuple(whole), ReadingSource.HALF_SPACE)
 
+    def _known_parts(self, word: str, lexicon: Lexicon) -> tuple[str, ...]:
+        """The parts of a word that can only be a compound: خود|گیر, لا|الٰہ."""
+        if self._persian and all(parts := self._persian.beside_silent_waw(word)):
+            return parts
+        head, rest = cut_after(word, len(_NO))
+        if strip_marks(head) == _NO and rest[:1] == ALIF and lexicon.lookup(strip_marks(rest)):
+            return head, rest
+        return ()
+
     def _allowed(
         self, index: int, word: str, readings: tuple[Weights, ...], source: ReadingSource
     ) -> WordReading:
@@ -116,7 +131,7 @@ class UrduWordScanner:
             return _reading(index, parts, ReadingSource.COMPOUND_SPLIT)
         entry = lexicon.lookup(surface)
         if entry is not None and not (self._article and self._article.is_marked_compound(surface)):
-            readings = _less_final_hamza(surface, entry.readings)
+            readings = _with_iyat(surface, _less_final_hamza(surface, entry.readings))
             return self._allowed(index, surface, readings, ReadingSource.LEXICON)
         if self._article and (parts := self._article.one_token(surface, lexicon)):
             return _reading(index, parts, ReadingSource.COMPOUND_SPLIT)
@@ -131,9 +146,16 @@ class UrduWordScanner:
             return self._allowed(index, surface, izafat, ReadingSource.IZAFAT_FORM)
         if modern := _bare_ye(strip_marks(surface), lexicon):
             return self._allowed(index, surface, modern, ReadingSource.OLD_SPELLING)
+        if abstract := _iyat(surface, lexicon):
+            return self._allowed(index, surface, abstract, ReadingSource.COMPOUND_SPLIT)
         if self._persian and (rest := self._persian.after_contraction(surface)):
             read = self._read(index, rest, lexicon)
             return replace(read, source=ReadingSource.COMPOUND_SPLIT)
+        if known := self._known_parts(surface, lexicon):
+            each = [self._read(index, part, lexicon) for part in known]
+            choices = _combined([(r.weights, *r.alternatives) for r in each])
+            whole = dict.fromkeys(tuple(chain(*choice)) for choice in choices)
+            return _reading(index, tuple(whole), ReadingSource.COMPOUND_SPLIT)
         # The marks choose among the readings of the bare letters as well.
         both = (*spelling_readings(surface), *spelling_readings(strip_marks(surface)))
         spelled = tuple(dict.fromkeys(both))
@@ -183,6 +205,31 @@ def _less_final_hamza(word: str, readings: tuple[Weights, ...]) -> tuple[Weights
         return readings
     spoken = (r[:-1] if len(r) > 1 and r[-1] == WEIGHT_SHORT else r for r in readings)
     return tuple(dict.fromkeys(spoken))
+
+
+def _is_iyat(word: str) -> bool:
+    """An abstract noun like کیفیت; not شکایت, nor نیت, whose ye is always double."""
+    stem = strip_marks(word).removesuffix(_IYAT)
+    return stem != strip_marks(word) and len(stem) > 2 and stem[-1] not in _VOWEL_LETTERS
+
+
+def _with_iyat(word: str, readings: tuple[Weights, ...]) -> tuple[Weights, ...]:
+    """قومیت is said qau-miy-yat and qau-mi-yat; the dictionary may have only the first."""
+    if not _is_iyat(word) or SHADD in word:
+        return readings
+    double = (WEIGHT_LONG, WEIGHT_LONG)
+    light = [(*r[:-2], WEIGHT_SHORT, WEIGHT_LONG) for r in readings if r[-2:] == double]
+    return tuple(dict.fromkeys((*readings, *light)))
+
+
+def _iyat(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
+    """Both readings of an unknown abstract noun, from the word it is made of."""
+    entry = lexicon.lookup(strip_marks(word).removesuffix(_IYAT)) if _is_iyat(word) else None
+    if entry is None:
+        return ()
+    stems = [opens_syllable(r)[:-1] for r in entry.readings]
+    ends = [(WEIGHT_LONG, WEIGHT_LONG), (WEIGHT_SHORT, WEIGHT_LONG)][: 1 if SHADD in word else 2]
+    return tuple(dict.fromkeys((*stem, *end) for end in ends for stem in stems))
 
 
 def _bare_ye(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:

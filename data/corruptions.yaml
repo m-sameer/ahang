@@ -17,3 +17,451 @@ corruptions:
     text: اک غزل اور پڑھ لو، والسّلام!
     restored: اک غزل تم اور پڑھ لو، والسّلام!
     note: the word تم is missing
+
+  # Second and third review by the user, 2026-12-25: docs/reviews/
+
+  - book: iqbal
+    poem: bal-e-jibril-bj-ghazal-2-045
+    text: 'سما سکا نہ دوعالم میں مردِ آفاقی'
+    restored: 'سما سکا نہ دو عالم میں مردِ آفاقی'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bal-e-jibril-bj-ghazal-2-056
+    text: 'کھو نہ جا اس سَحروشام میں اے صاحبِ ہوش!'
+    restored: 'کھو نہ جا اس سحر و شام میں اے صاحبِ ہوش!'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bal-e-jibril-bj-manzumat-002
+    text: 'جس سے دِکھاتی ہے ذات زِیروبمِ ممکنات'
+    restored: 'جس سے دِکھاتی ہے ذات زیر و بمِ ممکنات'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bal-e-jibril-bj-manzumat-002
+    text: 'تیرے شب وروز کی اور حقیقت ہے کیا'
+    restored: 'تیرے شب و روز کی اور حقیقت ہے کیا'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bal-e-jibril-bj-manzumat-021
+    text: 'عطا ہُوئی ہے تجھے روزوشب کی بیتابی'
+    restored: 'عطا ہُوئی ہے تجھے روز و شب کی بیتابی'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bal-e-jibril-bj-manzumat-024
+    text: 'میرے فتنے جامۀ عقل و خِرد کا تاروپو'
+    restored: 'میرے فتنے جامۀ عقل و خِرد کا تار و پو'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-1-ghazal-010
+    text: 'کوئی بات صبرآزما چاہتا ہوں'
+    restored: 'کوئی بات صبر آزما چاہتا ہوں'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-1-nazm-034
+    text: 'دِکھا دوں گا جہاں کو جو مر ی آنکھوں نے دیکھا ہے'
+    restored: 'دِکھا دوں گا جہاں کو جو مری آنکھوں نے دیکھا ہے'
+    note: 'a stray or wrong mark or space'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-1-nazm-041
+    text: 'اشک بن کر سرِمژگاں سے اٹک جاؤں میں'
+    restored: 'اشک بن کر سرِ مژگاں سے اٹک جاؤں میں'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-1-nazm-048
+    text: 'پیام سجدے کا یہ زیروبم ہُوا مجھ کو'
+    restored: 'پیام سجدے کا یہ زیر و بم ہُوا مجھ کو'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-2-ghazal-007
+    text: 'جوشاخِ نازک پہ آشیانہ بنے گا، ناپائدار ہو گا'
+    restored: 'جو شاخِ نازک پہ آشیانہ بنے گا، ناپائدار ہو گا'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-3-ghazal-006
+    text: 'دمِ طوف کرمکِ شمع نے یہ کہا کہ وہ اَثرِکہن'
+    restored: 'دمِ طوف کرمکِ شمع نے یہ کہا کہ وہ اَثرِ کہن'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-3-ghazal-006
+    text: 'نہ وہ غزنوی میںتڑپ رہی، نہ وہ خم ہے زُلفِ ایاز میں'
+    restored: 'نہ وہ غزنوی میں تڑپ رہی، نہ وہ خم ہے زُلفِ ایاز میں'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-3-nazm-033
+    text: 'اے دلِ کون ومکاں کے رازِ مضمر! فاش ہو'
+    restored: 'اے دلِ کون و مکاں کے رازِ مضمر! فاش ہو'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-zarifana-002
+    text: 'روشِ مغربی ہے مدِّنظر'
+    restored: 'روشِ مغربی ہے مدِّ نظر'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: bang-e-dra-bd-zarifana-018
+    text: 'ہے مداوائے جنُون نشترِ تعلیمِ جدید'
+    restored: 'ہے مداوائے جنُوں نشترِ تعلیمِ جدید'
+    note: 'the closing ن is ں'
+
+  - book: iqbal
+    poem: loose-1
+    text: 'گئسوئے اُردو ابھی منّت پذیر شانہ ہے'
+    restored: 'گیسوئے اُردو ابھی منّت پذیر شانہ ہے'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-ain-001
+    text: 'عقل کے نقصان سے اُٹھتا ہے خیال انتفاع'
+    restored: 'عقل کے نقصاں سے اُٹھتا ہے خیال انتفاع'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-alif-007
+    text: 'کام یاروں کا بہ قدرٕ لب و دنداں نکلا'
+    restored: 'کام یاروں کا بہ قدرِ لب و دنداں نکلا'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-alif-036
+    text: 'رخ پہ ہر قطرۂ عرق دیدۂ حیراں سمجھا'
+    restored: 'رخ پہ ہر قطرہ عرق دیدۂ حیراں سمجھا'
+    note: 'the text as the user corrected it'
+
+  - book: ghalib
+    poem: diwan-gh-alif-036
+    text: 'ہر قدم سائے کو میں اپنے شبستان سمجھا'
+    restored: 'ہر قدم سائے کو میں اپنے شبستاں سمجھا'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-alif-042
+    text: 'ہر پارۂ سنگ لختِ دلِ کوہِ طور تھا'
+    restored: 'ہر پارہ سنگ لختِ دلِ کوہِ طور تھا'
+    note: 'the text as the user corrected it'
+
+  - book: ghalib
+    poem: diwan-gh-alif-047
+    text: 'آئینہ ہوں شکستنِ طرفٕ کلاہ کا'
+    restored: 'آئینہ ہوں شکستنِ طرفِ کلاہ کا'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-kaf-001
+    text: 'اس عمل میں عیش کی لذٓت نہیں ملتی اسدؔ'
+    restored: 'اس عمل میں عیش کی لذّت نہیں ملتی اسدؔ'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-mim-003
+    text: 'وہ حلقۂ ہائے زلف، کمیں میں ہیں اے خدا'
+    restored: 'وہ حلقہ ہائے زلف، کمیں میں ہیں اے خدا'
+    note: 'the text as the user corrected it'
+
+  - book: ghalib
+    poem: diwan-gh-nun-004
+    text: 'ہے گریبان ننگِ پیراہن جو دامن میں نہیں'
+    restored: 'ہے گریباں ننگِ پیراہن جو دامن میں نہیں'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-nun-008
+    text: 'دل میں چُھری چبھو مژہ گر خون چکاں نہیں'
+    restored: 'دل میں چُھری چبھو مژہ گر خوں چکاں نہیں'
+    note: 'the text as the user corrected it'
+
+  - book: ghalib
+    poem: diwan-gh-nun-013
+    text: 'سرابِ یقین ہیں پریشان نگاہاں'
+    restored: 'سرابِ یقیں ہیں پریشاں نگاہاں'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-nun-017
+    text: 'میرے دعوے پہ یہ حجّت ہےکہ مشہور نہیں'
+    restored: 'میرے دعوے پہ یہ حجّت ہے کہ مشہور نہیں'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-nun-024
+    text: 'کہ "آج بزم میں کچھ فتنۂ و فساد نہیں"'
+    restored: 'کہ "آج بزم میں کچھ فتنہ و فساد نہیں"'
+    note: 'the text as the user corrected it'
+
+  - book: ghalib
+    poem: diwan-gh-nun-028
+    text: 'میری آہیں بخیئہ چاکِ گریباں ہو گئیں'
+    restored: 'میری آہیں بخیۂ چاکِ گریباں ہو گئیں'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-re-003
+    text: 'آتش پرست کہتے ہیں اہلَ جہاں مجھے'
+    restored: 'آتش پرست کہتے ہیں اہلِ جہاں مجھے'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-re-005
+    text: 'ہے خوںِ جگر جوش میں، دل کھول کے روتا'
+    restored: 'ہے خونِ جگر جوش میں، دل کھول کے روتا'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-gh-te-002
+    text: 'علی اللّرغمِ دشمن، شہیدِ وفا ہوں'
+    restored: 'علی الرّغمِ دشمن، شہیدِ وفا ہوں'
+    note: 'the article is spelled with a lam too many'
+
+  - book: ghalib
+    poem: diwan-gh-wao-001
+    text: 'بجائے دانہ خرمن یک بیابان بیضۂ قمری'
+    restored: 'بجائے دانہ خرمن یک بیاباں بیضۂ قمری'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-ye-058
+    text: 'گویا کہ تختۂ مشق ہے خطِّ غبار کے'
+    restored: 'گویا کہ تختہ مشق ہے خطِّ غبار کے'
+    note: 'the text as the user corrected it'
+
+  - book: ghalib
+    poem: diwan-gh-ye-087
+    text: 'یقین ہے ہم کو بھی، لیکن اب اس میں دم کیا ہے'
+    restored: 'یقیں ہے ہم کو بھی، لیکن اب اس میں دم کیا ہے'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-ye-088
+    text: 'آسمان بیضۂ قمری نظر آتا ہے مجھے'
+    restored: 'آسماں بیضۂ قمری نظر آتا ہے مجھے'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-ye-089
+    text: 'بُھوکے نہیں ہیں سیرِ گلستان کے ہم ولے'
+    restored: 'بُھوکے نہیں ہیں سیرِ گلستاں کے ہم ولے'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-gh-ye-099
+    text: 'گر دام یہ ہے و سعتِ صحرا شکار ہے'
+    restored: 'گر دام یہ ہے وسعتِ صحرا شکار ہے'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: diwan-ms-001
+    text: 'آم کا کون مردِ میدان ہے'
+    restored: 'آم کا کون مردِ میداں ہے'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-qs-001
+    text: 'کفِ ہر خاک بہ گردون شدہ قمری پرواز'
+    restored: 'کفِ ہر خاک بہ گردوں شدہ قمری پرواز'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-qs-010
+    text: 'تجھ کو شرفِ مہرِ جہان تاب مُبارک!'
+    restored: 'تجھ کو شرفِ مہرِ جہاں تاب مُبارک!'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-qs-011
+    text: 'اَے جہان دارِ آفتاب آثار'
+    restored: 'اَے جہاں دارِ آفتاب آثار'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: diwan-qs-011
+    text: 'دُھوپ کھاوے کہاں تلک جان دار'
+    restored: 'دُھوپ کھاوے کہاں تلک جاں دار'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z2-gh-001
+    text: 'بس کہ ہیں بے خود و وارفتہ و حیران گل و صبح'
+    restored: 'بس کہ ہیں بے خود و وارفتہ و حیراں گل و صبح'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-alif-004
+    text: 'پائے صد موج بہ طوفان کدۂ دل باندھا'
+    restored: 'پائے صد موج بہ طوفاں کدۂ دل باندھا'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-alif-010
+    text: 'بہارِ سنبلستان جلوہ گر ہے آں سوئے دریا'
+    restored: 'بہارِ سنبلستاں جلوہ گر ہے آں سوئے دریا'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-alif-017
+    text: 'مگر وہ شوخ ہے طوفاں طرازِ شوقِ خون ریزی'
+    restored: 'مگر وہ شوخ ہے طوفاں طرازِ شوقِ خوں ریزی'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-alif-025
+    text: 'الفتِ زر ہمہ نقصان ہے، کہ آخر قارون'
+    restored: 'الفتِ زر ہمہ نقصاں ہے، کہ آخر قارون'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-bari-ye-017
+    text: 'باوجودِ مشقِ و حشت ہا، رمیدن منع ہے'
+    restored: 'باوجودِ مشقِ وحشت ہا، رمیدن منع ہے'
+    note: 'a stray or wrong mark or space'
+
+  - book: ghalib
+    poem: z3-gh-bari-ye-017
+    text: 'بے خودی، فرمان روائے حیرت آبادِ جنوں'
+    restored: 'بے خودی، فرماں روائے حیرت آبادِ جنوں'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-bari-ye-022
+    text: 'خوابِ جمعیّتِ مخمل ہے پریشان مجھ سے'
+    restored: 'خوابِ جمعیّتِ مخمل ہے پریشاں مجھ سے'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-bari-ye-034
+    text: 'آسمان سے بادہ گل فام گر برسا کرے'
+    restored: 'آسماں سے بادۂ گل فام گر برسا کرے'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-chhoti-ye-013
+    text: 'انسان نیاز مندِ ازل ہے کہ جوں کماں'
+    restored: 'انساں نیاز مندِ ازل ہے کہ جوں کماں'
+    note: 'the closing ن is ں'
+
+  - book: ghalib
+    poem: z3-gh-he-001
+    text: 'یارو، اسدؔ کا نام و نشان کیا؟'
+    restored: 'یارو، اسدؔ کا نام و نشاں کیا؟'
+    note: 'the closing ن is ں'
+
+  - book: iqbal
+    poem: zarb-e-kalim-zk-adabiyat-014
+    text: 'ساحل کی سوغات! خاروخس و خاک'
+    restored: 'ساحل کی سوغات! خار و خس و خاک'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: zarb-e-kalim-zk-islam-020
+    text: 'کھا گئی رُوحِ فرنگی کو ہوائے زروسِیم'
+    restored: 'کھا گئی رُوحِ فرنگی کو ہوائے زر و سیم'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: zarb-e-kalim-zk-islam-049
+    text: 'ہر لحظہ ہے دانے کو جُنوں نشوونَما کا'
+    restored: 'ہر لحظہ ہے دانے کو جُنوں نشو و نما کا'
+    note: 'two words are written as one'
+
+  - book: iqbal
+    poem: zarb-e-kalim-zk-siyasiyat-002
+    text: 'ہَوس کی خُون ریزیاں چھُپاتی ہے عقلِ عیّار کی نمائش'
+    restored: 'ہَوس کی خُوں ریزیاں چھُپاتی ہے عقلِ عیّار کی نمائش'
+    note: 'the closing ن is ں'
+
+  - book: iqbal
+    poem: zarb-e-kalim-zk-taleem-018
+    text: 'کہ بیچ کھائے مسلماں کا جامٔہ احرام!'
+    restored: 'کہ بیچ کھائے مسلماں کا جامۂ احرام!'
+    note: 'a stray or wrong mark or space'
+
+  # Fourth review by the user, 2026-12-25
+
+  - book: ghalib
+    poem: diwan-gh-alif-042
+    text: 'جوہرِ سواد، جلوۂ مژگانِ حور تھا'
+    restored: 'جوہر سواد، جلوۂ مژگانِ حور تھا'
+    note: 'an izafat that is not there'
+
+  - book: ghalib
+    poem: diwan-gh-re-004
+    text: 'الٰہی یک قیامتِ خاور آ ٹوٹے بدخشاں پر'
+    restored: 'الٰہی یک قیامت خاور آ ٹوٹے بدخشاں پر'
+    note: 'an izafat that is not there'
+
+  - book: ghalib
+    poem: diwan-gh-ye-075
+    text: 'نہیں کچھ سُبحۂ و زُنّار کے پھندے میں گیرائی'
+    restored: 'نہیں کچھ سُبحہ و زُنّار کے پھندے میں گیرائی'
+    note: 'an izafat that is not there'
+
+  - book: ghalib
+    poem: diwan-qs-001
+    text: 'طور، مشعل بہ کف از جلوۂ تنزیہہِ بہار'
+    restored: 'طور، مشعل بہ کف از جلوۂ تنزیہ بہار'
+    note: 'a letter too many, and an izafat that is not there'
+
+  - book: ghalib
+    poem: diwan-qt-001
+    text: 'فرق سے تیرے کرے کسبِ سعادتِ اِکلیل'
+    restored: 'فرق سے تیرے کرے کسبِ سعادت اِکلیل'
+    note: 'an izafat that is not there'
+
+  - book: ghalib
+    poem: diwan-sr-003
+    text: 'جسے کہتے ہیں خوشی، ا س نے بلائیں لے کر'
+    restored: 'جسے کہتے ہیں خوشی، اس نے بلائیں لے کر'
+    note: 'a space inside a word'
+
+  - book: ghalib
+    poem: z4-qadir-nama
+    text: 'نااُمّیدی یاس اور اُمّید آس'
+    restored: 'نااُمیدی یاس اور اُمّید آس'
+    note: 'a tashdid that is not there'
+
+  - book: ghalib
+    poem: diwan-gh-nun-018
+    text: 'گر چراغانِ سرِ راہ گُزرِ باد نہیں'
+    restored: 'گر چراغانِ سرِ رہ گُزرِ باد نہیں'
+    note: 'راہ for رہ (as in the text of Frances Pritchett)'
+
+  - book: ghalib
+    poem: diwan-gh-nun-022
+    text: 'ناگوارا ہے ہمیں، احسانِ صاحبِ دولتاں'
+    restored: 'ناگوارا ہے ہمیں، احسانِ صاحب دولتاں'
+    note: 'an izafat that is not there (as in the text of Frances Pritchett)'
+
+  - book: ghalib
+    poem: diwan-gh-he-002
+    text: 'جوہرِ طلسمِ عقدۂ مشکل ہے آئینہ'
+    restored: 'جوہر طلسمِ عقدۂ مشکل ہے آئینہ'
+    note: 'an izafat that is not there (as in the text of Frances Pritchett)'
+
+  - book: ghalib
+    poem: diwan-gh-ye-014
+    text: 'سایۂ دیوار سے سیلابِ در و دیوار ہے'
+    restored: 'سایۂ دیوار سیلابِ در و دیوار ہے'
+    note: 'a word too many (as in the text of Frances Pritchett)'
+
+  - book: ghalib
+    poem: diwan-gh-ye-061
+    text: 'درسِ عنوانِ تماشا، بہ تغافلِ خُوشتر'
+    restored: 'درسِ عنوانِ تماشا، بہ تغافل خُوشتر'
+    note: 'an izafat that is not there (as in the text of Frances Pritchett)'
+
+  - book: ghalib
+    poem: diwan-gh-alif-006
+    text: 'دل میرا سوزِ نہاں سے بے محابا جل گیا'
+    restored: 'دل مرا سوزِ نہاں سے بے محابا جل گیا'
+    note: 'میرا for مرا (as in the text of Frances Pritchett)'

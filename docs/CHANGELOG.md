@@ -3,6 +3,38 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-25: what the notes of the reviews had in common
+
+Of the 106 lines with a note or a new answer, 88 scanned already. For the rest (C-46):
+
+* Words like کیفیت (قومیت, غیریت, مدنیت) have their ye double or single.
+* A zer or ۂ before و is ignored. Before ہے it is not: one more broken line passed.
+* جنیدی is in the dictionary, so that its misplaced tashdid is understood (جُنیّدی).
+* 13 more misprints, 76 in all; six of them as the text of Pritchett has the line.
+* One more ruling, now 113. All hold.
+
+7 lines gained a meter and none lost one; three left a meter foreign to their poem. Lines
+without a meter, even with the poem: 342, before 349. The Pritchett and qafiya figures
+are the same. Broken lines that pass: dropped 77, before 78; the rest the same.
+
+## 2026-12-25: words written together, and misprints
+
+The user reviewed 62 more of the lines without a meter
+(`docs/reviews/no-bahr-2026-12-25-second.jsonl`).
+
+* **Engine** (C-45): the silent و of خود and خوش inside longer words, سرو that is سر و,
+  رومۃُالکُبریٰ and لاالٰہ by their parts, and no cut beside a half-space (خوں‌گشتہ).
+* **Dictionary**: باتمیز, بندوبست, سروکار, and خوشیاں, which was guessed wrongly.
+* **Text**: 61 misprints with the right text in `data/corruptions.yaml`, 63 in all. Most
+  have ن for ں or two words run together. Their pages show the corrected line; the lines
+  are still scanned and counted as they stand.
+* 15 of the answers joined the rulings, now 112. All hold.
+* Left out, with the reasons in C-45: two wider rules, for any joined و and any final ن.
+
+17 lines gained a meter, none lost one and none changed meter. Lines of Ghalib and Iqbal
+without a meter, even with the poem: 349 (224 and 125), before 366. The Pritchett and
+qafiya figures and the broken lines that pass (78, 10, 8, 87) are the same.
+
 ## 2026-12-25: a package, a license and a colophon
 
 * ahang is a package that works without the repository: `import ahang`, `ahang.load()`,

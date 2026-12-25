@@ -122,7 +122,7 @@ and the figures before and after. Add to it with every change of the engine or s
   **machine-generated** by `scripts/build_qafiya_set.py` from the
   transliteration in `pritchett.jsonl`; `qafiya_baseline.jsonl` is the
   legacy verdict on them (`scripts/export_legacy_qafiya.py`). Never hand-edit.
-* `tests/golden/rulings.jsonl` — 97 lines the user ruled on (2026-12-25), with the
+* `tests/golden/rulings.jsonl` — 113 lines the user ruled on (2026-12-25), with the
   weights of the ruled words. All hold (2026-12-25). `failing` marks one not read as
   ruled; take it off when a change mends the line. The answers themselves are in `docs/reviews/`.
 * `tests/golden/robustness.json` — how many deliberately broken lines still pass, how

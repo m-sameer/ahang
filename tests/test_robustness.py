@@ -51,7 +51,7 @@ def test_a_ruling_holds_unless_it_is_marked_failing(services: Services, ruling: 
 
 
 def test_every_ruling_is_named_once() -> None:
-    assert len({r.id for r in RULINGS}) == len(RULINGS) == 97
+    assert len({r.id for r in RULINGS}) == len(RULINGS) == 113
 
 
 def test_the_right_meter_with_the_wrong_weights_is_not_enough(services: Services) -> None:

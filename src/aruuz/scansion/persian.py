@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from aruuz.core import WEIGHT_LONG, WEIGHT_SHORT, Lexicon
 
-from .letters import ALIF, ALIF_MADD, SHORT_VOWEL_MARKS, strip_marks
+from .letters import ALIF, ALIF_MADD, SHORT_VOWEL_MARKS, VOWELS, cut_after, strip_marks
 from .marks import fits
 from .meter_data import load_yaml
 from .spelling import marked_weights
@@ -28,6 +28,7 @@ L: Final = WEIGHT_LONG
 S: Final = WEIGHT_SHORT
 _GLIDES: Final = frozenset("وی")
 _ANY_CONSONANT: Final = "ب"
+_SAR_O: Final = "سرو"
 
 
 class _Data(BaseModel):
@@ -61,6 +62,8 @@ class PersianRules(_Data):
     verb_prefixes: tuple[str, ...]
     contractions: frozenset[str]
     heard_at_end: frozenset[str]
+    silent_waw: frozenset[str]
+    sar_o_before: frozenset[str]
 
 
 def load_persian(data_dir: Path) -> PersianRules:
@@ -98,6 +101,24 @@ class Persian:
         if bare[:1] in self.rules.contractions and bare[1:2] == ALIF_MADD:
             return word[word.index(ALIF_MADD) :]
         return ""
+
+
+    def is_sar_o(self, word: str, following: str) -> bool:
+        return word == _SAR_O and strip_marks(following) in self.rules.sar_o_before
+
+    def beside_silent_waw(self, word: str) -> tuple[str, str]:
+        """The خود and گیر of خودگیر, the سر and خوش of سرخوش; empty if neither is in it.
+
+        Not before a vowel, which takes the last consonant with it (خودی, khu-dii).
+        """
+        bare = strip_marks(word)
+        for known in self.rules.silent_waw:
+            rest = bare.removeprefix(known)
+            if rest != bare and len(rest) > 1 and rest[0] not in VOWELS:
+                return cut_after(word, len(known))
+            if bare.endswith(known) and len(bare) > len(known) + 1:
+                return cut_after(word, len(bare) - len(known))
+        return "", ""
 
 
 def _spoken(weights: Weights) -> tuple[Weights, ...]:

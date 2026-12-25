@@ -101,3 +101,8 @@ contractions: [ک, ز]
 # Arabic words whose written last vowel may be heard: in-na, haq-qu, la-ka, ghaa-li-ba.
 # Only these: as a rule for every word it let more broken lines pass (user, 2026-12-25).
 heard_at_end: [اِنَّ, حقُ, رَفَعْنَالَکَ, لَاغَالِبَ]
+# The waw is written and not said (khud, khush), also inside a longer word that the
+# dictionary does not have: خودگیر, سرخوش (user, 2026-12-25).
+silent_waw: [خود, خوش]
+# Before these سرو is no cypress but سر و, sar-o (user, 2026-12-25).
+sar_o_before: [برگ, کار, پا, پائی, پائے, سامان, ساماں]

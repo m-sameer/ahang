@@ -53,6 +53,17 @@ def final_marks(word: str) -> str:
     return word[len(word.rstrip("".join(DIACRITICS))) :]
 
 
+def cut_after(word: str, letters: int) -> tuple[str, str]:
+    """The word in two after so many letters; marks stay with the letter they are on."""
+    seen = 0
+    for at, char in enumerate(word):
+        if char not in DIACRITICS:
+            if seen == letters:
+                return word[:at], word[at:]
+            seen += 1
+    return word, ""
+
+
 def strip_weightless(text: str) -> str:
     """Remove do-chashmi he and noon ghunna, which carry no weight."""
     return text.translate(_NO_ASPIRATE_OR_GHUNNA)

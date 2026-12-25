@@ -31,6 +31,7 @@ from aruuz.core.models import CharSpan
 from .article import ARTICLE, ArticleRules
 from .letters import (
     DIACRITICS,
+    HAMZA_ABOVE,
     HE,
     IZAFAT_MARKS,
     PESH,
@@ -146,7 +147,8 @@ def word_options(
         if al is not None and al.article is not None:
             _absorb_article(words, options, i, al.article, sure=has_article[i + 1])
     for i, word in enumerate(words):
-        if LicenseKind.IZAFAT in rules and has_izafat(word.surface):
+        following = words[i + 1].surface if i + 1 < len(words) else ""
+        if _is_izafat(word.surface, following, rules.get(LicenseKind.IZAFAT)):
             joining = [o for o in options[i] if o.joins_next]
             plain = [o for o in options[i] if not o.joins_next]
             izafat = _izafat(word, i, plain, in_lexicon[i])
@@ -258,6 +260,15 @@ def _absorb_article(
 
 def has_izafat(surface: str) -> bool:
     return surface[-1:] in IZAFAT_MARKS or ZER in final_marks(surface)
+
+
+def _is_izafat(word: str, following: str, rule: LicenseDecl | None) -> bool:
+    """Whether the word has an izafat, and not a mark that slipped in where none can
+    be.  A hamza on a ye is left alone: پایٔ is how some write پائی."""
+    if rule is None or not has_izafat(word):
+        return False
+    on_a_ye = word[-1:] == HAMZA_ABOVE and strip_marks(word)[-1:] == "ی"
+    return on_a_ye or strip_marks(following) not in rule.blocked_before
 
 
 def rare_options(

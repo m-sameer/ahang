@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 
 from aruuz.adapters.corpus import load_corpus
 
@@ -72,9 +73,13 @@ def test_a_known_corruption_is_tied_to_its_line(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(not REAL.is_dir(), reason="run scripts/fetch_corpus.py first")
 def test_the_known_corruptions_are_in_the_real_corpus() -> None:
-    [ghalib, _] = load_corpus(REAL, DATA / "corruptions.yaml").books
-    found = {p.id: list(p.restored.values()) for p in ghalib.poems if p.restored}
-    assert found == {
-        "z1-gh-010": ["نباتاتِ زمیں سے ان کو کیا نسبت؟ معاذ اللّٰہ"],
-        "z4-qadir-nama": ["اک غزل تم اور پڑھ لو، والسّلام!"],
+    corpus = load_corpus(REAL, DATA / "corruptions.yaml")
+    found = {
+        (book.slug, poem.id, poem.lines[n - 1], restored)
+        for book in corpus.books
+        for poem in book.poems
+        for n, restored in poem.restored.items()
     }
+    listed = yaml.safe_load((DATA / "corruptions.yaml").read_text(encoding="utf-8"))["corruptions"]
+    assert found == {(c["book"], c["poem"], c["text"], c["restored"]) for c in listed}
+    assert len(found) == 76

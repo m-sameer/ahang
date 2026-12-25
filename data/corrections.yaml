@@ -748,3 +748,20 @@ corrections:
   # now = only, the Sanskrit word.  The Persian enclitic is a consonant cluster of
   # which only the te counts (user, 2026-12-25).  “محلِّ نورِ تجلّی ست راے انور شاہ
   - {word: ست, weights: ["-", "="], status: approved}
+
+  # now --=- only.  جو بے شعور ہوں یوں باتمیز بن بیٹھیں (user, 2026-12-25)
+  - {word: باتمیز, weights: ["=-=-"], status: approved}
+
+  # now === and =-=; band-o-bast.  شہِ گل نے کیا جب بندوبستِ گلشن آرائی (user, 2026-12-25)
+  - {word: بندوبست, weights: ["=-=-"], status: approved}
+
+  # now -==- only; also sar-o-kaar.  (شاعری سے نہیں مجھے سروکار) (user, 2026-12-25)
+  - {word: سروکار, weights: ["-==-", "--=-"], status: approved}
+
+  # not in the dictionary, and guessed as kho-shi-; khu-shi-yaa and khush-yaa.
+  # ایسی خوشیاں ہمیں نصیب کہاں
+  - {word: خوشیاں, weights: ["-=x", "=x"], status: approved}
+
+  # not in the dictionary; also with the noon doubled, which the tashdid here, typed a
+  # letter late, stands for.  کہ ہوں ایک جُنیّدی و اردشیری (user, 2026-12-25)
+  - {word: جنیدی, marks: [جُنَیدی, جُنَّیدی], status: approved}

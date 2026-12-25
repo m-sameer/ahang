@@ -49,6 +49,8 @@ licenses:
   - kind: izafat
     urdu: اضافت
     description: The izafat kasra turns the final consonant into a new, flexible syllable.
+    # No izafat can stand before these, so a zer or ۂ there is a slip (سبحۂ و زنار, C-46).
+    blocked_before: [و]
   - kind: waw-e-atf
     urdu: واوِ عطف
     # After an alif it stays a syllable of its own, after ی, ے or و it may (C-32).

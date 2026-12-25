@@ -675,6 +675,22 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   same for every word, and unmarked homographs of the verbs (نہ, چشم), as both let more
   broken lines pass; and noun endings, which gave 14 words of the corpus a new
   reading, mostly a wrong one.
+* **C-45 — words written together (user, 2026-12-25).** The و of خود and خوش is silent also
+  inside a longer word that the dictionary does not have (خودگیر `==-`, سرخوش `==`), unless a
+  vowel follows (خودی). سرو before برگ, کار, پا, سامان is سر و, `-x`, and no cypress. A word with
+  ۃ and an article inside it, and one in لا before an alif, are read by their parts
+  (رومۃُالکُبریٰ, لاالٰہ). A word is not cut after a nasal where a half-space parts it already
+  (خوں‌گشتہ was read as خوںگ شتہ). Tried and left out: cutting any unknown word at a و, which
+  also cut فروختن and پھونکا; and letting any final ن after a long vowel be ں, which lost 8
+  lines of the Pritchett set and gave 12 of the corpus another meter.
+* **C-46 — کیفیت and its like, and an izafat before و (user, 2026-12-25).** An abstract noun in
+  یت has its ye double or single, `==` or `-=`, also where the dictionary has only the
+  first (قومیت); a written tashdid leaves only the double one. Not a word like شکایت, nor
+  one with a stem of two letters (نیت, اذیت). A zer or ۂ before و is ignored, as no izafat can
+  stand there (سبحۂ و زنار). Tried and left out: the same before ہے, and leaving out any one
+  izafat, as more broken lines pass; and ہ after a consonant weighing nothing (بند ہو گیا),
+  which mended 14 lines, lost 17 of the Pritchett set, and doubled the broken lines that
+  pass with a word repeated or inserted.
 
 ## 14. Golden seed (12 canonical couplets)
 
