@@ -68,3 +68,4 @@ extraPaths = ["src", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]

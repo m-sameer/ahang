@@ -179,9 +179,9 @@ def test_without_a_baseline_the_page_still_has_statistics(client: TestClient) ->
 def test_the_real_baseline_covers_the_real_corpus() -> None:
     corpus = load_corpus(DATA / "corpus")
     legacy = load_legacy(DATA.parent / "tests" / "golden" / "baseline.jsonl", corpus)
-    assert {slug: len(lines) for slug, lines in legacy.items()} == {"ghalib": 8745, "iqbal": 9469}
+    assert {slug: len(lines) for slug, lines in legacy.items()} == {"ghalib": 8745, "iqbal": 9473}
     found = sum(line.name is not None for lines in legacy.values() for line in lines)
-    assert found == 18214 - 3467
+    assert found == 18218 - 3334
 
 
 def test_the_verified_lines_score_both_engines(services: Services) -> None:

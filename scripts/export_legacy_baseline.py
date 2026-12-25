@@ -8,6 +8,11 @@ Usage:
     uv run python scripts/export_legacy_baseline.py
     uv run python scripts/export_legacy_baseline.py --resume
     uv run python scripts/export_legacy_baseline.py --corpus ghalib --limit 1000
+    uv run python scripts/export_legacy_baseline.py --reuse   # after a change of the corpus
+
+The corpus is the one of ``scripts/fetch_corpus.py``.  ``--reuse`` scans only lines
+whose text the present baseline does not have, so the legacy engine must be the one
+that made it: commit ef496b0 of aruuz-nigar with its dictionary of 2026-12-23.
 
 The legacy package is loaded from a sibling directory (default:
 ``../aruuz-nigar``, override with ``--legacy-root`` or the
@@ -101,6 +106,17 @@ def existing_keys(output: Path) -> set[str]:
     return keys
 
 
+def known_results(output: Path) -> dict[str, tuple[dict[str, Any], float]]:
+    """What legacy said of each text in the baseline, and in how many ms."""
+    found: dict[str, tuple[dict[str, Any], float]] = {}
+    if output.is_file():
+        with output.open(encoding="utf-8") as fh:
+            for row in map(json.loads, filter(str.strip, fh)):
+                said = {k: row[k] for k in ("cleaned", "candidates", "dominant")}
+                found[row["raw"]] = said, row["ms"]
+    return found
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Export the legacy-engine baseline.")
     ap.add_argument("--corpus", choices=["all", "ghalib", "iqbal"], default="all")
@@ -108,6 +124,10 @@ def main() -> None:
     ap.add_argument(
         "--resume", action="store_true", help="skip keys already present in the output"
     )
+    ap.add_argument(
+        "--reuse", action="store_true", help="keep the results of texts already in the output"
+    )
+    ap.add_argument("--corpus-dir", default=str(PROJECT_ROOT / "data" / "corpus"))
     ap.add_argument(
         "--legacy-root",
         default=os.getenv("ARUUZ_LEGACY_ROOT")
@@ -125,10 +145,12 @@ def main() -> None:
 
     lines_cls, scansion_cls, error_param = load_legacy(legacy_root)
     done = existing_keys(output) if args.resume else set()
+    known = known_results(output) if args.reuse else {}
     mode = "a" if args.resume else "w"
 
     n_new = 0
     n_skip = 0
+    n_scanned = 0
     t_start = time.perf_counter()
 
     with output.open(mode, encoding="utf-8") as out_fh:
@@ -157,22 +179,28 @@ def main() -> None:
                 elapsed = time.perf_counter() - t_start
                 print(f"  {n_new} new rows, {elapsed / max(n_new, 1):.2f}s/row", flush=True)
 
+        def scan(text: str) -> tuple[dict[str, Any], float]:
+            nonlocal n_scanned
+            if text in known:
+                return known[text]
+            n_scanned += 1
+            t0 = time.perf_counter()
+            result = scan_line(lines_cls, scansion_cls, text)
+            return result, (time.perf_counter() - t0) * 1000.0
+
         # 1) corpus rows
         n_rows = 0
-        for corpus_id, rec in iter_corpus(legacy_root / "corpus", args.corpus):
+        for corpus_id, rec in iter_corpus(Path(args.corpus_dir), args.corpus):
             text = (rec.get("text") or "").strip()
             if not text:
                 continue
             if args.limit and n_rows >= args.limit:
                 break
             n_rows += 1
-            t0 = time.perf_counter()
-            result = scan_line(lines_cls, scansion_cls, text)
-            ms = (time.perf_counter() - t0) * 1000.0
+            result, ms = scan(text)
             xml_id = rec.get('xml_id')
-            # Corpus rows without a stable id (e.g. kulliyat-e-iqbal has
-            # xml_id: null on every row) get a position-based identifier so
-            # every row stays uniquely addressable.
+            # A row without a stable id gets one by its position, so that every
+            # row stays uniquely addressable.
             ident = xml_id if xml_id is not None else f"row-{n_rows}"
             key = f"corpus|{corpus_id}|{ident}|{rec.get('line_n')}"
             source = {
@@ -198,14 +226,12 @@ def main() -> None:
                 text = (entry.get("raw") or "").strip()
                 if not text:
                     continue
-                t0 = time.perf_counter()
-                result = scan_line(lines_cls, scansion_cls, text)
-                ms = (time.perf_counter() - t0) * 1000.0
+                result, ms = scan(text)
                 emit(key, text, result, ms, {"kind": "golden", "entry": key})
 
     elapsed = time.perf_counter() - t_start
     print(
-        f"baseline: {n_new} new rows, {n_skip} skipped (resume), "
+        f"baseline: {n_new} new rows, {n_scanned} scanned, {n_skip} skipped (resume), "
         f"{elapsed:.1f}s total, error_param={error_param} -> {output}",
         flush=True,
     )

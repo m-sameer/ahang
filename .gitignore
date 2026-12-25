@@ -25,3 +25,6 @@ data/corpus/
 
 # Pages cached by prichett_golden.py
 .pritchett_cache/
+
+# snapshots of scripts/corpus_diff.py
+.snapshots/

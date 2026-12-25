@@ -16,7 +16,7 @@ from fetch_corpus import SOURCES, fetch
 
 def test_sources_are_pinned() -> None:
     for source in SOURCES:
-        assert "296dc1ba55cf7b0cb691826a62f2d5ec773fb407" in source.url
+        assert "827b0844e2efd8e6e178953d3d61f9376526185a" in source.url
         assert len(source.sha256) == 64
 
 

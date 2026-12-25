@@ -52,6 +52,17 @@
 * `qafiya_baseline.jsonl` — whether legacy accepts each of those ghazals
   (`scripts/export_legacy_qafiya.py`).
 
+* `rulings.jsonl` — the user's rulings on lines that had no meter: `text`, `meter`
+  (slug), `words` with the weights ruled for them, `ruling` (`engine`: the verse is
+  right; `text`: the text was wrong and is given as corrected). `failing: true` means
+  the engine does not read the line so yet. The meter is that of the line's poem;
+  only `bd-dibacha-c1-l1`, which stands outside any poem, had its meter read off the
+  line itself. Lines still in question are left out; see `docs/reviews/`.
+* `robustness.json` — recorded figures of `scripts/robustness.py`.
+
+`baseline.jsonl` covers nusakh 1.1.1. It was made with commit ef496b0 of aruuz-nigar and
+its dictionary of 2026-12-23; the checkout has changed since, and gives other results.
+
 ## Workflow
 
 1. Open `verified.jsonl`. For each `candidate`: read the sher aloud,

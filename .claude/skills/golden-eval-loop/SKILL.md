@@ -13,7 +13,8 @@ baseline is only a regression signal.
 
 ```sh
 # 1. Export (or refresh) the legacy baseline. ~180 ms/line cold;
-#    18,214 lines ≈ 55 min. Run in the background; --resume to continue.
+#    18,218 lines ≈ 55 min. Run in the background; --resume to continue.
+#    After a change of the corpus, --reuse scans only the new texts.
 uv run python scripts/export_legacy_baseline.py --resume
 
 # 2. Evaluate against the hand-audited golden set.
@@ -23,7 +24,14 @@ uv run python scripts/eval_golden.py --fail-under 0.9
 
 # 3. Evaluate the v2 engine (scans live, ~20 s; --no-corpus for verified only).
 uv run python scripts/eval_golden.py --engine v2
+
+# 4. Around every change of the engine: what else did it touch?
+uv run python scripts/corpus_diff.py save .snapshots/before.jsonl      # before
+uv run python scripts/corpus_diff.py compare .snapshots/before.jsonl   # after
 ```
+
+`--engine v2` also reports the user's rulings and the robustness figures (broken
+lines that pass, blame, spellings) beside the record in `robustness.json`.
 
 ## Files & invariants
 

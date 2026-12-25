@@ -1,0 +1,116 @@
+{
+  "lines": 1500,
+  "damage": {
+    "word dropped": {
+      "harmless": 58,
+      "accepted": {
+        "ok": 78,
+        "total": 1332,
+        "pct": 5.9
+      },
+      "accepted_by_unwritten_izafat": 52,
+      "another_meter_alone": {
+        "ok": 591,
+        "total": 1332,
+        "pct": 44.4
+      },
+      "blame_right": {
+        "ok": 808,
+        "total": 1254,
+        "pct": 64.4
+      }
+    },
+    "word repeated": {
+      "harmless": 113,
+      "accepted": {
+        "ok": 10,
+        "total": 1277,
+        "pct": 0.8
+      },
+      "accepted_by_unwritten_izafat": 0,
+      "another_meter_alone": {
+        "ok": 226,
+        "total": 1277,
+        "pct": 17.7
+      },
+      "blame_right": {
+        "ok": 657,
+        "total": 1267,
+        "pct": 51.9
+      }
+    },
+    "word inserted": {
+      "harmless": 111,
+      "accepted": {
+        "ok": 8,
+        "total": 1279,
+        "pct": 0.6
+      },
+      "accepted_by_unwritten_izafat": 0,
+      "another_meter_alone": {
+        "ok": 220,
+        "total": 1279,
+        "pct": 17.2
+      },
+      "blame_right": {
+        "ok": 716,
+        "total": 1271,
+        "pct": 56.3
+      }
+    },
+    "words swapped": {
+      "harmless": 429,
+      "accepted": {
+        "ok": 87,
+        "total": 961,
+        "pct": 9.1
+      },
+      "accepted_by_unwritten_izafat": 33,
+      "another_meter_alone": {
+        "ok": 276,
+        "total": 961,
+        "pct": 28.7
+      },
+      "blame_right": {
+        "ok": 739,
+        "total": 874,
+        "pct": 84.6
+      }
+    }
+  },
+  "spelling": {
+    "arabic yeh": {
+      "ok": 758,
+      "total": 1374,
+      "pct": 55.2
+    },
+    "arabic kaf": {
+      "ok": 998,
+      "total": 1193,
+      "pct": 83.7
+    },
+    "arabic heh": {
+      "ok": 848,
+      "total": 1352,
+      "pct": 62.7
+    },
+    "decomposed": {
+      "ok": 546,
+      "total": 639,
+      "pct": 85.4
+    }
+  },
+  "ambiguity": {
+    "one_meter": {
+      "ok": 1008,
+      "total": 1500,
+      "pct": 67.2
+    },
+    "several": {
+      "ok": 396,
+      "total": 1500,
+      "pct": 26.4
+    },
+    "most": 7
+  }
+}

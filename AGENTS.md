@@ -114,8 +114,29 @@ Classical terminology is the source of truth:
   **machine-generated** by `scripts/build_qafiya_set.py` from the
   transliteration in `pritchett.jsonl`; `qafiya_baseline.jsonl` is the
   legacy verdict on them (`scripts/export_legacy_qafiya.py`). Never hand-edit.
+* `tests/golden/rulings.jsonl` — 97 lines the user ruled on (2026-12-25), with the
+  weights of the ruled words. `failing` marks those not read as ruled yet; take it
+  off when a change mends the line. The answers themselves are in `docs/reviews/`.
+* `tests/golden/robustness.json` — how many deliberately broken lines still pass, how
+  often the right word is blamed, and what other spellings cost
+  (`scripts/robustness.py`). A test refuses a change that lets more broken lines
+  pass. Write a new record (`--engine v2 --record`) only for a change the user agreed to.
+* `scripts/corpus_diff.py` — every line whose reading a change alters. `save` before
+  an engine change, `compare` after it, and look at what it touched.
 * `scripts/eval_golden.py` — reports meter accuracy (dominant + candidate),
   foot alignment, and ms/line (mean/median/p95).
+
+## Robustness roadmap (approved by the user, 2026-12-25)
+
+1. Measurement: rulings, broken lines, spellings, corpus diff. **Done, waits for sign-off.**
+2. Normalization, and written marks as constraints: one codepoint for each letter,
+   half-spaces as compound boundaries, marks that rule readings out.
+3. Lexicon and word formation: the rulings in `docs/reviews/`, declared affixes, a tag
+   for each kind of fallback.
+4. Costs and ranking: license penalties in `ScoringConfig`, a flag on ambiguous lines.
+5. Blame and traces: why a line breaks, and always against the poem's bahr.
+
+Loosen nothing to win lines: each step shows its corpus diff and the robustness figures.
 
 ## Open work
 
@@ -123,7 +144,7 @@ Classical terminology is the source of truth:
   and MCP tool offer no other form of a word until the user approves some.
 * Text without izafat marks. Iqbal's Urdu books as typed on allamaiqbal.com
   (9,557 lines, nearly no izafat written) keep to their poem's meter in 79.2% of
-  lines, against 95.2% for the marked `nusakh` text (measured 2026-12-24; not a
+  lines, against 95.8% for the marked `nusakh` 1.1.1 text (measured 2026-12-25; not a
   tracked benchmark). The engine supplies one unwritten izafat per line, and none
   after ہ or a vowel, nor on words of two letters; two per line is the next step.
 * `NearestMeters` lets a weakened vowel pass for the extra short a line may end in,

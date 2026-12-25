@@ -40,7 +40,7 @@ def test_a_broken_file_is_reported_as_such(tmp_path: Path) -> None:
 @pytest.mark.skipif(not REAL.is_dir(), reason="run scripts/fetch_corpus.py first")
 def test_the_real_corpus_is_read_whole() -> None:
     books = load_corpus(REAL).books
-    assert [sum(len(p.lines) for p in b.poems) for b in books] == [8745, 9469]
+    assert [sum(len(p.lines) for p in b.poems) for b in books] == [8745, 9473]
     for book in books:
         ids = [p.id for p in book.poems]
         assert len(ids) == len(set(ids))

@@ -19,7 +19,10 @@ With ``--engine v2`` the v2 engine scans the verified lines and, unless
 ``tests/golden/pritchett.jsonl`` (Ghalib and Mir, with the meter Frances
 Pritchett gives each ghazal; scored by line and by ghazal) and the baseline
 corpus.  The rhyme engine is scored on ``tests/golden/qafiya.jsonl``, and islah
-on lines of the Pritchett set that are damaged one word at a time.
+on lines of the Pritchett set that are damaged one word at a time.  The rulings of
+the user (``tests/golden/rulings.jsonl``) are counted, and ``robustness.py`` measures
+how many wrong lines pass; its figures stand beside those last recorded in
+``tests/golden/robustness.json``.  ``--record`` writes the new ones there.
 Meters are compared by meter slug, because the v2
 registry unifies meters that legacy listed under several names.
 
@@ -27,6 +30,7 @@ Usage:
     uv run python scripts/eval_golden.py
     uv run python scripts/eval_golden.py --engine v2
     uv run python scripts/eval_golden.py --json
+    uv run python scripts/eval_golden.py --engine v2 --record
     uv run python scripts/eval_golden.py --fail-under 0.9
 """
 
@@ -38,6 +42,9 @@ import random
 import time
 from pathlib import Path
 from typing import Any
+
+from robustness import evaluate_robustness
+from rulings import evaluate_rulings, load_rulings
 
 from aruuz.adapters.bootstrap import Services, build_services
 from aruuz.adapters.golden import Outcome, load_golden, score, summarise
@@ -54,6 +61,8 @@ VERIFIED = PROJECT_ROOT / "tests" / "golden" / "verified.jsonl"
 QAFIYA = PROJECT_ROOT / "tests" / "golden" / "qafiya.jsonl"
 QAFIYA_BASELINE = PROJECT_ROOT / "tests" / "golden" / "qafiya_baseline.jsonl"
 PRITCHETT = PROJECT_ROOT / "tests" / "golden" / "pritchett.jsonl"
+RULINGS = PROJECT_ROOT / "tests" / "golden" / "rulings.jsonl"
+ROBUSTNESS = PROJECT_ROOT / "tests" / "golden" / "robustness.json"
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -385,6 +394,41 @@ def print_sourced(report: dict[str, Any]) -> None:
         print(f"  {each['ok']:>5}/{each['total']:<5} {each['pct']:5.1f}%  {each['meter']}")
 
 
+def recorded_robustness() -> dict[str, Any]:
+    return json.loads(ROBUSTNESS.read_text(encoding="utf-8")) if ROBUSTNESS.is_file() else {}
+
+
+def print_robustness(report: dict[str, Any], before: dict[str, Any]) -> None:
+    def figure(*path: str) -> str:
+        """A share of ``report``, with the recorded one if that differs."""
+        now, was = report, before
+        for name in path:
+            now, was = now[name], was.get(name, {})
+        text = f"{now['ok']}/{now['total']} ({now['pct']:.1f}%)"
+        same = not was or (was["ok"], was["total"]) == (now["ok"], now["total"])
+        return text if same else f"{text}, was {was['pct']:.1f}%"
+
+    print(f"== Robustness ({report['lines']} lines of the Pritchett set) ==")
+    print("damage that breaks the meter:")
+    for kind, found in report["damage"].items():
+        print(f"  {kind + ':':<18}still accepted {figure('damage', kind, 'accepted')},"
+              f" {found['accepted_by_unwritten_izafat']} by an unwritten izafat")
+        print(f"  {'':<18}another meter alone {figure('damage', kind, 'another_meter_alone')}")
+        print(f"  {'':<18}right word blamed {figure('damage', kind, 'blame_right')}")
+    print("same line in another spelling, meter kept:")
+    for name in report["spelling"]:
+        print(f"  {name + ':':<18}{figure('spelling', name)}")
+    print("classical meters that fit a good line alone:")
+    print(f"  {'one:':<18}{figure('ambiguity', 'one_meter')}")
+    print(f"  {'several:':<18}{figure('ambiguity', 'several')}")
+
+
+def print_rulings(report: dict[str, Any]) -> None:
+    held = report["held"]
+    print(f"== Rulings of the user ==\nlines read as ruled: {'':<13}"
+          f"{held['ok']}/{held['total']} ({held['pct']:.1f}%)")
+
+
 def print_v2(report: dict[str, Any], legacy: dict[str, Any]) -> None:
     def line(label: str, value: dict[str, Any], note: str = "") -> None:
         print(f"{label:<34}{value['ok']}/{value['total']} ({value['pct']:.1f}%){note}")
@@ -431,7 +475,12 @@ def main() -> None:
     ap.add_argument(
         "--no-corpus", action="store_true", help="v2 only: verified lines alone"
     )
+    ap.add_argument(
+        "--record", action="store_true", help="v2 only: make the robustness figures the new record"
+    )
     args = ap.parse_args()
+    if args.record and (args.engine != "v2" or args.no_corpus):
+        ap.error("--record needs --engine v2 and the whole evaluation")
 
     verified = load_jsonl(VERIFIED)
     entries = [e for e in verified if e.get("status") == "verified"]
@@ -448,6 +497,9 @@ def main() -> None:
             v2["pritchett"] = evaluate_sourced(services, PRITCHETT)
             v2["qafiya"] = evaluate_qafiya(services)
             v2["islah"] = evaluate_islah(services, PRITCHETT)
+            v2["rulings"] = evaluate_rulings(services, load_rulings(RULINGS))
+            stack = build_stack(PROJECT_ROOT / "data")
+            v2["robustness"] = evaluate_robustness(services, stack, PRITCHETT)
         if args.json:
             print(json.dumps(v2, ensure_ascii=False, indent=2))
         else:
@@ -456,6 +508,11 @@ def main() -> None:
                 print_sourced(v2["pritchett"])
                 print_qafiya(v2["qafiya"])
                 print_islah(v2["islah"])
+                print_rulings(v2["rulings"])
+                print_robustness(v2["robustness"], recorded_robustness())
+        if args.record:
+            figures = json.dumps(v2["robustness"], indent=2)
+            ROBUSTNESS.write_text(f"{figures}\n", encoding="utf-8")
         if entries and v2["meter_accuracy_dominant"]["pct"] / 100.0 < args.fail_under:
             raise SystemExit(1)
         return
