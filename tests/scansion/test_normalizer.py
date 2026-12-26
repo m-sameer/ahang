@@ -155,7 +155,7 @@ def test_tokens_match_the_legacy_engine_over_the_corpus(baseline: list[dict[str,
         ("كعبة", "کعبۃ"),  # teh marbuta
         ("جلوۂ", "جلوہ\u0654"),
         ("جلوه\u0654", "جلوہ\u0654"),
-        ("مۓ", "مے\u0654"),
+        ("مۓ", "مئے"),  # one letter for ئے, whole or in two
         ("رشتہ\u0674", "رشتہ\u0654"),  # high hamza typed for the izafat
         ("قسـمت", "قسمت"),  # tatweel
         ("\u200fدل\u200e", "دل"),  # direction marks

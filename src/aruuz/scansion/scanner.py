@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
-from itertools import chain, product
+from itertools import chain, pairwise, product
 from math import prod
 from typing import Final
 
@@ -19,7 +19,18 @@ from aruuz.core import (
 )
 
 from .article import ARTICLE, ArticleRules, head_readings
-from .letters import ALIF, KHARI_ZABAR, SHADD, cut_after, final_marks, strip_marks
+from .indic import Indic
+from .letters import (
+    ALIF,
+    ALIF_MADD,
+    HE,
+    KHARI_ZABAR,
+    SHADD,
+    VOWELS_AND_HE,
+    cut_after,
+    final_marks,
+    strip_marks,
+)
 from .marks import MOST_READINGS, constrain, has_telling_marks
 from .normalizer import surface_of
 from .persian import Persian
@@ -32,6 +43,10 @@ _SHORTEST_COMPOUND: Final = 6
 _SHORTEST_PART: Final = 2
 _SURE_PART: Final = 4
 _HAMZA_YE: Final = "ئے"
+_YE_ENDING: Final = "یے"
+_YE_WITH_HAMZA: Final = ("یئے", "ئیے")  # چاہیئے and چاہئیے for چاہیے
+_SHORTEST_JOINED: Final = 3
+_TWO_HE: Final = HE + HE
 _WAW: Final = "و"
 _IYAT: Final = "یت"
 _HAMZA: Final = "ء"
@@ -57,8 +72,10 @@ class UrduWordScanner:
         article: ArticleRules | None = None,
         spellings: Spellings | None = None,
         persian: Persian | None = None,
+        indic: Indic | None = None,
     ) -> None:
         self._persian = persian
+        self._indic = indic
         self._article = article
         self._spellings = spellings
 
@@ -98,11 +115,10 @@ class UrduWordScanner:
         if self._article and self._article.one_token(word, lexicon):
             return None
         each = [self._read(index, part, lexicon) for part in parts]
-        whole = dict.fromkeys(
-            tuple(w for part in choice for w in part)
-            for choice in _combined([(r.weights, *r.alternatives) for r in each])
-        )
-        return _reading(index, tuple(whole), ReadingSource.HALF_SPACE)
+        choices = [(r.weights, *r.alternatives) for r in each]
+        whole = [tuple(chain(*choice)) for choice in _combined(choices)]
+        whole += [tuple(chain(*choice)) for choice in _combined(_with_wisal(parts, choices))]
+        return _reading(index, tuple(dict.fromkeys(whole)), ReadingSource.HALF_SPACE)
 
     def _known_parts(self, word: str, lexicon: Lexicon) -> tuple[str, ...]:
         """The parts of a word that can only be a compound: خود|گیر, لا|الٰہ."""
@@ -126,6 +142,21 @@ class UrduWordScanner:
             source = ReadingSource.MARKS
         return _reading(index, allowed, source)
 
+    def _from_roots(
+        self, word: str, lexicon: Lexicon, guessed: tuple[Weights, ...]
+    ) -> tuple[Weights, ...]:
+        """The readings of an unknown word as a form of a Persian or an Indic one.  A
+        declared form replaces the guess.  Behind a derived one it stays, as a word may
+        only look like a form of another."""
+        origins = [origin for origin in (self._persian, self._indic) if origin]
+        for origin in origins:
+            if declared := origin.forms.get(word):
+                return declared
+        for origin in origins:
+            if derived := origin.derived(word, lexicon):
+                return tuple(dict.fromkeys((derived, *guessed)))
+        return guessed
+
     def _read(self, index: int, surface: str, lexicon: Lexicon) -> WordReading:
         if self._article and (parts := self._article.readings(surface, lexicon)):
             return _reading(index, parts, ReadingSource.COMPOUND_SPLIT)
@@ -146,6 +177,10 @@ class UrduWordScanner:
             return self._allowed(index, surface, izafat, ReadingSource.IZAFAT_FORM)
         if modern := _bare_ye(strip_marks(surface), lexicon):
             return self._allowed(index, surface, modern, ReadingSource.OLD_SPELLING)
+        if usual := _usual_spelling(surface):
+            return replace(self._read(index, usual, lexicon), source=ReadingSource.OLD_SPELLING)
+        if sounded := _two_he(strip_marks(surface), lexicon):
+            return self._allowed(index, surface, sounded, ReadingSource.OLD_SPELLING)
         if abstract := _iyat(surface, lexicon):
             return self._allowed(index, surface, abstract, ReadingSource.COMPOUND_SPLIT)
         if self._persian and (rest := self._persian.after_contraction(surface)):
@@ -159,9 +194,8 @@ class UrduWordScanner:
         # The marks choose among the readings of the bare letters as well.
         both = (*spelling_readings(surface), *spelling_readings(strip_marks(surface)))
         spelled = tuple(dict.fromkeys(both))
-        if self._persian and spelled:
-            forms = self._persian.verb_forms.get(strip_marks(surface), ())
-            spelled = forms or spelled
+        if spelled:
+            spelled = self._from_roots(strip_marks(surface), lexicon, spelled)
         nasal = medial_ghunna(surface)
         if nasal:
             spelled = tuple(dict.fromkeys((*spelled, nasal[0])))
@@ -232,6 +266,50 @@ def _iyat(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
     return tuple(dict.fromkeys((*stem, *end) for end in ends for stem in stems))
 
 
+def _usual_spelling(word: str) -> str:
+    """چاہیئے and چاہئیے as چاہیے; not جائیے, whose hamza parts two vowels."""
+    bare = strip_marks(word)
+    stem = bare[: -len(_YE_ENDING) - 1]
+    if bare.endswith(_YE_WITH_HAMZA) and stem and stem[-1] not in {*_VOWEL_LETTERS, ALIF_MADD}:
+        return stem + _YE_ENDING
+    return ""
+
+
+def _two_he(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
+    """شہہ for شہ, and بہہ like کہہ: the second ہ only says that the first is sounded.
+    In جلوہ گہہ ناز it stands for the izafat, so a noun has that reading too."""
+    if not word.endswith(_TWO_HE):
+        return ()
+    single = word.removesuffix(HE)
+    entry = lexicon.lookup(single)
+    readings = entry.readings if entry else ()
+    # Not of بہہ, a verb: the dictionary has only the preposition بہ, which is short.
+    long = (r for r in readings if r[-1] == WEIGHT_LONG or len(r) > 1)
+    izafat = tuple((*r[:-1], WEIGHT_SHORT, WEIGHT_FLEX) for r in long)
+    return (*(((WEIGHT_LONG,),) if len(single) == 2 else readings), *izafat)
+
+
+def _with_wisal(
+    parts: Sequence[str], readings: Sequence[tuple[Weights, ...]]
+) -> list[tuple[Weights, ...]]:
+    """The parts of a compound where each alif takes the consonant before it, as it
+    may between two words: پرافشاں is par-af-shaaN or pa-raf-shaaN.  An article has
+    its own rules (اسداللّٰہی)."""
+    found = list(readings)
+    for i, (part, following) in enumerate(pairwise(map(strip_marks, parts))):
+        if following[:1] not in (ALIF, ALIF_MADD) or following.startswith(ARTICLE):
+            continue
+        if len(following) < _SHORTEST_JOINED:  # the plural کرامات is not کرام ات
+            continue
+        if part[-1:] in VOWELS_AND_HE:
+            continue
+        found[i] = tuple(
+            (*r[:-1], WEIGHT_SHORT) if r[-1] == WEIGHT_LONG else r[:-1] if len(r) > 1 else r
+            for r in readings[i]
+        )
+    return found
+
+
 def _bare_ye(word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
     """Older prints leave the hamza of ئے out: صداے, بوے, and میء for مئے.
 
@@ -280,7 +358,11 @@ def _split(word: str, lexicon: Lexicon) -> tuple[tuple[Weights, ...], bool]:
     for cut in range(_SHORTEST_PART, len(word) - _SHORTEST_PART + 1):
         head, tail = lexicon.lookup(word[:cut]), lexicon.lookup(word[cut:])
         if head is not None and tail is not None:
-            readings = dict.fromkeys(h + t for h in head.readings for t in tail.readings)
+            both = (head.readings, tail.readings)
+            joined = _with_wisal((word[:cut], word[cut:]), both)
+            readings = dict.fromkeys(
+                h + t for heads, tails in (both, joined) for h in heads for t in tails
+            )
             sure = min(len(parse_letters(word[:cut])), len(parse_letters(word[cut:])))
             return tuple(readings), sure >= _SURE_PART
     return (), False

@@ -86,7 +86,7 @@ def test_allah_after_an_unknown_word(stack: ScansionStack) -> None:
         ("دل", ReadingSource.LEXICON),
         ("صداے", ReadingSource.OLD_SPELLING),
         ("تمنائے", ReadingSource.IZAFAT_FORM),
-        ("پری\u200cوش", ReadingSource.HALF_SPACE),
+        ("پری\u200cپیکر", ReadingSource.HALF_SPACE),
         ("امّید", ReadingSource.MARKS),
         ("مُرَکَّب", ReadingSource.LEXICON),  # its marks agree with the dictionary
         ("ربّانی", ReadingSource.HEURISTIC),  # no dictionary reading to overrule

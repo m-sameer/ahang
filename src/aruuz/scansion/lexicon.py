@@ -18,10 +18,18 @@ from typing import Final
 from aruuz.core import WEIGHT_FLEX, WEIGHT_LONG, WEIGHT_SHORT, LexiconEntry, legacy_glyph_to_weight
 
 from .corrections import Status, load_corrections
+from .indic import load_indic
 from .letters import ALIF, ALIF_MADD, strip_marks, strip_weightless, with_plain_alif
+from .persian import load_persian
+from .roots import family_forms
 from .spelling import has_silent_lam, marked_weights
 from .syllables import Weights, parse_letters, weigh_dictionary_word
 
+_PLURALS: Final = ("وں", "یں")
+_WAW_PLURAL: Final = "وؤں"
+_LONG_FINAL: Final[Weights] = (WEIGHT_LONG, WEIGHT_FLEX)
+_KEPT_VOWEL: Final[Weights] = (WEIGHT_SHORT, WEIGHT_SHORT, WEIGHT_FLEX)
+_INDIC: Final = frozenset("ٹڈڑھ")
 _EMPTY: Final = "NF"  # legacy's mark for "not found"
 _SOUND_ONLY: Final = frozenset("اآویےہۂۃةؤئءعنم")
 
@@ -144,12 +152,16 @@ class _Draft:
         self.readings.update(dict.fromkeys(r for r in readings if r))
 
 
-def build_lexicon(source: Path, target: Path, corrections: Path | None = None) -> int:
+def build_lexicon(
+    source: Path, target: Path, corrections: Sequence[Path] = (), roots: Path | None = None
+) -> int:
     """Compile the legacy database at ``source`` into ``target``.
 
     Precedence follows the legacy lookup: exceptions, then the main table
     (with its numbered homographs and recorded variations), then plurals,
-    then variations.  Approved corrections replace the readings of a word.
+    then variations.  The forms of the families that ``indic.yaml`` and
+    ``persian.yaml`` in the folder ``roots`` declare, and then the approved corrections,
+    replace the readings of a word.
     Returns the number of words written.
     """
     legacy = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
@@ -157,7 +169,10 @@ def build_lexicon(source: Path, target: Path, corrections: Path | None = None) -
         drafts = _read_legacy(legacy)
     finally:
         legacy.close()
-    for fix in load_corrections(corrections) if corrections else ():
+    for rules in (load_indic(roots), load_persian(roots)) if roots else ():
+        for surface, readings in family_forms(rules).items():
+            drafts.setdefault(surface, _Draft()).readings = dict.fromkeys(readings)
+    for fix in load_corrections(*corrections) if corrections else ():
         if fix.status is Status.APPROVED:
             draft = drafts.setdefault(fix.surface, _Draft())
             draft.muarrab = fix.marks[0] if fix.marks else ""
@@ -237,6 +252,8 @@ def _read_legacy(db: sqlite3.Connection) -> dict[str, _Draft]:
     for surface, draft in main.items():
         _add_final_alif_reading(surface, draft)
     merged = {**variations, **plurals, **main, **exceptions}
+    for surface, draft in merged.items():
+        _correct_plural(surface, draft)
     return {s: d for s, d in merged.items() if s and d.readings}
 
 
@@ -278,3 +295,23 @@ def _add_final_alif_reading(surface: str, draft: _Draft) -> None:
     first = next(iter(draft.readings), ())
     if first not in ((opening, WEIGHT_LONG), (opening, WEIGHT_FLEX)):
         draft.add([(opening, WEIGHT_LONG)])
+
+
+def _correct_plural(surface: str, draft: _Draft) -> None:
+    """The dictionary has plurals with every vowel of the singular.
+
+    سَڑَک loses the second one, saR-koN; a Persian or Arabic word may keep it, as in
+    ہم نفسوں.  The waw of آنسو is short before ؤں, and seldom long (آرزوؤں).  A verb
+    like روؤں has no other syllable before its waw, and stays as it is.
+    """
+    found: dict[Weights, None] = {}
+    for weights in draft.readings:
+        if surface.endswith(_WAW_PLURAL) and len(weights) > 2 and weights[-2:] == _LONG_FINAL:
+            found[(*weights[:-2], WEIGHT_SHORT, WEIGHT_FLEX)] = None
+        if surface.endswith(_PLURALS) and weights == _KEPT_VOWEL:
+            if _INDIC.isdisjoint(surface):
+                found[weights] = None
+            found[_LONG_FINAL] = None
+        else:
+            found[weights] = None
+    draft.readings = found

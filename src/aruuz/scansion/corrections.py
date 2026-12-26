@@ -1,12 +1,14 @@
-"""Corrections to the legacy dictionary, reviewed one by one (``corrections.yaml``)."""
+"""Corrections to the legacy dictionary, reviewed one by one: in ``corrections.yaml``
+while they wait, and in ``corrections_done.yaml`` once they are decided."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from pathlib import Path
 from types import MappingProxyType
-from typing import Self
+from typing import Final, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -17,11 +19,24 @@ from .meter_data import MeterDataError, load_yaml
 from .spelling import marked_weights
 from .syllables import Weights
 
+_KEY: Final = "\ncorrections:"
+_ROW: Final = re.compile(r"^\s*- \{word: ([^,}]+)", re.MULTILINE)
+
 
 class Status(StrEnum):
     PROPOSED = "proposed"  # waits for review and changes nothing
     APPROVED = "approved"
     REJECTED = "rejected"
+
+
+class Source(BaseModel):
+    """Where a proposed reading comes from (``scripts/propose_words.py``)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    language: str
+    lexicon: str
+    form: str  # the word as it stands there, with its marks or transliteration
 
 
 class Correction(BaseModel):
@@ -34,6 +49,7 @@ class Correction(BaseModel):
     word: str
     marks: tuple[str, ...] = ()
     weights: tuple[str, ...] = ()
+    source: Source | None = None
     status: Status
 
     @model_validator(mode="after")
@@ -78,10 +94,48 @@ def load_rare_readings(path: Path) -> Mapping[str, tuple[Weights, ...]]:
     return MappingProxyType({r.surface: r.readings for r in rows if r.status is Status.APPROVED})
 
 
-def load_corrections(path: Path) -> tuple[Correction, ...]:
-    corrections = load_yaml(path, _CorrectionsFile).corrections
-    _refuse_repeats(path, corrections)
-    return corrections
+def load_corrections(*paths: Path) -> tuple[Correction, ...]:
+    """The rows of these files; no word may have two."""
+    rows = [row for path in paths for row in load_yaml(path, _CorrectionsFile).corrections]
+    _refuse_repeats(paths[-1], rows)
+    return tuple(rows)
+
+
+def file_away(waiting: Path, done: Path) -> int:
+    """Moves the decided rows, with the comments above them, to the end of ``done``.
+
+    Rows that stand together without an empty line between them move together, once
+    all of them are decided.  Returns how many moved."""
+    status = {row.surface: row.status for row in load_corrections(waiting, done)}
+    before = waiting.read_text(encoding="utf-8"), done.read_text(encoding="utf-8")
+    head, _, body = before[0].partition(_KEY)
+    kept: list[str] = []
+    moved: list[str] = []
+    above: list[str] = []  # headings, which go with the rows below them
+    count = 0
+    for block in filter(str.strip, body.split("\n\n")):
+        above.append(block.strip("\n"))
+        words = [strip_marks(word) for word in _ROW.findall(block)]
+        if not words:
+            continue
+        decided = all(status[word] is not Status.PROPOSED for word in words)
+        (moved if decided else kept).extend(above)
+        count += len(words) if decided else 0
+        above = []
+    kept += above
+    if not count:
+        return 0
+    rest = "\n\n".join(kept)
+    waiting.write_text(f"{head}{_KEY}\n{rest}\n" if kept else f"{head}{_KEY} []\n", "utf-8")
+    done.write_text(
+        before[1].replace(f"{_KEY} []", _KEY).rstrip() + "\n\n" + "\n\n".join(moved) + "\n",
+        encoding="utf-8",
+    )
+    if {row.surface: row.status for row in load_corrections(waiting, done)} != status:
+        waiting.write_text(before[0], encoding="utf-8")
+        done.write_text(before[1], encoding="utf-8")
+        raise MeterDataError(f"{waiting.name}: could not move the decided rows; nothing changed")
+    return count
 
 
 def _refuse_repeats(path: Path, rows: Sequence[Correction]) -> None:

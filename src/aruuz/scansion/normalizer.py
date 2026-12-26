@@ -58,6 +58,7 @@ _COMPOSED: Final = {
 _ABOVE: Final = DIACRITICS | {sign for _, sign in _COMPOSED}  # stand on a letter
 _YE: Final = "ی"
 _YE_HAMZA: Final = "ئ"
+_BARI_YE: Final = "ے"
 _CARRIERS: Final = frozenset("اوہیےء") | DIACRITICS  # a hamza on these is not of a ye
 
 
@@ -107,6 +108,9 @@ def _letters(raw: Iterable[tuple[int, str]]) -> _Chars:
                 continue
             has_hamza |= form == HAMZA_ABOVE
             word.append(_Char(form, i, i + 1))
+    if [c.char for c in word[-2:]] == [_BARI_YE, HAMZA_ABOVE]:  # جاۓ is جائے
+        whole = replace(word[-2], end=word[-1].end)
+        return [*word[:-2], replace(whole, char=_YE_HAMZA), whole]
     return list(_joined_ye(word)) if has_hamza else word
 
 

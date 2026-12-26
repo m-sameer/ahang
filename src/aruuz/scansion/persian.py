@@ -1,26 +1,27 @@
-"""Persian in Urdu verse: the forms of its verbs, which no dictionary lists, and the
-short words that lose their vowel before آ.
+"""Persian in Urdu verse: the forms of its verbs, which no dictionary lists, those of
+Persian and Arabic nouns, and the short words that lose their vowel before آ.
 
 The stems and endings are declared in ``persian.yaml`` with their vowels, so the
-weights of every form follow from its spelling and are not guessed.
+weights of every form follow from its spelling and are not guessed.  The nouns take the
+endings of Urdu, as the Indic ones do in the counterpart, :mod:`.indic`.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, field
 from itertools import product
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Self
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import model_validator
 
 from aruuz.core import WEIGHT_LONG, WEIGHT_SHORT, Lexicon
 
 from .letters import ALIF, ALIF_MADD, SHORT_VOWEL_MARKS, VOWELS, cut_after, strip_marks
 from .marks import fits
 from .meter_data import load_yaml
+from .roots import Data, Decomposer, RootRules
 from .spelling import marked_weights
 from .syllables import Weights
 
@@ -31,11 +32,7 @@ _ANY_CONSONANT: Final = "ب"
 _SAR_O: Final = "سرو"
 
 
-class _Data(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class Stem(_Data):
+class Stem(Data):
     word: str
     said: str
 
@@ -46,17 +43,17 @@ class Stem(_Data):
         return self
 
 
-class Verb(_Data):
+class Verb(Data):
     past: Stem
     present: Stem
 
 
-class VerbEndings(_Data):
+class VerbEndings(Data):
     past: tuple[str, ...]
     present: tuple[str, ...]
 
 
-class PersianRules(_Data):
+class PersianRules(RootRules):
     verbs: tuple[Verb, ...]
     verb_endings: VerbEndings
     verb_prefixes: tuple[str, ...]
@@ -70,19 +67,15 @@ def load_persian(data_dir: Path) -> PersianRules:
     return load_yaml(data_dir / "persian.yaml", PersianRules)
 
 
-@dataclass(frozen=True)
-class Persian:
-    """The rules, and every form of the verbs by its bare spelling."""
+class Persian(Decomposer[PersianRules]):
+    """The rules, and every form of the verbs and declared roots by its bare spelling."""
 
-    rules: PersianRules
-    verb_forms: Mapping[str, tuple[Weights, ...]] = field(init=False)
-
-    def __post_init__(self) -> None:
+    def _declared(self) -> dict[str, tuple[Weights, ...]]:
         forms: dict[str, dict[Weights, None]] = {}
         for word, said in _conjugated(self.rules):
             forms.setdefault(word, {}).update(dict.fromkeys(_spoken(marked_weights(said))))
-        found = {word: tuple(readings) for word, readings in forms.items()}
-        object.__setattr__(self, "verb_forms", MappingProxyType(found))
+        self.verb_forms = MappingProxyType({word: tuple(r) for word, r in forms.items()})
+        return {**super()._declared(), **self.verb_forms}
 
     def homographs(self, lexicon: Lexicon) -> Mapping[str, tuple[Weights, ...]]:
         """Verb forms that are spelled as another word on record (پرم, param or parm)."""

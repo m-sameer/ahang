@@ -1,0 +1,56 @@
+# Indic words in Urdu: Sanskrit, Prakrit, and their daughters.  persian.yaml is the
+# counterpart, with the same keys, for Persian and Arabic ones.
+#
+# A form is worked out from its root: an ending in a vowel takes the last consonant with
+# it, so پیاسی is =x as پیاس is =-.  A word that the dictionary lacks is read so by itself, if
+# it has the root (scansion/roots.py).
+
+# The roots that are read by these rules, by what the dictionary says of their language.
+# Where it says nothing, one of the letters tells; ``unknown``: and so does no letter of
+# either kind.
+origin:
+  languages: [سنسکرت, پراکرت, "سنسکرت، پراکرت", ہندی, مقامی, اردو, پنجابی, سندھی, پالی, بنگلہ]
+  letters: [ٹ, ڈ, ڑ, ھ]
+  unknown: true
+# A root that ends in a closed syllable keeps its vowel before these.  Before another
+# ending it may lose it (ڈھکن, ڈھکنا), and is left to the spelling rules.
+vowel_kept_before: [وں, یں]
+# The participles have the weights of the infinitive (جانتے as جاننا, =-x).
+infinitive: نا
+like_infinitive: [تا, تے, تی, نے, نی]
+# Parts that make a new word of a known one, and their weights.  Each is here because it
+# was right more often than the spelling rules over the words of the dictionary.
+affixes:
+  before: {بے: "="}  # without: بےکلی
+  after: {پن: "="}
+  after_opened: {}
+
+# Roots whose forms the dictionary has wrong, or not with every reading.  All their forms
+# go into the lexicon when it is rebuilt (scripts/build_lexicon.py), in place of what the
+# legacy dictionary says of them.  A row in corrections_done.yaml goes before a form from here.
+#
+# root:     what stands before the ending; it need not be a word (مہنگ of مہنگا).
+# weights:  of the root alone, "=" long, "-" short; several are several readings, the
+#           usual one first.
+# doubled:  the last consonant may be doubled before a vowel, as in اُٹّھے (=x) for اُٹھے (-x).
+# may_keep_vowel: سمجھ loses its last vowel before another (سمجھا, =x); a root like سنور may
+#           also keep it (سنورا, =x or --x).
+# forms:    one or more of the lists of endings.
+# status:   as in corrections.yaml; only approved rows count.
+#
+# The root itself is not written: the dictionary's own reading of پیاس stays.  Where the
+# user ruled otherwise on one form (پیاسا, پیاری), its row in corrections_done.yaml stands.
+endings:
+  noun: [ا, ے, ی, وں]
+  verb: [ا, ے, ی, یں, وں, و]
+  participle: [نا, نے, نی, تا, تے, تی]
+families:
+  - {root: پیاس, weights: ["=-", "-=-"], forms: [noun], status: approved}
+  - {root: پیار, weights: ["=-", "-=-"], forms: [noun], status: approved}
+  - {root: مہنگ, weights: ["=-"], forms: [noun], status: approved}
+  # Not their participles, which are read from the infinitive; اٹھنی is also a coin.
+  - {root: اٹھ, weights: ["="], doubled: true, forms: [verb], status: approved}
+  - {root: رکھ, weights: ["="], doubled: true, forms: [verb], status: approved}
+  - {root: لکھ, weights: ["="], doubled: true, forms: [verb], status: approved}
+  # the noon only nasalizes: saw-raa or sa-va-raa, sa-var-naa (user, 2026-12-26)
+  - {root: سنور, weights: ["-="], may_keep_vowel: true, forms: [verb, participle], status: approved}

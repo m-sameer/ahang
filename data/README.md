@@ -10,7 +10,10 @@
 | `islah.yaml` | the repairs islah offers in the CLI, API and MCP tool; its word pairs work only once approved |
 | `rare_readings.yaml` | readings tried only to bring a line into the known meter of its poem |
 | `aruuz_nigar.db` | read-only SQLite lexicon with precompiled weights |
-| `corrections.yaml` | corrections to the dictionary, for review; approved rows go into the lexicon when it is rebuilt |
+| `corrections.yaml` | corrections to the dictionary that wait for review; approved rows go into the lexicon when it is rebuilt |
+| `corrections_done.yaml` | the decided ones, approved and rejected; the lexicon is built from them too |
+| `indic.yaml` | Indic roots and endings, from which the forms of a word are worked out |
+| `persian.yaml` | the same for Persian and Arabic, with the Persian verbs |
 | `corruptions.yaml` | corpus lines whose digitized text is wrong, with the line restored |
 
 `corpus/` (not in git) holds the poems of Ghalib and Iqbal for the corpus

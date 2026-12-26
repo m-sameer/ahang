@@ -50,6 +50,7 @@ class UrduScansionEngine:
             self._matcher.rank(line, r, config) for line, r in zip(lines, readings, strict=True)
         ]
         bahr = _poem_dominant(ranked, config, self._matcher.canonical)
+        bahr = self._loose_meter(bahr, lines, readings, ranked, config) or bahr
         if bahr is not None:
             for i, candidates in enumerate(ranked):
                 if _is_settled(candidates, bahr):
@@ -75,6 +76,35 @@ class UrduScansionEngine:
             )
             for line, r, each, departure in zip(lines, readings, ranked, departures, strict=True)
         )
+
+    def _loose_meter(
+        self,
+        bahr: str | None,
+        lines: Sequence[NormalizedLine],
+        readings: Sequence[tuple[WordReading, ...]],
+        ranked: list[list[MeterCandidate]],
+        config: ScoringConfig,
+    ) -> str | None:
+        """A meter that only a poem can claim, if more of its lines fit that than fit
+        ``bahr``; its lines are then ranked in it.  A classical ``bahr`` stands as long
+        as it fits the share of the lines that :func:`_poem_dominant` asks for."""
+        held = sum(any(c.meter.slug == bahr for c in filter(_is_exact, r)) for r in ranked)
+        enough = config.poem_regular_share * len(lines)
+        classical = bahr is not None and not self._matcher.is_free_count(bahr)
+        if len(lines) < 2 or (classical and held >= enough):
+            return None
+        for slug, target in self._matcher.only_for_poems.items():
+            found = [
+                self._matcher.fit(line, r, target, config)
+                for line, r in zip(lines, readings, strict=True)
+            ]
+            count = sum(each is not None for each in found)
+            if count > held and count >= enough:
+                for i, each in enumerate(found):
+                    if each is not None:
+                        ranked[i] = [each, *filter(_is_exact, ranked[i])]
+                return slug
+        return None
 
     def _held_against(
         self,

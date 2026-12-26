@@ -197,9 +197,16 @@ def test_legacy_table_mistakes_are_corrected(registry: YamlMeterRegistry) -> Non
         ("mutadarik_musamman_salim_mudaaf", "=-=" * 8),
         ("mutadarik_musamman_ahadhdh", "=-==-==-=="),
         ("mutaqarib_musaddas_maqbuz_aslam_mudaaf", "-=-==" * 3),
+        ("rajaz_musamman_salim_mudaaf", "==-=" * 8),
+        ("hazaj_musamman_ashtar_mudaaf", "=-=-===" * 4),
+        ("hazaj_musamman_mahzuf_mudaaf", ("-===" * 3 + "-==") * 2),
+        ("khafif_musaddas_makhbun_mahzuf_mudaaf", "=-==-=-===" * 2),
+        ("ramal_musaddas_makhbun_mahzuf_mudaaf", "=-==--====" * 2),
+        ("mutadarik_musamman_ahadhdh_mudaaf", "=-==-==-==" * 2),
+        ("hindi_mutaqarib_chahardah_rukni", "==" * 7),
     ],
 )
-def test_meters_from_pritchett_that_legacy_lacks(
+def test_meters_that_legacy_lacks(
     registry: YamlMeterRegistry, slug: str, code: str
 ) -> None:
     meter = registry.by_slug(slug)
@@ -223,6 +230,24 @@ def test_midline_taskin_variants_are_one_meter(
 ) -> None:
     assert {m.slug for i in ids for m in registry.by_legacy_id(i)} == {slug}
     assert len(registry.forms(slug)) == len(ids)  # only the attested forms
+
+
+@pytest.mark.parametrize(
+    "slug", ["khafif_musaddas_makhbun_mahzuf", "ramal_musaddas_makhbun_mahzuf"]
+)
+def test_each_half_of_a_doubled_meter_varies_like_the_single(
+    registry: YamlMeterRegistry, slug: str
+) -> None:
+    halves = {f.weights for f in registry.forms(slug)}
+    doubled = registry.forms(f"{slug}_mudaaf")
+    assert {f.weights for f in doubled} == {a + b for a in halves for b in halves}
+    for form in doubled:  # the break moves with a split foot
+        assert form.weights[: form.shatr_break] in halves
+
+
+def test_ramal_makhbun_may_open_with_the_sound_foot(registry: YamlMeterRegistry) -> None:
+    forms = {f.weights for f in registry.forms("ramal_musamman_makhbun")}
+    assert forms == {weights("--==" * 4), weights("=-==" + "--==" * 3)}
 
 
 def test_khafif_equivalence_is_limited_to_the_last_foot(registry: YamlMeterRegistry) -> None:

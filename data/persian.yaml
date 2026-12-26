@@ -1,7 +1,7 @@
 # Persian verb forms, for words the dictionary does not have.  A form that is spelled
 # as a word it does have (پرم) is taken for the verb only if the text marks it so (پَرم).
 # Noun endings were tried and left out: the spelling rules read them as well
-# (LEGACY_SPEC C-44).
+# (LEGACY_SPEC C-44); the Urdu endings of Persian words are below (C-49).
 # ``said`` is the stem with all its vowels, as it is heard (خور is khur).  An
 # ending begins with the vowel it puts on the last letter of the stem.
 verbs:
@@ -106,3 +106,29 @@ heard_at_end: [اِنَّ, حقُ, رَفَعْنَالَکَ, لَاغَالِ�
 silent_waw: [خود, خوش]
 # Before these سرو is no cypress but سر و, sar-o (user, 2026-12-25).
 sar_o_before: [برگ, کار, پا, پائی, پائے, سامان, ساماں]
+
+# --- nouns and adjectives: the same keys as in indic.yaml, which explains them
+
+origin:
+  languages: [فارسی, عربی, ترکی, "فارسی، ترکی", "عربی، فارسی", "عربی + فارسی", پہلوی, اوستائی]
+  letters: [ث, ح, خ, ذ, ز, ژ, ص, ض, ط, ظ, ع, غ, ف, ق]
+# Before ی too, where an Indic root would lose its vowel: خبری is kha-ba-rii, but سمجھی
+# is sam-jhii.
+vowel_kept_before: [ی, وں, یں]
+# Counted and left out, as the spelling rules read these words better: با, بر, ان, نو, پر, ور,
+# ہا, and the plural in ان (اوزان is no plural of اوز).
+affixes:
+  # ب is with, and بے without; older texts and Persian ones write بی
+  before: {ب: "-", بے: "=", بی: "=", نا: "=", بد: "=", سر: "=", غیر: "=-", زیر: "=-"}
+  after:
+    {دار: "=-", داری: "=x", مند: "=-", مندی: "=x", دان: "=-", ناک: "=-", کار: "=-", گاہ: "=-",
+     گاہی: "=x", گار: "=-", گاری: "=x", خانہ: "=x", نامہ: "=x", پرستی: "-=x", یاب: "=-", سار: "=-",
+     نما: "-x", طلب: "-=", تر: "="}
+  not_before_alif: [ب, بی]  # بابا, باختر, بیان
+  not_prefixed: [بسکہ, برقعہ]  # bas-ke, and bur-qa'a
+  # خطرات is kha-ta-raat, and باغستان baa-ghis-taan
+  after_opened: {ات: "=-", انہ: "=x", ین: "=-", ستان: "==-", ستانی: "==x"}
+endings:
+  noun: [ا, ے, ی, وں]
+families:
+  - {root: پیال, weights: ["-=-", "=-"], forms: [noun], status: approved}

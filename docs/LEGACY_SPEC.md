@@ -691,6 +691,35 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   izafat, as more broken lines pass; and ہ after a consonant weighing nothing (بند ہو گیا),
   which mended 14 lines, lost 17 of the Pritchett set, and doubled the broken lines that
   pass with a word repeated or inserted.
+* **C-47 — words and spellings from Rekhta (user, 2026-12-26).** A plural in وں or یں of a word
+  like سڑک loses its second vowel (`=x`); the dictionary kept it (`--x`), which stays as the
+  first reading only of a word without Indic letters (ہم نفسوں). The waw before ؤں is short
+  (آنسوؤں `=-x`), or long (آرزوؤں), but روؤں is `=x`. An unknown word in ے is read first as its word
+  in ہ (مشورے `=-x`), and one in ی as its Persian or Arabic word (خبری `--x`), with the guess
+  behind. Inside a compound an alif may take the consonant before it, as between words
+  (پرافشاں, C-31), but not that of an article. چاہیئے and چاہئیے are چاہیے; a second ہ only sounds the
+  first (شہہ, and بہہ `=`, not the preposition); ۓ is ئے, never an izafat.
+* **C-48 — meters from Rekhta (user, 2026-12-26).** Not in legacy: رجز مثمن سالم مضاعف, ہزج مثمن
+  اشتر مضاعف, ہزج مثمن محذوف مضاعف (the four-foot line twice), خفیف and رمل مسدس مخبون محذوف مضاعف, متدارک
+  مثمن احذّ مضاعف, and بحرِ ہندی of seven فعلن. All have `usage: 0`. Those with a shortened foot
+  at mid-line have a break there, each half varies as the single meter does, and the
+  cycle of the bahr begins anew after the break. The Hindi one has `only_for_poems`: a
+  poem of two lines or more takes it if it fits `poem_regular_share` of them, and more
+  than any other meter does. رمل مثمن مخبون may open with فاعلاتن, as id 120 does.
+* **C-49 — roots and endings (user, 2026-12-26).** Not in legacy, whose dictionary lists some
+  forms of a word and guesses the rest. A form is weighed from its root: an ending in a vowel
+  takes the last consonant with it (پیاس =-, پیاسی =x). `Indic` and `Persian` are two
+  decomposers of one kind (`scansion/roots.py`), each with its YAML; Arabic goes with Persian.
+  A root declared there gives all its forms to the lexicon. Any other word that the dictionary
+  lacks is read from its root, by the origin of the root. Both keep the vowel of a closed last
+  syllable before وں and یں (کارکنوں), and only a Persian or Arabic one before ی: خبری is `--x`,
+  سمجھی `=x`. The Indic one reads participles as their infinitive (جانتے as جاننا, `=-x`).
+  Affixes are taken off too (`affixes` in the YAML): نا، بد، بے before a word, دار، مند، دان، گاہ
+  and others after it, and ات، انہ، ین، ستان, whose vowel takes the last consonant with it (خطرات
+  `--=-`, باغستان `===-`). ب (with, `-`) and بے or بی (without, `=`) go before a word too
+  (user, 2026-12-26): بحکم `-=-`, بیدرد `==-`, بیدردوں `==x`. ب and بی only before a Persian or
+  Arabic word of three letters that does not begin with alif (بابا, بیان); بسکہ and برقعہ are listed
+  as having none. An unknown word gets only the usual reading of its root.
 
 ## 14. Golden seed (12 canonical couplets)
 

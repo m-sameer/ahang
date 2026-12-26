@@ -76,7 +76,8 @@ class YamlMeterRegistry:
             for name in dict.fromkeys(r.name_urdu for r in refs):
                 by_name.setdefault(name, []).append(meter)
             for form in forms:
-                insert_form(self._tries.setdefault(form.shatr_break, TrieNode(0)), form)
+                if not decl.only_for_poems:
+                    insert_form(self._tries.setdefault(form.shatr_break, TrieNode(0)), form)
             for form in _rare_forms(self._data, decl, forms):
                 insert_form(self._rare_tries.setdefault(meter.slug, TrieNode(0)), form)
         self._by_id = {k: tuple(v) for k, v in by_id.items()}
@@ -129,6 +130,11 @@ class YamlMeterRegistry:
     def canonical(self) -> frozenset[str]:
         """Classical meters that a poem is taken to be in where another fits as well."""
         return frozenset(decl.slug for decl in self._data.meters if decl.canonical)
+
+    @cached_property
+    def only_for_poems(self) -> tuple[str, ...]:
+        """Meters that are offered to a poem as a whole; not in :meth:`tries`."""
+        return tuple(decl.slug for decl in self._data.meters if decl.only_for_poems)
 
     def rare_trie(self, slug: str) -> TrieNode | None:
         """Forms of a meter that are too loose to be offered to every line; not
@@ -253,7 +259,13 @@ def _mora_splits(data: MeterData, decl: MeterDecl, form: MeterForm) -> Iterator[
                 raise MeterDataError(f"meter {decl.slug}: cannot name the feet of {weights}")
             feet = [r.roman for r in named]
             breaks = list(accumulate(len(r.syllables) for r in named))
-        yield replace(form, weights=tuple(weights), feet=tuple(feet), foot_breaks=tuple(breaks))
+        yield replace(
+            form,
+            weights=tuple(weights),
+            feet=tuple(feet),
+            foot_breaks=tuple(breaks),
+            shatr_break=breaks[decl.shatr_after - 1] if decl.shatr_after else None,
+        )
 
 
 def _rare_forms(

@@ -274,12 +274,12 @@ def test_lines_that_need_a_weightless_noon(stack: ScansionStack, raw: str, slug:
 
 
 def test_a_nasalized_unknown_word_names_its_license(stack: ScansionStack) -> None:
-    raw = "ہمارے اشک تری عاقبت سنواریں گے"
+    raw = "بندھی مٹھی چلا جا اس چمن میں"
     dominant = scan(stack, raw).dominant
     assert dominant is not None
     (used,) = [u for u in dominant.licenses if u.kind is LicenseKind.NUN_E_GHUNNA]
     assert raw[used.span.start : used.span.end] == "ن"
-    assert raw.split()[used.word_index] == "سنواریں"
+    assert raw.split()[used.word_index] == "بندھی"
 
 
 def test_a_line_alone_is_read_as_a_poem_of_one_line() -> None:

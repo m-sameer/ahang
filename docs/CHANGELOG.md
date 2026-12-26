@@ -3,6 +3,123 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-26: ب for with, بے and بی for without
+
+These are prefixes now (user; C-49), so words with them need no row: بخون, بیدرد and بیوفا are out of
+the corrections, and so are the proposals بحکم and بچرخ. Five lines changed, all for the
+better: one gained its meter (بوقتِ سرنگونی), two got their poem's (بدہن, بسجودے), and two are weighed
+right (بوداع, بدہن). None was lost, and as many broken lines pass as before.
+
+## 2026-12-26: the decided corrections in a file of their own
+
+`corrections.yaml` holds only the rows that wait for review. The decided ones are in
+`corrections_done.yaml`, from which the lexicon is built as well.
+`scripts/build_lexicon.py --tidy` rebuilds it and moves the rows decided since.
+
+The user has reviewed the readings from Wiktionary, and they are in the lexicon. Nine of them
+cost 17 lines their meter and were changed with the user's consent (خزان, سکو, گذرا, بہر, حالیا, شہنشاہ,
+بھنا, افشاندہ, افشاند). Three more would have broken 27 lines: حکم as `-=`
+is rejected, گوار is `-=-` and کرس `-=`. No row waits for review. البتہ is `==x`, as a line
+of Jaun Eliya needs its end long. Since before the review 5 lines gained a meter, 10 changed theirs with their poem,
+and none was lost. Pritchett set: line alone 10,223, before 10,221; whole ghazal 10,457, as before.
+
+## 2026-12-26: affixes, and readings proposed from Wiktionary
+
+* **سنورا** and its like are `=x`, and `--x` as well (user): `may_keep_vowel` in `indic.yaml`. The line
+  of Jaan Nisar Akhtar that had lost its meter has it again.
+* **Affixes** (C-49). Each was counted over the dictionary's own words, and is in the YAML only
+  if it is right more often than the spelling rules. Together they are right for 1,396 of
+  1,526 words, and the rules for 1,092. Left out for being worse: با, بر, ان, نو, پر, پا, ور, and the plural
+  in ان. Two lines gained their meter, one changed to its poem's, and none was lost.
+* **`scripts/propose_words.py`**, offline: it looks up the words of the corpora that are only
+  guessed in the Wiktionary extracts of kaikki.org (Urdu, Hindi, Persian, Arabic) and adds
+  `proposed` rows with their `source` to `corrections.yaml`. It shows them unless told to
+  `--write`, and never touches a word that has a row. `--check` compares it with the
+  dictionary: Urdu agrees on 92.7% of the words that both have,
+  Persian on 91.4%, Hindi on 89.8% and Arabic on 88.0%.
+* Of 2,874 guessed words it found 701: 619 guesses were right, and 82 rows wait for review.
+* Tried and left out: every reading of the root for an unknown word. Two lines gained a
+  wrong meter, and one more line with swapped words passed. A root with an optional
+  tashdid is declared, or has rows, as امیدیں and امیدوں.
+
+## 2026-12-26: rulings on the roots, and the corpus of Rekhta
+
+* **Rulings of the user:** سمرقند is `-==-`, so سمرقندی is read right; امیدوں has both readings;
+  سنورا and its like are `--x` (`keeps_vowel` in `indic.yaml`); ہزج مثمن محذوف مضاعف is the four-foot
+  line twice.
+* **Rows no longer needed** in `corrections.yaml`: تأسف and تأمل, which the dictionary has by itself.
+  The other rows that read the same without it hold vowel marks, or are parts of other
+  words (الحاجات). Tried and left out: taking 3,948 words that the root patterns read the same out of the
+  compiled dictionary. 17 lines turned wrong, 8 more lost their meter, and more
+  broken lines passed, as izafat, compounds and ال are read from words on record.
+* **Measured on Rekhta**, the poems of github.com/amir9ume/urdu_ghazals_rekhta (1,314 poems,
+  21,068 lines; not kept here), against the last commit: 1,110 lines without a meter,
+  before 1,292; 19,028 in the commonest meter of their poem, before 18,783.
+  It showed two faults of the entry below, now mended: the second ہ of گہہ may
+  stand for an izafat (جلوہ گہہ ناز), and کرامات is no compound of ات.
+* One line lost its meter there, مرے خلوت کدے کے رات دن یوں ہی نہیں سنورے, which needs سنورے
+  as `=x` (mended in the entry above). The four-foot line twice stays, by the user, though a ghazal of Javed Akhtar (ذرا موسم تو بدلا ہے) fits seven مفاعیلن and a فعولن in 13 of 14
+  lines, and the four-foot line twice in 6.
+
+The other corpora: three of Iqbal's lines with سمرقند now have their meter, and no line lost
+its own.
+
+## 2026-12-26: a word read from its root
+
+Two decomposers of one kind (user; C-49), `Indic` and `Persian`: each is a class over the
+same `scansion/roots.py`, with the same keys in `indic.yaml` and `persian.yaml`.
+
+* **Declared roots.** One row for پیاس gives پیاسا, پیاسے, پیاسی and پیاسوں to the lexicon. Seven
+  Indic roots (پیاس, پیار, مہنگ, اٹھ, رکھ, لکھ, سنور) and one Persian (پیال) take the place of 28 rows
+  of `corrections.yaml`. A row there still goes before a form from a root: پیاسا and پیاری keep
+  the one reading the user approved. New by this are سنورا and its like, مہنگوں as `=x`, and a
+  second reading of پیالا.
+* **Unknown words** are read from a root in the dictionary, by its origin: جانتے as جاننا, نگہبانی
+  from نگہبان. Over the dictionary's own words this is right for 95.6% of Indic forms, where the
+  spelling rules are for 89.9%, and for 95.6% of Persian and Arabic ones, against 83.1%. The
+  guess stays behind it.
+* The rows of `corrections.yaml` that the user approved are in the lexicon; امیدوں was
+  approved after them.
+* Tried and left out: every reading of the root for an unknown word (one more line with
+  swapped words passed, by ناامیدی as `===x`); the root in place of the guess (more broken
+  lines passed); an Indic root in a closed syllable before ا, ے and ی, where the guess is better.
+* سنواریں no longer names a nun-e-ghunna license, as it is now read from سنوار.
+
+Of 28,716 lines, 4 gained a meter, one of Mir's was mended, and none was lost or turned wrong.
+Four changed meter with their poem: three to the poem's own, and the سمرقندی line from one
+wrong meter to another. Ghalib and Iqbal without a meter, even with the poem: 332, before 336.
+Pritchett set: line alone 10,221 of 10,498, before 10,209; whole ghazal 10,457, before 10,456.
+Broken lines that pass: 78 with a word dropped, before 77, by the approved rows and not by the
+decomposers, and within the record; the other kinds as before.
+
+## 2026-12-26: what kept lines of Rekhta from scanning
+
+The user listed the causes, with examples, from a corpus of Rekhta that is not in this
+repository (254 misras by words, 85 by meters, 68 by spelling). What is here was made
+from the examples, and measured on the corpus in the entry above.
+
+* **Words** (C-47). 16 rows in `data/corrections.yaml`: تھکن, بہلا, دھنک, نگراں, انگڑائی, مہنگائی,
+  بندھ, سنورتی, and the second reading of امیدیں, اٹھیں, رکھوں, پیالے. 21 more, other
+  forms of the same words (لکھوں, مہنگا, پیالی), were `proposed`; the user approved all but امیدوں. By rule: the plurals سڑکوں and
+  آنسوؤں, مشورے as مشورہ, خبری as خبر, and the alif of پرافشاں.
+* **Meters** (C-48). Seven new ones, and رمل مثمن مخبون may open with فاعلاتن. The Hindi one of
+  seven فعلن is offered to poems only: offered to every line it took
+  some of Mir's from the longer Hindi meters, and claimed lines that have no meter.
+* **Spelling** (C-47): چاہیئے, شہہ, and ۓ as ئے. مۓ was read as مے with an izafat.
+* Tried and left out: reading any verb form from its stem (سنور + تی), which over the
+  dictionary was wrong 115 times where the guess was right, and right 99 times where it was
+  wrong; مضموں as a form of مضمہ, which lost more than a dozen lines; and the ہ form in place of the guess
+  rather than before it, which lost two of Mir's.
+* Known: a line of دوہرا ہزج اشتر may have an uncounted short at its middle, but not at the
+  quarters, where the single meter allows one.
+
+Of 28,716 lines, 7 gained a meter, 10 changed from a foreign meter to their poem's, 17 have
+other weights, and none lost its meter. Ghalib and Iqbal without a meter, even with the
+poem: 336, before 342. One line of Ghalib (کیونکر اس بت سے رکھوں جان عزیز, in both texts) is taken
+for khafif when read alone, and is right in its ghazal. Pritchett set, whole ghazal:
+10,456 of 10,498, before 10,455; line alone the same, 10,209. The rulings and the qafiya
+set hold, and as many broken lines pass as before.
+
 ## 2026-12-25: the alif of الفِ وصل is not written
 
 In the row ہجے an alif that takes the last letter of the word before is left out, as it is

@@ -9,6 +9,7 @@ from aruuz.core import LicenseKind
 
 from .corrections import load_rare_readings
 from .engine import UrduScansionEngine
+from .indic import Indic, load_indic
 from .lexicon import SqliteLexicon
 from .licenses import load_license_rules
 from .matcher import TrieMeterMatcher
@@ -33,8 +34,11 @@ def build_stack(data_dir: Path) -> ScansionStack:
     lexicon = SqliteLexicon(data_dir / "aruuz_nigar.db")
     rules = load_license_rules(data_dir)
     persian = Persian(load_persian(data_dir))
+    indic = Indic(load_indic(data_dir))
     article = rules.get(LicenseKind.AL_PREFIX_ABSORPTION)
-    scanner = UrduWordScanner(article.article if article else None, lexicon.spellings, persian)
+    scanner = UrduWordScanner(
+        article.article if article else None, lexicon.spellings, persian, indic
+    )
     listed = load_rare_readings(data_dir / "rare_readings.yaml")
     matcher = TrieMeterMatcher(registry, rules, listed, persian.homographs(lexicon))
     engine = UrduScansionEngine(UrduNormalizer(), scanner, lexicon, matcher)

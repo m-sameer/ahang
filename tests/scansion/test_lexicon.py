@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from aruuz.core import Lexicon, legacy_glyph_to_weight
-from aruuz.scansion.corrections import load_corrections
+from aruuz.scansion.corrections import Status, file_away, load_corrections
 from aruuz.scansion.lexicon import SqliteLexicon, build_lexicon, word_weights
 from aruuz.scansion.meter_data import MeterDataError
 
@@ -214,7 +214,7 @@ def test_threads_can_share_one_lexicon() -> None:
 def _corrected(source: Path, folder: Path, body: str) -> SqliteLexicon:
     path = folder / "corrections.yaml"
     path.write_text(f"corrections:\n{body}", encoding="utf-8")
-    build_lexicon(source, folder / "corrected.db", path)
+    build_lexicon(source, folder / "corrected.db", [path])
     return SqliteLexicon(folder / "corrected.db")
 
 
@@ -248,8 +248,42 @@ def test_a_faulty_correction_is_refused(source: Path, tmp_path: Path, row: str) 
 
 
 def test_the_draft_corrections_are_well_formed() -> None:
-    words = [c.word for c in load_corrections(DATA / "corrections.yaml")]
-    assert words and len(words) == len(set(words))
+    decided = load_corrections(DATA / "corrections_done.yaml")
+    assert decided and all(c.status is not Status.PROPOSED for c in decided)
+    both = load_corrections(DATA / "corrections.yaml", DATA / "corrections_done.yaml")
+    assert len(both) >= len(decided)  # and no word stands in both
+
+
+def test_decided_rows_are_filed_away(tmp_path: Path) -> None:
+    waiting, done = tmp_path / "corrections.yaml", tmp_path / "corrections_done.yaml"
+    waiting.write_text(
+        "# how to review\ncorrections:\n\n  # --- a heading\n\n"
+        "  # why\n  - {word: نظر, marks: [نَظْر], status: approved}\n\n"
+        "  - {word: عمر, marks: [عُمَر], status: proposed,\n"
+        "     source: {language: Urdu, lexicon: x, form: y}}\n\n"
+        "  - {word: سفر, weights: ['-='], status: rejected}\n",
+        encoding="utf-8",
+    )
+    done.write_text("# done\ncorrections: []\n", encoding="utf-8")
+    before = {c.word: c for c in load_corrections(waiting, done)}
+    assert file_away(waiting, done) == 2
+    assert [c.word for c in load_corrections(waiting)] == ["عمر"]
+    assert [c.word for c in load_corrections(done)] == ["نظر", "سفر"]
+    assert {c.word: c for c in load_corrections(waiting, done)} == before
+    assert "# why" in done.read_text(encoding="utf-8")
+    assert waiting.read_text(encoding="utf-8").startswith("# how to review\n")
+    assert file_away(waiting, done) == 0
+
+
+def test_the_last_row_may_be_filed_away_and_others_follow(tmp_path: Path) -> None:
+    waiting, done = tmp_path / "corrections.yaml", tmp_path / "corrections_done.yaml"
+    row = "  - {word: %s, weights: ['-='], status: approved}\n"
+    done.write_text("# done\ncorrections: []\n", encoding="utf-8")
+    for word in ("نظر", "سفر"):
+        waiting.write_text("# review\ncorrections:\n" + row % word, encoding="utf-8")
+        assert file_away(waiting, done) == 1
+        assert load_corrections(waiting) == ()
+    assert len(load_corrections(done)) == 2
 
 
 MARKED = '  - {word: فآناً, weights: ["-=="], status: approved}\n'

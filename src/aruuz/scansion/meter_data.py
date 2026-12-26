@@ -119,6 +119,7 @@ class MeterDecl(_Feet):
     bahr: Slug
     usage: Literal[0, 1] = 1
     canonical: bool = False  # whole poems are written in it; settles a tie for a poem
+    only_for_poems: bool = False  # fits too much to be found in a line alone
     shatr_after: int | None = None
     mora_equivalence: MoraEquivalence | None = None
     variants: tuple[Variant, ...] = ()
@@ -230,7 +231,10 @@ def _check_meter(data: MeterData, meter: MeterDecl) -> None:
             _known(data.arkan, foot.rukn, where)
             if not derives or i in already_derived:
                 continue
-            current = base = cycle[i % len(cycle)]
+            # The cycle begins anew after a break: each half of a doubled
+            # musaddas (khafif) opens with the first foot of its bahr.
+            in_half = i % meter.shatr_after if meter.shatr_after else i
+            current = base = cycle[in_half % len(cycle)]
             for name in foot.via:
                 _known(data.zihafat, name, where)
                 effects = data.zihafat[name].effects

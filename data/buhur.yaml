@@ -53,6 +53,22 @@ meters:
       - mafaeelun
       - mafaeelun
       - {rukn: faulun, via: [hadhf]}
+  - slug: hazaj_musamman_mahzuf_mudaaf  # not in legacy; a ghazal on Rekhta (C-48)
+    name_urdu: ہزج مثمن محذوف مضاعف
+    name_roman: Hazaj Musamman Maḥdhūf Muḍāʿaf
+    category: regular
+    bahr: hazaj
+    usage: 0  # loses ties to commonly attested meters
+    shatr_after: 4
+    feet:
+      - mafaeelun
+      - mafaeelun
+      - mafaeelun
+      - {rukn: faulun, via: [hadhf]}
+      - mafaeelun
+      - mafaeelun
+      - mafaeelun
+      - {rukn: faulun, via: [hadhf]}
   - slug: hazaj_musamman_maqbuz
     name_urdu: ہزج مثمن مقبوض
     name_roman: Hazaj Musamman Maqbūz
@@ -76,6 +92,22 @@ meters:
       - {id: 3, name_urdu: ہزج مثمن اشتر}
     shatr_after: 2
     feet:
+      - {rukn: failun, via: [shatr]}
+      - mafaeelun
+      - {rukn: failun, via: [shatr]}
+      - mafaeelun
+  - slug: hazaj_musamman_ashtar_mudaaf  # not in legacy; a ghazal on Rekhta (C-48)
+    name_urdu: ہزج مثمن اشتر مضاعف
+    name_roman: Hazaj Musamman Ashtar Muḍāʿaf
+    category: regular
+    bahr: hazaj
+    usage: 0  # loses ties to commonly attested meters
+    shatr_after: 4
+    feet:
+      - {rukn: failun, via: [shatr]}
+      - mafaeelun
+      - {rukn: failun, via: [shatr]}
+      - mafaeelun
       - {rukn: failun, via: [shatr]}
       - mafaeelun
       - {rukn: failun, via: [shatr]}
@@ -260,6 +292,21 @@ meters:
       - mustafilun
       - mustafilun
       - mustafilun
+  - slug: rajaz_musamman_salim_mudaaf  # not in legacy; a ghazal on Rekhta (C-48)
+    name_urdu: رجز مثمن سالم مضاعف
+    name_roman: Rajaz Musamman Sālim Muḍāʿaf
+    category: regular
+    bahr: rajaz
+    usage: 0  # loses ties to commonly attested meters
+    feet:
+      - mustafilun
+      - mustafilun
+      - mustafilun
+      - mustafilun
+      - mustafilun
+      - mustafilun
+      - mustafilun
+      - mustafilun
   - slug: rajaz_musamman_matwi
     name_urdu: رجز مثمن مطوی
     name_roman: Rajaz Musamman Maṭwī
@@ -422,6 +469,13 @@ meters:
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
       - {rukn: failatun_makhbun, via: [khabn]}
+    variants:
+      # As in the musaddas (id 120), the first foot may be sound.
+      - feet:
+          - failatun
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
   - slug: ramal_musaddas_salim
     name_urdu: رمل مسدس سالم
     name_roman: Ramal Musaddas Sālim
@@ -468,6 +522,44 @@ meters:
           - {id: 38, name_urdu: رمل مسدس مخبون محذوف مسکن}
           - {id: 37, name_urdu: رمل مسدس مخبون محذوف, split: true}
         feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
+  - slug: ramal_musaddas_makhbun_mahzuf_mudaaf  # not in legacy; a ghazal on Rekhta (C-48)
+    name_urdu: رمل مسدس مخبون محذوف مضاعف
+    name_roman: Ramal Musaddas Makhbūn Maḥdhūf Muḍāʿaf
+    category: regular
+    bahr: ramal
+    usage: 0  # loses ties to commonly attested meters
+    shatr_after: 3
+    # Each half varies as the single meter does.
+    mora_equivalence: {feet: [3, 6], split: first_long, renamed_as: [failun_makhbun]}
+    feet:
+      - failatun
+      - {rukn: failatun_makhbun, via: [khabn]}
+      - {rukn: falun, via: [khabn, hadhf, taskin]}
+      - failatun
+      - {rukn: failatun_makhbun, via: [khabn]}
+      - {rukn: falun, via: [khabn, hadhf, taskin]}
+    variants:
+      - feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
+          - failatun
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
+      - feet:
+          - failatun
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
+      - feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: falun, via: [khabn, hadhf, taskin]}
           - {rukn: failatun_makhbun, via: [khabn]}
           - {rukn: failatun_makhbun, via: [khabn]}
           - {rukn: falun, via: [khabn, hadhf, taskin]}
@@ -674,6 +766,22 @@ meters:
     bahr: mutadarik
     usage: 0  # loses ties to commonly attested meters
     feet:
+      - failun
+      - failun
+      - failun
+      - {rukn: fa, via: [hadhadh]}
+  - slug: mutadarik_musamman_ahadhdh_mudaaf  # not in legacy; a ghazal on Rekhta (C-48)
+    name_urdu: متدارک مثمن احذّ مضاعف
+    name_roman: Mutadārik Musamman Aḥadhdh Muḍāʿaf
+    category: regular
+    bahr: mutadarik
+    usage: 0  # loses ties to commonly attested meters
+    shatr_after: 4
+    feet:
+      - failun
+      - failun
+      - failun
+      - {rukn: fa, via: [hadhadh]}
       - failun
       - failun
       - failun
@@ -1156,6 +1264,44 @@ meters:
           - {id: 93, name_urdu: خفیف مسدس مخبون محذوف مقطوع}
           - {id: 91, name_urdu: خفیف مسدس مخبون محذوف, split: true}
         feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: falun, via: [hadhf, qat]}
+  - slug: khafif_musaddas_makhbun_mahzuf_mudaaf  # not in legacy; a ghazal on Rekhta (C-48)
+    name_urdu: خفیف مسدس مخبون محذوف مضاعف
+    name_roman: Khafīf Musaddas Makhbūn Maḥdhūf Muḍāʿaf
+    category: regular
+    bahr: khafif
+    usage: 0  # loses ties to commonly attested meters
+    shatr_after: 3
+    # Each half varies as the single meter does.
+    mora_equivalence: {feet: [3, 6], split: first_long, renamed_as: [failun_makhbun]}
+    feet:
+      - failatun
+      - {rukn: mafailun, via: [khabn]}
+      - {rukn: falun, via: [hadhf, qat]}
+      - failatun
+      - {rukn: mafailun, via: [khabn]}
+      - {rukn: falun, via: [hadhf, qat]}
+    variants:
+      - feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: falun, via: [hadhf, qat]}
+          - failatun
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: falun, via: [hadhf, qat]}
+      - feet:
+          - failatun
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: falun, via: [hadhf, qat]}
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: falun, via: [hadhf, qat]}
+      - feet:
+          - {rukn: failatun_makhbun, via: [khabn]}
+          - {rukn: mafailun, via: [khabn]}
+          - {rukn: falun, via: [hadhf, qat]}
           - {rukn: failatun_makhbun, via: [khabn]}
           - {rukn: mafailun, via: [khabn]}
           - {rukn: falun, via: [hadhf, qat]}
@@ -1868,6 +2014,15 @@ meters:
     legacy:
       - {id: -2, name_urdu: بحرِ ہندی/ متقارب مثمن مضاعف}
     feet: [falun, falun, falun, falun, falun, falun, falun, fa]
+  - slug: hindi_mutaqarib_chahardah_rukni  # not in legacy; a ghazal on Rekhta (C-48)
+    name_urdu: بحرِ ہندی/ متقارب چہاردہ رکنی
+    name_roman: Baḥr-e-Hindī / Mutaqārib Chahārdah Ruknī
+    category: hindi
+    bahr: mutaqarib
+    usage: 0  # loses ties to commonly attested meters
+    only_for_poems: true  # offered to every line it took some from the 30-beat meter
+    mora_equivalence: {feet: all, split: second_long, renamed_as: [falun, falu, faulun, faulu, faal, fa]}
+    feet: [falun, falun, falun, falun, falun, falun, falun]
   - slug: hindi_mutaqarib_musaddas_mudaaf
     name_urdu: بحرِ ہندی/ متقارب مسدس مضاعف
     name_roman: Baḥr-e-Hindī / Mutaqārib Musaddas Muḍāʿaf

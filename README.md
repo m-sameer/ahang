@@ -151,14 +151,14 @@ Or let the assistant run it on your computer, with the command `ahang mcp`. Its 
 
 ## How well it works
 
-Measured on 2026-12-25. *Pritchett's set* is 10,498 lines of Ghalib and Mir, with the meter
+Measured on 2026-12-26. *Pritchett's set* is 10,498 lines of Ghalib and Mir, with the meter
 Frances Pritchett gives each ghazal.
 
 | | ahang |
 |---|---|
-| Pritchett's set, each line alone: right meter | 97.2% |
+| Pritchett's set, each line alone: right meter | 97.4% |
 | Pritchett's set, whole ghazal together | 99.6% |
-| Ghalib and Iqbal, 18,218 lines read with their poem: in its meter | 96.4% |
+| Ghalib and Iqbal, 18,218 lines read with their poem: in its meter | 96.7% |
 | 510 ghazals of the masters, passed without a false rhyme fault | 510 |
 | Lines spoiled on purpose that still pass: word added, repeated, dropped, swapped | 0.6%, 0.8%, 5.9%, 9.1% |
 | Time for a line | about 0.4 ms |
@@ -228,9 +228,9 @@ with the line exactly as you typed it and how you read it.
 |---|---|
 | [`arkan.yaml`](data/arkan.yaml), [`zihafat.yaml`](data/zihafat.yaml), [`buhur.yaml`](data/buhur.yaml) | feet, how they change, and the meters |
 | [`licenses.yaml`](data/licenses.yaml) | the licenses and their conditions |
-| [`persian.yaml`](data/persian.yaml) | Persian verbs and other forms |
+| [`indic.yaml`](data/indic.yaml), [`persian.yaml`](data/persian.yaml) | roots, endings and prefixes, by the origin of a word; Persian verbs |
 | [`qafiya.yaml`](data/qafiya.yaml), [`islah.yaml`](data/islah.yaml) | rules of rhyme and of repair |
-| `aruuz_nigar.db`, [`corrections.yaml`](data/corrections.yaml), [`rare_readings.yaml`](data/rare_readings.yaml) | the dictionary, corrections to it, and rare readings |
+| `aruuz_nigar.db`, [`corrections_done.yaml`](data/corrections_done.yaml), [`rare_readings.yaml`](data/rare_readings.yaml) | the dictionary, corrections to it, and rare readings |
 | [`corruptions.yaml`](data/corruptions.yaml) | lines whose digital text is wrong |
 
 More in [`data/README.md`](data/README.md).

@@ -143,7 +143,8 @@ and the figures before and after. Add to it with every change of the engine or s
 3. Lexicon and word formation: the rulings in `docs/reviews/` (all 97 hold), old
    spellings. **Done, signed off 2026-12-25.** Each kind of fallback has its
    own `ReadingSource`. Affix rules were measured
-   and left out: the first guess for an unknown word is already right in 99% of cases.
+   and left out then; since 2026-12-26 those that beat the spelling rules are in
+   `indic.yaml` and `persian.yaml` (C-49).
 4. Costs and ranking. A line alone now takes the canonical meter as a poem does.
    **Done, signed off 2026-12-25.** Measured and left out: license penalties (they do not
    help), and two unwritten izafats in a line (2 lines gained, 4 more broken ones pass).

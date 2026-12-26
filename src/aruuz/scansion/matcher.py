@@ -119,10 +119,16 @@ class TrieMeterMatcher:
         for meter in registry.meters():
             families.setdefault(meter_family(meter), []).append(meter.slug)
         self._families = {name: self.target(slugs) for name, slugs in families.items()}
+        self.only_for_poems: Final[Mapping[str, Target]] = MappingProxyType(
+            {slug: self.target([slug]) for slug in registry.only_for_poems}
+        )
 
     @property
     def canonical(self) -> frozenset[str]:
         return self._registry.canonical
+
+    def is_free_count(self, slug: str) -> bool:
+        return self._registry.by_slug(slug).category in FREE_COUNT
 
     def family(self, slug: str) -> str:
         return meter_family(self._registry.by_slug(slug))
