@@ -131,6 +131,9 @@ and the figures before and after. Add to it with every change of the engine or s
   pass. Write a new record (`--engine v2 --record`) only for a change the user agreed to.
 * `scripts/corpus_diff.py` — every line whose reading a change alters. `save` before
   an engine change, `compare` after it, and look at what it touched.
+* `scripts/infer_weights.py` — weights of unknown words, inferred from the meter of
+  their lines; `--check` tests it on known ones. Never feed it the Pritchett set to
+  propose words: the engine is measured on that.
 * `scripts/eval_golden.py` — reports meter accuracy (dominant + candidate),
   foot alignment, and ms/line (mean/median/p95).
 

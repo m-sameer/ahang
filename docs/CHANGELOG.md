@@ -3,6 +3,28 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-27: weights inferred from the meter
+
+`scripts/infer_weights.py`, offline: where a poem's meter is sure and every word of a line but one is
+known, the meter says what that word weighs. The word is given each weight in turn and the matcher is
+asked whether the line fits, so izafat, wisal, atf and the extra final short follow the engine's own rules.
+Words that are sure join a staging lexicon, and the lines are read again. It takes JSONL and
+TEI. No reading changes by it: `--write` adds `proposed` rows to `corrections.yaml`.
+
+* A meter is locked by the lines without an unknown word, over 60% of which must keep to it.
+  Meters of free count are left out, and the same line in two editions counts once.
+* A weight is sure (`high`) if three lines leave the word no other, its letters allow it, and at most
+  5% of its lines gainsay it. Those are listed; some are misprints with an izafat left out (گل زار چمن).
+* `--check` hides words of the dictionary and infers them: 904 of 904 `high` ones are right, where the
+  spelling rules are for 817; of `medium` 1,253 of 1,267, and 1,088.
+* On Ghalib and Iqbal, 1,958 words are only guessed, in 7,369 places. 396 are now sure, which leaves 2,057
+  places. The guess was right already for 388 of them; it is wrong for بینش, دگرگوں, سکندری, شہنشاہی,
+  چمنستاں, کردنی, شبنمستاں and فلسطیں.
+* The Pritchett set is not read unless named, as the engine is measured on it.
+
+The eight words were approved by the user (2026-12-27) and are in `corrections_done.yaml`. Of 28,716 lines, 1
+gained a meter, 3 changed to their poem's, 1 changed its meter alone, 1 has other weights, and none lost its meter.
+
 ## 2026-12-27: words in two layers, and endings on a vowel
 
 An unknown word is taken apart up to two layers deep (user; C-50): بےوفائی is `=-=x`, where it

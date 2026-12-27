@@ -1111,3 +1111,13 @@ corrections:
 
   # now ==, though نصیب is -=-; خوشنصیبی is read === by it (2026-12-27)
   - {word: نصیبی, weights: ["-=x"], status: approved}
+
+  # inferred from the meter of their lines (scripts/infer_weights.py); approved by the user, 2026-12-27
+  - {word: بینش, weights: ["=="], status: approved}  # lines 11, poems 11
+  - {word: دگرگوں, weights: ["-=x"], status: approved}  # lines 8, poems 8
+  - {word: سکندری, weights: ["-=-x"], status: approved}  # lines 6, poems 5
+  - {word: شہنشاہی, weights: ["-==x"], status: approved}  # lines 5, poems 5
+  - {word: چمنستاں, weights: ["--=x"], status: approved}  # lines 5, poems 2
+  - {word: کردنی, weights: ["=-x"], status: approved}  # lines 5, poems 5
+  - {word: شبنمستاں, weights: ["=-=x"], status: approved}  # lines 3, poems 3
+  - {word: فلسطیں, weights: ["-=x"], status: approved}  # lines 3, poems 3

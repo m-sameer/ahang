@@ -351,10 +351,14 @@ def as_yaml(row: Proposal) -> str:
 
 
 def write(ledger: Path, rows: Iterable[Proposal]) -> None:
+    append_rows(ledger, map(as_yaml, rows))
+
+
+def append_rows(ledger: Path, rows: Iterable[str]) -> None:
     """Adds rows at the end.  What is there is not touched."""
     before = ledger.read_text(encoding="utf-8")
     head = before.replace("\ncorrections: []", "\ncorrections:").rstrip()
-    ledger.write_text(head + "\n\n" + "\n".join(map(as_yaml, rows)), encoding="utf-8")
+    ledger.write_text(head + "\n\n" + "\n".join(rows), encoding="utf-8")
     try:
         load_corrections(ledger, DONE)
     except Exception:
