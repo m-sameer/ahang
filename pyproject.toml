@@ -1,6 +1,6 @@
 [project]
 name = "ahang"
-version = "0.2.0"
+version = "0.3.0"
 description = "Scansion (aruz, taqti) and rhyme (qafiya) of Urdu poetry: a Python library, command, web app and MCP server"
 dynamic = ["readme"]
 requires-python = ">=3.12"

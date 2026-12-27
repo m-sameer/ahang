@@ -82,6 +82,9 @@ ghazal = ["نقش فریادی ہے کس کی شوخیٔ تحریر کا", "کا
 engine.poem(ghazal).meter.name_urdu               # رمل مثمن محذوف
 rhyme = engine.qafiya(ghazal).groups[0].result
 rhyme.qafiyas, rhyme.anatomy.rawi                 # ('تحریر', 'تصویر'), 'ر'
+
+for line in engine.qafiya_status(["دل کے پاس", "سب سے خاص"]):
+    line.surface, line.status.value, line.sauti_key  # پاس exact_harfi aːs, خاص valid_sauti aːs
 ```
 
 `dominant` is `None` when no meter fits. `candidates` then holds the nearest ones, each

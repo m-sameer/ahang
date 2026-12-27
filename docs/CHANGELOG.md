@@ -20,6 +20,20 @@ behind each commit are in its message.
 * The colophon says that more books are being digitised in tashih to test the engine on, and links to its form for
   volunteers.
 
+## 0.3.0 (2026-12-27)
+
+What is new since 0.2.0; the entries below, down to "a taqti by syllable", say more.
+
+* **Rhyme, line by line.** `engine.qafiya_status(lines, form, policy)` says for each rhyming line whether it
+  rhymes by its letters, by sound only, with a fault or not at all, with a key of its sounds. New names in
+  `ahang`: `LineQafiya`, `QafiyaStatus`, `QafiyaPolicy`, `MismatchKind`.
+* **Fewer false faults.** پیوند, کنول, بھنور, طرف, فرہنگ and the like are no longer called sinad.
+* **More words weighed.** Words are read from their roots, endings and prefixes; readings were added from Wiktionary, from
+  reviews and from the meter itself.
+* **Taqti by syllable** on the site, with its licenses in colour.
+
+Nothing was taken out of the public API. Some lines get another meter or other weights than in 0.2.0.
+
 ## 2026-12-27: the qafiya by letter and by sound
 
 `ahang.load().qafiya_status(lines, form, policy)` gives every rhyming line one status, its letters and a
@@ -70,7 +84,6 @@ TEI. No reading changes by it: `--write` adds `proposed` rows to `corrections.ya
 
 The eight words were approved by the user (2026-12-27) and are in `corrections_done.yaml`. Of 28,716 lines, 1
 gained a meter, 3 changed to their poem's, 1 changed its meter alone, 1 has other weights, and none lost its meter.
-||||||| fb289e8
 
 ## 2026-12-27: words in two layers, and endings on a vowel
 

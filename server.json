@@ -3,7 +3,7 @@
   "name": "io.github.m-sameer/ahang",
   "title": "ahang",
   "description": "Scansion (aruz, taqti) and rhyme (qafiya) of Urdu poetry, with every step explained",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "websiteUrl": "https://ahang.sameer.uber.space",
   "repository": {
     "url": "https://github.com/m-sameer/ahang",
