@@ -3,6 +3,35 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-27: the qafiya by letter and by sound
+
+`ahang.load().qafiya_status(lines, form, policy)` gives every rhyming line one status, its letters and a
+key of its sounds (`rhyme/sauti.py`). It is for checking scans, where ص for س may be a misread letter.
+
+* `exact_harfi`: by the same letters; `valid_sauti`: by the same sounds in other letters (خاص / پاس,
+  پردہ / آیا); `prosodic_defect`: ikfa, iqwa, sinad, ita, shaygan or ghulu, by the names they have here;
+  `hard_mismatch`: no rhyme, or no radif. The line named is the one that differs from most.
+* `strict_harfi` makes a rhyme by sound a mismatch of kind `orthographic`; `allow_sauti` is the
+  default. The other kinds of mismatch are `radif_missing`, `ghunna` (ن for ں) and `no_rhyme`.
+* The key has one sign for س ث ص, for ز ذ ض ظ, for ت ط and for ہ ح. A silent ہ is aː and a sounded one h.
+  ق and ک, dentals and retroflexes, ن and ں stay apart. A capital is a vowel not on record.
+* Another rawi is ikfa only if the pair is in `near_sound` of `qafiya.yaml` (user, 2026-12-27): voiced and
+  not, said near by, dental and retroflex, aspirated and not. Any other is a mismatch. Letters of
+  one sound are never ikfa here. The analysis of poems still calls every other rawi ikfa.
+* False sinad, also in the analysis of poems: a waw or ye before the rawi is no longer taken for a long vowel
+  where the weight of the word speaks against it (کنول, بھنور, بوالہوس) or the word is not on record (اطول). It may
+  then be either, and is a fault only if neither rhymes. Of dictionary words with such a weight and with vowels
+  on record it is a consonant in 1,319 and a vowel in 75, so it is allowed and not forced. A way to say a
+  word that is on record without its vowels counts too (طرف), and a weight and a spelling that differ
+  by the last short syllable only are of one word (پیوند, فرہنگ).
+* Of 9,092 rhyming lines of Ghalib, Iqbal and Wali (1927), sinad falls from 27 to 13 and no line is newly at fault.
+  Left as they are: رین as ra-yan (Wali), اوست with دوست, and words said otherwise than on record.
+* On the 3,765 qafiyas of Ghalib and Mir: no defect and no mismatch. Of 29 with the
+  last letter swapped for one of its sound, all are named: 27 as `valid_sauti`, and 2 as a defect, as the
+  misspelt word is not in the dictionary.
+
+The locked contract is as before.
+
 ## 2026-12-27: words in two layers, and endings on a vowel
 
 An unknown word is taken apart up to two layers deep (user; C-50): بےوفائی is `=-=x`, where it

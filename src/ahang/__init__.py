@@ -17,6 +17,10 @@ from pathlib import Path
 from aruuz import __version__
 from aruuz.adapters.bootstrap import (
     Form,
+    LineQafiya,
+    MismatchKind,
+    QafiyaPolicy,
+    QafiyaStatus,
     Review,
     Services,
     build_services,
@@ -26,7 +30,16 @@ from aruuz.adapters.poems import PoemScan, review_text, scan_poem
 from aruuz.adapters.rhymes import PoemQafiya, find_qafiya
 from aruuz.core import Meter, ScanResult
 
-__all__ = ["Ahang", "Form", "__version__", "load"]
+__all__ = [
+    "Ahang",
+    "Form",
+    "LineQafiya",
+    "MismatchKind",
+    "QafiyaPolicy",
+    "QafiyaStatus",
+    "__version__",
+    "load",
+]
 
 
 @dataclass(frozen=True)
@@ -46,6 +59,15 @@ class Ahang:
     def qafiya(self, lines: Sequence[str], form: Form = Form.GHAZAL) -> PoemQafiya:
         """The radif, the qafiya and its letters, and any faults."""
         return find_qafiya(self.services.qafiya, lines, form)
+
+    def qafiya_status(
+        self,
+        lines: Sequence[str],
+        form: Form = Form.GHAZAL,
+        policy: QafiyaPolicy = QafiyaPolicy.ALLOW_SAUTI,
+    ) -> tuple[LineQafiya, ...]:
+        """How each rhyming line rhymes: by its letters, by sound only, or not."""
+        return self.services.qafiya_status(lines, form, policy)
 
     def islah(self, lines: Sequence[str], meter: str | None = None) -> Review:
         """A draft against its own meter, or the one with the slug ``meter``."""

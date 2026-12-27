@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Final
 
-from aruuz.core import WEIGHT_SHORT
+from aruuz.core import WEIGHT_LONG, WEIGHT_SHORT
 from aruuz.scansion.letters import (
     ALIF,
     ALIF_MADD,
@@ -26,6 +26,7 @@ from aruuz.scansion.letters import (
 # with the ye or waw that only carries it: لیلیٰ, or لیلٰی as dictionaries write it
 _KHARI: Final = re.compile("[یوے]\u0670|\u0670[یو]$|\u0670")
 _GLIDES: Final = frozenset("ویؤ")
+GHUNNA: Final = "ں"
 _VOWEL_LETTERS: Final = frozenset("اآویےؤ")
 _PLAIN: Final = {ALIF_MADD: ALIF, "ؤ": "و"}
 _LENGTHENED: Final = {"": ALIF, ZABAR: ALIF, ZER: "ے", PESH: "و"}
@@ -110,9 +111,13 @@ def profiles(
 ) -> tuple[Profile, ...]:
     """Every profile the word may have with its last unit as rawi.
 
-    The final he of a short word may be silent (نہ, وہ) or not (رہ, گرہ).
+    The final he of a short word may be silent (نہ, وہ) or not (رہ, گرہ), and a waw or
+    ye before the rawi a vowel or a consonant.
     """
     own = _profile(units, weights, whole)
+    if whole and _may_be_consonant(units, weights):
+        rawi = units[-1].letter
+        return own, Profile(rawi, rawi, Before.SHORT_VOWEL)
     if not whole or units[-1].letter != HE:
         return (own,)
     if len(units) == 2:
@@ -170,6 +175,21 @@ def _profile(units: Sequence[Unit], weights: Sequence[int], whole: bool) -> Prof
         qaid=last.letter,
         vowel=units[at - 2].vowel if at >= 2 else "",
     )
+
+
+def _may_be_consonant(units: Sequence[Unit], weights: Sequence[int]) -> bool:
+    """Whether the letter before the rawi is a waw or ye that may be no long vowel.
+
+    A long vowel and a consonant leave a short syllable at the end, so the waw of کنول (-=)
+    is a consonant.  Some weights of the dictionary lack that syllable (سویر), so this
+    only allows it.  Of a word that is not on record, such as اطول, nothing is known.
+    """
+    if len(units) < 3 or units[-1].letter == GHUNNA:
+        return False
+    if weights and weights[-1] != WEIGHT_LONG:
+        return False
+    before, glide = units[-3], units[-2]
+    return glide.letter in "وی" and not glide.marks and not before.vowel
 
 
 def _with_ridf(units: Sequence[Unit], at: int, extra: str) -> Profile:
