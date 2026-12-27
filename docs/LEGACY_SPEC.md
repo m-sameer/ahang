@@ -720,6 +720,16 @@ Zenodo DOI 10.5281/zenodo.25534149). Fields per line: `text`,
   (user, 2026-12-26): بحکم `-=-`, بیدرد `==-`, بیدردوں `==x`. ب and بی only before a Persian or
   Arabic word of three letters that does not begin with alif (بابا, بیان); بسکہ and برقعہ are listed
   as having none. An unknown word gets only the usual reading of its root.
+* **C-50 — two layers of affixes, and stems in a vowel (user, 2026-12-27).** Not in legacy.
+  An unknown word is taken apart up to two layers deep: بےوفائی is بے, وفا and ئی, `=-=x`. The
+  parts of each layer must leave a stem of three letters or more, and the last must be on record.
+  `joins` in the YAML are the endings on a stem in a vowel or a silent ہ, whose last syllable
+  they change: تمنا + ؤں `-==x`, پردہ + وں `=x`, دیوانہ + گی `==-x`, لڑکی + وں `=-x`. After a word of one
+  short syllable and one more the ی closes the first: گلیوں is gal-yoN, `=x`. An affix marked
+  `behind` is read better by the spelling rules, so its reading goes after the guess (ہم, خوش, ئی, ئے),
+  but ئی and ئے go before it when the word has a prefix as well. `Decomposer.analyses` shows every
+  way to take a word apart with every reading; the matcher is given only the usual one (C-49).
+  Izafat, atf and wisal between words stay with the licenses.
 
 ## 14. Golden seed (12 canonical couplets)
 

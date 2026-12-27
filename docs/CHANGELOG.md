@@ -3,6 +3,24 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-27: words in two layers, and endings on a vowel
+
+An unknown word is taken apart up to two layers deep (user; C-50): بےوفائی is `=-=x`, where it
+was read only as `-==x`, and شرابخانوں is شراب, خانہ and وں. New are the endings on a word in a vowel or a silent
+ہ (`joins` in `indic.yaml` and `persian.yaml`): تمناؤں, دعائیں, پردوں, دیوانگی, بندگاں, لڑکیوں; and the affixes ہم, خوش
+and ناکی. `Decomposer.analyses` shows every way to take a word apart, with every reading.
+
+* Over the dictionary's own words, each hidden in turn, the first reading is right for 33,882 of 41,245,
+  before 33,600; 361 are mended and 79 spoiled.
+* Left out, as the spelling rules read them better: با, لا, کم, کر, the plural in اں, and یں in
+  place of ا. ہم, خوش, ئی and ئے go behind the guess.
+* The matcher is still given only the usual reading of the stem, as decided on 2026-12-26.
+* Known: خوشنصیبی is still `===`, as the dictionary has نصیبی as `==`; its row in
+  `corrections.yaml` (`-=x`) waits for review.
+
+Of 28,716 lines, 2 gained a meter, 3 changed to their poem's, 9 have other weights, and none lost
+its meter. The Pritchett and qafiya sets, the rulings and the broken lines are as before.
+
 ## 2026-12-26: ب for with, بے and بی for without
 
 These are prefixes now (user; C-49), so words with them need no row: بخون, بیدرد and بیوفا are out of

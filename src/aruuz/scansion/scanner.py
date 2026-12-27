@@ -147,7 +147,7 @@ class UrduWordScanner:
     ) -> tuple[Weights, ...]:
         """The readings of an unknown word as a form of a Persian or an Indic one.  A
         declared form replaces the guess.  Behind a derived one it stays, as a word may
-        only look like a form of another."""
+        only look like a form of another; one by a less certain affix goes behind it."""
         origins = [origin for origin in (self._persian, self._indic) if origin]
         for origin in origins:
             if declared := origin.forms.get(word):
@@ -155,6 +155,9 @@ class UrduWordScanner:
         for origin in origins:
             if derived := origin.derived(word, lexicon):
                 return tuple(dict.fromkeys((derived, *guessed)))
+        for origin in origins:
+            if supposed := origin.supposed(word, lexicon):
+                return tuple(dict.fromkeys((*guessed, supposed)))
         return guessed
 
     def _read(self, index: int, surface: str, lexicon: Lexicon) -> WordReading:

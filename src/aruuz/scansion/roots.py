@@ -10,12 +10,15 @@ so there is a decomposer for each origin, :class:`.indic.Indic` and
   from the word it is a form of.  It does so only for the endings and shapes of root
   where, counted over the lexicon, that is right more often than the spelling rules
   (LEGACY_SPEC C-49).
+
+:meth:`Decomposer.analyses` shows every way to take a word apart, up to two layers deep
+(بےوفائی is بے, وفا and ئی), with all its readings (C-50).
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
-from itertools import chain
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, Self
 
@@ -39,6 +42,7 @@ L: Final = WEIGHT_LONG
 X: Final = WEIGHT_FLEX
 
 _SHORTEST_ROOT: Final = 3
+_MOST_LAYERS: Final = 2
 _GHUNNA: Final = "ں"
 _IYAN: Final = "یاں"
 _BARI_YE: Final = "ے"
@@ -83,6 +87,35 @@ class Family(Data):
         return self
 
 
+@dataclass(frozen=True)
+class Analysis:
+    """A word as a stem on record and what is joined to it."""
+
+    stem: str
+    readings: tuple[Weights, ...]  # every one that the stem allows
+    usual: Weights  # the one to scan with; empty if the spelling rules read it better
+    prefixes: tuple[str, ...] = ()  # as written, from the right
+    suffixes: tuple[str, ...] = ()
+    is_sure: bool = True  # goes before the guess from the spelling, and not behind it
+
+
+class Join(Data):
+    """An ending on a stem in a vowel or a silent ہ, whose last syllable it changes."""
+
+    ending: str
+    after: frozenset[str]  # the last letter of the stem
+    weights: str  # of that syllable and the ending
+    drops: bool = False  # the last letter is not written: پردوں from پردہ
+    closes: bool = False  # گلیوں is gal-yoN: the letter closes the one short syllable before it
+    behind: bool = False  # the guess from the spelling is right more often
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not self.after or not self.weights or set(self.weights) - set("=-x"):
+            raise ValueError(f"{self.ending}: bad letters or weights")
+        return self
+
+
 class Affixes(Data):
     """Parts that make a new word of a known one, with their weights."""
 
@@ -94,6 +127,8 @@ class Affixes(Data):
     # one (بابا), and words that only look as if they had one
     not_before_alif: frozenset[str] = frozenset()
     not_prefixed: frozenset[str] = frozenset()
+    # those of ``before`` that the guess from the spelling reads as well
+    behind: frozenset[str] = frozenset()
 
     @model_validator(mode="after")
     def _check(self) -> Self:
@@ -110,6 +145,7 @@ class RootRules(Data):
     origin: Origin
     vowel_kept_before: frozenset[str]
     affixes: Affixes
+    joins: tuple[Join, ...]
     endings: Mapping[str, tuple[str, ...]]
     families: tuple[Family, ...]
 
@@ -191,51 +227,93 @@ class Decomposer[Rules: RootRules]:
 
         Only the usual reading of the root: with the others, ناامیدی as ===x, one more
         broken line passed.  A root that needs them is declared."""
-        if word.endswith(_GHUNNA) and lexicon.lookup(word[:-1] + NOON):
-            return ()  # مجنوں is مجنون, no plural
-        return next(chain.from_iterable(self._derivations(word, lexicon)), ())
+        found = self._analyses(word, lexicon)
+        return next((a.usual for a in found if a.usual and a.is_sure), ())
 
-    def _derivations(self, word: str, lexicon: Lexicon) -> Iterator[tuple[Weights, ...]]:
+    def supposed(self, word: str, lexicon: Lexicon) -> Weights:
+        """The same by an affix that the spelling rules read better, for a place behind
+        their guess: رسوائی."""
+        found = self._analyses(word, lexicon)
+        return next((a.usual for a in found if a.usual and not a.is_sure), ())
+
+    def analyses(self, word: str, lexicon: Lexicon) -> tuple[Analysis, ...]:
+        """Every way to take a word apart, the likeliest first, with every reading.
+
+        More than is scanned with: that is ``derived`` and ``supposed``."""
+        return tuple(dict.fromkeys(self._analyses(word, lexicon)))
+
+    def _analyses(self, word: str, lexicon: Lexicon) -> Iterator[Analysis]:
+        if word.endswith(_GHUNNA) and lexicon.lookup(word[:-1] + NOON):
+            return  # مجنوں is مجنون, no plural
+        yield from self._derivations(word, lexicon, _MOST_LAYERS)
+
+    def _derivations(self, word: str, lexicon: Lexicon, layers: int) -> Iterator[Analysis]:
         if word.endswith(_BARI_YE):  # مشورے as مشورہ; but پرے is no form of پرہ
             stem = word.removesuffix(_BARI_YE)
             for last in (HE, ALIF) if is_long_enough(stem) else ():
-                yield self.like(stem + last, lexicon)
+                for base in self._known(stem + last, lexicon, layers):
+                    yield from _suffixed(base, _BARI_YE, _with_free_end(stem + last, base))
         for ending in _VOWEL_ENDINGS:
             root = word.removesuffix(ending)
             if root == word or not is_long_enough(root) or root[-1] in _NOT_LAST_IN_ROOT:
                 continue
-            if known := self._readings(root, lexicon):
-                yield tuple(
-                    dict.fromkeys(
-                        reading
-                        for weights in known
-                        if self._is_sure(weights, ending)
-                        # what may lose its vowel was not sure
-                        for reading in with_ending(weights, ending, keeps_vowel=True)
-                    )
+            for base in self._known(root, lexicon, layers):
+                # what may lose its vowel is not sure, and is left to the spelling rules
+                sure = [
+                    reading
+                    for weights in base.readings
+                    if self._is_sure(weights, ending)
+                    for reading in with_ending(weights, ending, keeps_vowel=True)
+                ]
+                every = (
+                    reading
+                    for weights in base.readings
+                    for keeps in (True, False)
+                    for reading in with_ending(weights, ending, keeps_vowel=keeps)
                 )
-        yield from self._with_affix(word, lexicon)
+                yield from _suffixed(base, ending, (*sure, *every), usual=sure)
+        yield from self._joined(word, lexicon, layers)
+        yield from self._with_prefix(word, lexicon, layers)
+        yield from self._with_suffix(word, lexicon, layers)
 
-    def _with_affix(self, word: str, lexicon: Lexicon) -> Iterator[tuple[Weights, ...]]:
-        """ناشناس, جہاندار and خطرات, from شناس, جہان and خطر.  The affixes in the YAML
-        are those that are right more often than the spelling rules are."""
+    def _joined(self, word: str, lexicon: Lexicon, layers: int) -> Iterator[Analysis]:
+        """تمناؤں, پردوں and دیوانگی, from تمنا, پردہ and دیوانہ."""
+        for join in self.rules.joins:
+            rest = word.removesuffix(join.ending)
+            if rest == word:
+                continue
+            stems = [rest + last for last in sorted(join.after)] if join.drops else [rest]
+            for stem in stems:
+                if stem[-1:] not in join.after:
+                    continue
+                for base in self._known(stem, lexicon, layers):
+                    readings = [
+                        reading
+                        for free in _with_free_end(stem, base)
+                        for reading in (
+                            *([(L, X)] if join.closes and free == (S, X) else ()),
+                            (*free[:-1], *_weights(join.weights)),
+                        )
+                    ]
+                    yield from _suffixed(base, join.ending, readings, behind=join.behind)
+
+    def _with_suffix(self, word: str, lexicon: Lexicon, layers: int) -> Iterator[Analysis]:
+        """جہاندار and خطرات, from جہان and خطر.  The affixes in the YAML are those that
+        are right more often than the spelling rules are."""
         affixes = self.rules.affixes
-        yield from self._with_prefix(word, lexicon)
         for suffix, code in _longest_first(affixes.after):
-            if word.endswith(suffix):
-                known = self._readings(word.removesuffix(suffix), lexicon)
-                yield tuple((*r, *_weights(code)) for r in known)
+            stem = word.removesuffix(suffix)
+            for base in self._known(stem, lexicon, layers) if stem != word else ():
+                yield from _suffixed(base, suffix, [(*r, *_weights(code)) for r in base.readings])
         for suffix, code in _longest_first(affixes.after_opened):
             stem = word.removesuffix(suffix)
             if stem == word or stem[-1:] in _NOT_LAST_IN_ROOT:
                 continue
-            opened = (
-                with_ending(r, ALIF, keeps_vowel=True)[0][:-1]
-                for r in self._readings(stem, lexicon)
-            )
-            yield tuple((*r, *_weights(code)) for r in opened)
+            for base in self._known(stem, lexicon, layers):
+                opened = (with_ending(r, ALIF, keeps_vowel=True)[0][:-1] for r in base.readings)
+                yield from _suffixed(base, suffix, [(*r, *_weights(code)) for r in opened])
 
-    def _with_prefix(self, word: str, lexicon: Lexicon) -> Iterator[tuple[Weights, ...]]:
+    def _with_prefix(self, word: str, lexicon: Lexicon, layers: int) -> Iterator[Analysis]:
         """بحکم and بیدرد, with حکم and without درد."""
         affixes = self.rules.affixes
         for prefix, code in _longest_first(affixes.before):
@@ -244,15 +322,27 @@ class Decomposer[Rules: RootRules]:
                 continue
             if root.startswith(ALIF) and prefix in affixes.not_before_alif:
                 continue
-            yield tuple((*_weights(code), *r) for r in self._readings(root, lexicon))
+            for base in self._known(root, lexicon, layers):
+                lead = _weights(code)
+                yield Analysis(
+                    base.stem,
+                    tuple((*lead, *r) for r in base.readings),
+                    (*lead, *base.usual) if base.usual else (),
+                    (prefix, *base.prefixes),
+                    base.suffixes,
+                    # what follows a prefix is a word, so an ending on it is no chance
+                    prefix not in affixes.behind,
+                )
 
-    def _readings(self, root: str, lexicon: Lexicon) -> tuple[Weights, ...]:
-        """Of a word on record, or of one with a prefix, so that بیدردی is read as بیدرد is."""
-        if not is_long_enough(root):
-            return ()
-        if entry := lexicon.lookup(root):
-            return entry.readings if self.rules.origin.has(entry) else ()
-        return next(filter(None, self._with_prefix(root, lexicon)), ())
+    def _known(self, word: str, lexicon: Lexicon, layers: int) -> Iterator[Analysis]:
+        """A word on record as it stands, or else taken apart in the layers that are left."""
+        if not is_long_enough(word):
+            return
+        if entry := lexicon.lookup(word):
+            if self.rules.origin.has(entry):
+                yield Analysis(word, entry.readings, entry.readings[0])
+        elif layers > 1:
+            yield from self._derivations(word, lexicon, layers - 1)
 
     def like(self, word: str, lexicon: Lexicon) -> tuple[Weights, ...]:
         """The readings of a word of this origin with its last vowel free.  Not of one
@@ -260,9 +350,7 @@ class Decomposer[Rules: RootRules]:
         entry = lexicon.lookup(word)
         if entry is None or not self.rules.origin.has(entry):
             return ()
-        ends = (X,) if word.endswith(HE) else (X, L)
-        free = ((*r[:-1], X) for r in entry.readings if len(r) > 1 and r[-1] in ends)
-        return tuple(dict.fromkeys(free))
+        return _with_free_end(word, Analysis(word, entry.readings, entry.readings[0]))
 
     def _is_sure(self, root: Weights, ending: str) -> bool:
         if len(root) < 2 or root[-1] == S:
@@ -270,3 +358,30 @@ class Decomposer[Rules: RootRules]:
         # سڑکوں loses the last vowel of its root, نفسوں may, the longer کارکنوں does not
         short = root == (S, L) and ending in _PLURALS
         return root[-1] == L and ending in self.rules.vowel_kept_before and not short
+
+
+def _with_free_end(word: str, base: Analysis) -> tuple[Weights, ...]:
+    """The readings of a word in a vowel or a silent ہ, its last syllable free."""
+    ends = (X,) if word.endswith(HE) else (X, L)
+    free = ((*r[:-1], X) for r in base.readings if len(r) > 1 and r[-1] in ends)
+    return tuple(dict.fromkeys(free))
+
+
+def _suffixed(
+    base: Analysis,
+    suffix: str,
+    readings: Iterable[Weights],
+    *,
+    usual: Iterable[Weights] | None = None,
+    behind: bool = False,
+) -> Iterator[Analysis]:
+    """The base with one more suffix, unless no reading of it allows that."""
+    if found := tuple(dict.fromkeys(readings)):
+        yield Analysis(
+            base.stem,
+            found,
+            next(iter(found if usual is None else usual), ()) if base.usual else (),
+            base.prefixes,
+            (*base.suffixes, suffix),
+            base.is_sure and (not behind or bool(base.prefixes)),
+        )

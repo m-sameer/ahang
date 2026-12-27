@@ -13,8 +13,7 @@ from pathlib import Path
 from aruuz.core import Lexicon
 
 from .meter_data import load_yaml
-from .roots import Decomposer, RootRules, is_long_enough
-from .syllables import Weights
+from .roots import Analysis, Decomposer, RootRules, is_long_enough
 
 
 class IndicRules(RootRules):
@@ -29,10 +28,13 @@ def load_indic(data_dir: Path) -> IndicRules:
 class Indic(Decomposer[IndicRules]):
     """The rules, and every form of the declared roots by its bare spelling."""
 
-    def _derivations(self, word: str, lexicon: Lexicon) -> Iterator[tuple[Weights, ...]]:
+    def _derivations(self, word: str, lexicon: Lexicon, layers: int) -> Iterator[Analysis]:
         """Also جانتے as جاننا, whose noon is a consonant of its own."""
         for ending in self.rules.like_infinitive:
             stem = word.removesuffix(ending)
-            if stem != word and is_long_enough(stem):
-                yield self.like(stem + self.rules.infinitive, lexicon)
-        yield from super()._derivations(word, lexicon)
+            if stem == word or not is_long_enough(stem):
+                continue
+            infinitive = stem + self.rules.infinitive
+            if readings := self.like(infinitive, lexicon):
+                yield Analysis(infinitive, readings, readings[0], suffixes=(ending,))
+        yield from super()._derivations(word, lexicon, layers)

@@ -116,18 +116,34 @@ origin:
 # is sam-jhii.
 vowel_kept_before: [ی, وں, یں]
 # Counted and left out, as the spelling rules read these words better: با, بر, ان, نو, پر, ور,
-# ہا, and the plural in ان (اوزان is no plural of اوز).
+# ہا, لا, کم, کر, and the plurals in ان and اں (اوزان is no plural of اوز).
 affixes:
   # ب is with, and بے without; older texts and Persian ones write بی
-  before: {ب: "-", بے: "=", بی: "=", نا: "=", بد: "=", سر: "=", غیر: "=-", زیر: "=-"}
+  before: {ب: "-", بے: "=", بی: "=", نا: "=", بد: "=", ہم: "=", خوش: "=", سر: "=",
+           غیر: "=-", زیر: "=-"}
   after:
-    {دار: "=-", داری: "=x", مند: "=-", مندی: "=x", دان: "=-", ناک: "=-", کار: "=-", گاہ: "=-",
-     گاہی: "=x", گار: "=-", گاری: "=x", خانہ: "=x", نامہ: "=x", پرستی: "-=x", یاب: "=-", سار: "=-",
+    {دار: "=-", داری: "=x", مند: "=-", مندی: "=x", دان: "=-", ناک: "=-", ناکی: "=x", کار: "=-",
+     گاہ: "=-", گاہی: "=x", گار: "=-", گاری: "=x", خانہ: "=x", نامہ: "=x", پرستی: "-=x", یاب: "=-", سار: "=-",
      نما: "-x", طلب: "-=", تر: "="}
   not_before_alif: [ب, بی]  # بابا, باختر, بیان
   not_prefixed: [بسکہ, برقعہ]  # bas-ke, and bur-qa'a
+  # read as well by the spelling rules, so behind their guess (C-50)
+  behind: [ہم, خوش]
   # خطرات is kha-ta-raat, and باغستان baa-ghis-taan
   after_opened: {ات: "=-", انہ: "=x", ین: "=-", ستان: "==-", ستانی: "==x"}
+# As in indic.yaml, and what the silent ہ of a Persian word turns to: دیوانگی, بندگاں.
+joins:
+  - {ending: ؤں, after: [ا, و], weights: "=x"}
+  - {ending: ئیں, after: [ا, و], weights: "=x"}
+  - {ending: یا, after: [ا, و], weights: "=x"}
+  - {ending: ئی, after: [ا, و], weights: "=x", behind: true}
+  - {ending: ئے, after: [ا, و], weights: "=x", behind: true}
+  - {ending: وں, after: [ہ, ا], weights: "x", drops: true}
+  - {ending: وں, after: [ی], weights: "-x", closes: true}  # لڑکیوں is lar-ki-yoN
+  - {ending: اں, after: [ی], weights: "-x", closes: true}
+  - {ending: گی, after: [ہ], weights: "-x", drops: true}
+  - {ending: گاں, after: [ہ], weights: "-=", drops: true}
+  - {ending: گان, after: [ہ], weights: "-=-", drops: true}
 endings:
   noun: [ا, ے, ی, وں]
 families:

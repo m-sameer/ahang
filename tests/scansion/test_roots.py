@@ -203,7 +203,7 @@ def test_without_goes_before_an_indic_word_too(stack: ScansionStack) -> None:
 @pytest.mark.parametrize("word", ["بسکہ", "برقعہ", "بابا", "باختر", "بیان", "بدل"])
 def test_a_word_that_only_begins_so_has_no_prefix(word: str) -> None:
     lexicon = _Without(word)
-    assert not any(PERSIAN._with_prefix(word, lexicon))
+    assert not any(a.prefixes for a in PERSIAN.analyses(word, lexicon))
 
 
 @pytest.mark.parametrize("word", ["بحکم", "بچرخ", "بخون", "بیدرد", "بیوفا"])

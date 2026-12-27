@@ -24,6 +24,23 @@ affixes:
   before: {بے: "="}  # without: بےکلی
   after: {پن: "="}
   after_opened: {}
+# Endings on a word in a vowel or a silent ہ.  ``weights`` are those of its last syllable
+# and the ending together: تمنا is -=x, and تمناؤں -==x (C-50).
+# after:    the last letter of the word.
+# drops:    that letter is not written before the ending (پردہ, پردوں).
+# closes:   a word of a short and a long syllable is said as one with it (گلیوں, gal-yoN).
+# behind:   the spelling rules are right more often, so their guess goes first, unless the
+#           word has a prefix as well (بےوفائی).
+# Counted and left out: یں in place of ا.
+joins:
+  - {ending: ؤں, after: [ا, و], weights: "=x"}
+  - {ending: ئیں, after: [ا, و], weights: "=x"}
+  - {ending: یا, after: [ا, و], weights: "=x"}
+  - {ending: ئی, after: [ا, و], weights: "=x", behind: true}
+  - {ending: ئے, after: [ا, و], weights: "=x", behind: true}
+  - {ending: وں, after: [ہ, ا], weights: "x", drops: true}
+  - {ending: وں, after: [ی], weights: "-x", closes: true}  # لڑکیوں is lar-ki-yoN
+  - {ending: اں, after: [ی], weights: "-x", closes: true}
 
 # Roots whose forms the dictionary has wrong, or not with every reading.  All their forms
 # go into the lexicon when it is rebuilt (scripts/build_lexicon.py), in place of what the
