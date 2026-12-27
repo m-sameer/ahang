@@ -3,6 +3,14 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-27: the lexicon without its phrases
+
+* The legacy dictionary has 47,709 phrases (آئین نو) among its 89,126 entries. The engine asks for one word at a time,
+  so none was ever found. `build_lexicon` now leaves them out: 41,417 entries, and 4.7 MB in place of 12.0.
+  The other entries are the same, and none of 28,716 lines is read differently.
+* Looked at and kept: 5,640 words that the rules for roots and endings would weigh just as the dictionary does. 4,731
+  of them have marks, which rhyme and marked text need, and as entries they are sure, not guessed.
+
 ## 2026-12-27: the tent and the circles in the guide
 
 * «خیمے کی زبان»: the words of prosody that come from the tent and the journey, in four drawn steps: the tent, the

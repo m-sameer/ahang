@@ -161,7 +161,8 @@ def build_lexicon(
     (with its numbered homographs and recorded variations), then plurals,
     then variations.  The forms of the families that ``indic.yaml`` and
     ``persian.yaml`` in the folder ``roots`` declare, and then the approved corrections,
-    replace the readings of a word.
+    replace the readings of a word.  Phrases are left out: the engine asks for one word
+    at a time.
     Returns the number of words written.
     """
     legacy = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
@@ -254,7 +255,7 @@ def _read_legacy(db: sqlite3.Connection) -> dict[str, _Draft]:
     merged = {**variations, **plurals, **main, **exceptions}
     for surface, draft in merged.items():
         _correct_plural(surface, draft)
-    return {s: d for s, d in merged.items() if s and d.readings}
+    return {s: d for s, d in merged.items() if s and d.readings and len(s.split()) == 1}
 
 
 def word_weights(surface: str, muarrab: str, taqti: str, language: str) -> Weights:

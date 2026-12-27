@@ -43,6 +43,7 @@ def source(tmp_path: Path) -> Path:
             (2, "عمر 1", "عُمَر", "عُمَر", "عربی", b"\x00", b"\x00"),
             (3, "نظر", "نَظَر", "نَظَر", "عربی", b"\x01", b"\x01"),
             (4, "اور", "اَور", "اَور", "", b"\x00", b"\x00"),
+            (5, "اہل نظر", "اَہْلِ نَظَر", "اَہ + لے + نَظَر", "", b"\x00", b"\x00"),
         ],
     )
     db.executemany(
@@ -140,6 +141,11 @@ def test_the_database_cannot_be_written(lexicon: SqliteLexicon, tmp_path: Path) 
 def test_missing_database_is_an_error(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         SqliteLexicon(tmp_path / "absent.db")
+
+
+def test_phrases_are_left_out(lexicon: SqliteLexicon) -> None:
+    assert lexicon.lookup("نظر") is not None
+    assert lexicon.lookup("اہل نظر") is None
 
 
 def test_build_is_deterministic(source: Path, tmp_path: Path) -> None:
