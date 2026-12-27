@@ -76,6 +76,9 @@ def test_the_odd_line_is_named(
         ("اول", "اطول", "غزل"),  # not in the dictionary: the waw may be one
         ("کف", "طرف", "صف"),  # said in two ways, one of them without marks on record
         ("آہنگ", "فرہنگ", "رنگ"),  # weighed without its last letter
+        ("انجمن", "رین", "چمن"),  # ra-yan, as Wali says it
+        ("چین", "رین", "نین"),  # and rain
+        ("بین", "رین", "نین"),
         ("دلیر", "سویر", "شیر"),  # so is this, and its ye is a vowel
     ],
 )

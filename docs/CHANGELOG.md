@@ -24,8 +24,8 @@ key of its sounds (`rhyme/sauti.py`). It is for checking scans, where ص for س 
   on record it is a consonant in 1,319 and a vowel in 75, so it is allowed and not forced. A way to say a
   word that is on record without its vowels counts too (طرف), and a weight and a spelling that differ
   by the last short syllable only are of one word (پیوند, فرہنگ).
-* Of 9,092 rhyming lines of Ghalib, Iqbal and Wali (1927), sinad falls from 27 to 13 and no line is newly at fault.
-  Left as they are: رین as ra-yan (Wali), اوست with دوست, and words said otherwise than on record.
+* Of 9,092 rhyming lines of Ghalib, Iqbal and Wali (1927), sinad falls from 27 to 11 and no line is newly at fault.
+  رین is said ra-yan too, as Wali rhymes it (user). Left as they are: اوست with دوست, and words said otherwise than on record.
 * On the 3,765 qafiyas of Ghalib and Mir: no defect and no mismatch. Of 29 with the
   last letter swapped for one of its sound, all are named: 27 as `valid_sauti`, and 2 as a defect, as the
   misspelt word is not in the dictionary.
