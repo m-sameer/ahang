@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 REPOSITORY = "https://github.com/m-sameer/ahang"
 AUTHOR = "https://github.com/m-sameer"
 ISSUES = f"{REPOSITORY}/issues"
@@ -9,6 +11,9 @@ LICENSE = f"{REPOSITORY}/blob/main/LICENSE"
 CHANGES = f"{REPOSITORY}/blob/main/docs/CHANGELOG.md"
 MCP = f"{REPOSITORY}#mcp-server"
 API = f"{REPOSITORY}#json-api"
+
+TASHIH = "https://tashih.sameer.uber.space"
+VOLUNTEER = f"{TASHIH}/shamil"
 
 NUSAKH = "https://github.com/m-sameer/nusakh"
 GHALIB = "https://saadatm.github.io/ghalib/"
@@ -19,6 +24,21 @@ CORE = "https://github.com/sayedzeeshan/Aruuz-Core"
 ARUUZ = "https://aruuz.com"
 GULZAR = "https://github.com/simoncozens/Gulzar"
 HTMX = "https://htmx.org"
+
+# Read for the guide; see sources.py.
+KHALIL = "https://en.wikipedia.org/wiki/Al-Khalil_ibn_Ahmad_al-Farahidi"
+MUTADARIK = "https://ensani.ir/fa/article/download/340444"
+THIESEN = "https://archive.org/details/AManualOfClassicalPersianProsody"
+BAHR_UL_FASAHAT = "https://www.rekhta.org/ebooks/detail/bahr-ul-fasahat-najmul-ghani-rampuri-ebooks?lang=ur"
+METER_BOOK = "https://franpritchett.com/00ghalib/meterbk/00_index.html"
+FROLOV = "https://doi.org/10.1163/9789004492455"
+IRANICA = "https://www.iranicaonline.org/?p=5944"
+
+
+def lexicon(word: str) -> str:
+    """The page of a root in the collected Arabic dictionaries."""
+    return f"https://arabiclexicon.hawramani.com/{quote(word)}/"
+
 
 FOOTER: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
     (
@@ -42,6 +62,7 @@ FOOTER: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
     (
         "ماخذ",
         (
+            (TASHIH, "تصحیح: نئی کتابیں"),
             (NUSAKH, "نسخ: غالبؔ اور اقبالؔ کا متن"),
             (PRITCHETT, "فرانسس پریچٹ"),
             (NIGAR, "عروض نگار"),

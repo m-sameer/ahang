@@ -39,7 +39,7 @@ from ..serialize import (
     qafiya_to_dict,
     result_to_dict,
 )
-from . import guide, keys, labels, links
+from . import guide, keys, labels, links, sources
 from .guide import build_guide
 from .islah_view import islah_view, line_of
 from .qafiya_view import QafiyaView, qafiya_view
@@ -117,6 +117,7 @@ def create_app(
     templates.env.globals["keys"] = keys
     templates.env.globals["share"] = labels.share
     templates.env.globals["links"] = links
+    templates.env.globals["sources"] = sources
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next: Any) -> Response:

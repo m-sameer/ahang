@@ -3,6 +3,23 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 2026-12-27: the tent and the circles in the guide
+
+* «خیمے کی زبان»: the words of prosody that come from the tent and the journey, in four drawn steps: the tent, the
+  couplet as a tent, a foot as peg and ropes, and the camel. The meanings were read in al-Muhkam and Lisan al-Arab;
+  where they give more than one origin (عروض, روی) the page says so.
+* «خلیل کے دائرے» takes the place of the two rings: a strip that is read from three places, the strip bent
+  into a circle, and all five circles with a bahr or «مہمل» for every start (`web/dawair.py`). The reasons for their
+  names are from Thanawi's Kashshaf. Tests hold each start against `data/buhur.yaml`: 19 of its 20 bahrs
+  stand in the circles, all but jamil.
+* The drawings are SVG in the page, in the colours of the theme, without script.
+* «ماخذ اور مطالعہ» (`web/sources.py`): 26 numbered sources, each cited where it is used, and five books to read
+  next. A source is listed only for what was read in it. Two claims changed on the way: who added متدارک is disputed
+  (al-Akhfash or al-Jawhari), and جدید، قریب and مشاکل are rare in Persian too.
+* Without a source yet, and the page says so: shaygan, ghulu, shikast-e-narwa, and the two faults of expression.
+* The colophon says that more books are being digitised in tashih to test the engine on, and links to its form for
+  volunteers.
+
 ## 2026-12-27: the qafiya by letter and by sound
 
 `ahang.load().qafiya_status(lines, form, policy)` gives every rhyming line one status, its letters and a

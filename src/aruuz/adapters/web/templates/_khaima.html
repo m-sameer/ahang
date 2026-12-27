@@ -1,0 +1,60 @@
+{# Drawings of the desert, from which prosody has its words. Each has its key in words beside it. #}
+{% macro mark(x, y, n) %}<circle class="mark" cx="{{ x }}" cy="{{ y }}" r="10"/><text class="mark" x="{{ x }}" y="{{ y + 4 }}">{{ n | urdu }}</text>{% endmacro %}
+
+{% macro peg(x, y) %}<path class="peg" d="M{{ x - 5 }} {{ y - 12 }}h10l-3 24l-2 4l-2 -4z"/>{% endmacro %}
+
+{% macro rope(d) %}<path class="rope" d="{{ d }}"/><path class="twist" d="{{ d }}"/>{% endmacro %}
+
+{% macro tent() %}
+<svg viewBox="0 0 360 200" aria-hidden="true">
+  <path class="ground" d="M4 170H356"/>
+  {{ rope("M84 84L30 168") }}{{ rope("M276 84L330 168") }}{{ rope("M112 58L52 168") }}{{ rope("M248 58L308 168") }}
+  <path class="cloth" d="M112 58Q146 72 180 44Q214 72 248 58Q258 74 276 84L286 170H74L84 84Q102 74 112 58Z"/>
+  <path class="weave" d="M84 98Q180 82 276 98M80 124H138M222 124H280M77 148H138M222 148H283"/>
+  <path class="inside" d="M138 98H222V170H138Z"/>
+  <path class="leaf" d="M138 98L172 108V170H138ZM222 98L188 108V170H222Z"/>
+  <path class="pole" d="M112 58V170M248 58V170"/>
+  <path class="beam" d="M104 94H256"/>
+  {{ peg(30, 168) }}{{ peg(52, 168) }}{{ peg(308, 168) }}{{ peg(330, 168) }}
+  {{ mark(180, 24, 1) }}{{ mark(155, 140, 2) }}{{ mark(205, 140, 2) }}{{ mark(180, 94, 3) }}{{ mark(248, 124, 4) }}{{ mark(303, 126, 5) }}{{ mark(346, 156, 6) }}
+</svg>
+{% endmacro %}
+
+{# The couplet on one line, first line to the right: its middle is where the beam stands. #}
+{% macro couplet(places) %}
+<svg viewBox="0 0 360 132" aria-hidden="true">
+  <path class="cloth" d="M6 72Q60 62 100 40Q146 50 180 14Q214 50 260 40Q300 62 354 72Z"/>
+  <path class="beam" d="M180 14V72"/>
+  {% for place in places %}{% set x = 316 - 42 * loop.index0 - (6 if loop.index0 > 3 else 0) %}
+  <rect data-foot="{{ loop.index0 % 2 }}" x="{{ x }}" y="76" width="39" height="34"/><text x="{{ x + 19.5 }}" y="98">{{ place }}</text>
+  {% endfor %}
+  <path class="ground" d="M187 118H355M7 118H175"/>
+</svg>
+{% endmacro %}
+
+{# A foot as pegs and ropes: a watad stands in the ground, a sabab hangs from peg to peg. #}
+{% macro foot(pieces) %}
+<svg viewBox="0 0 168 74" aria-hidden="true">
+  <path class="ground" d="M4 40H164"/>
+  {% set place = namespace(x=164) %}
+  {% for text, unit in pieces %}
+  {% if unit.family == "watad" %}{{ peg(place.x - 28, 36) }}{% else %}{{ rope("M" ~ (place.x - 3) ~ " 26q-21 16 -42 0") }}{% endif %}
+  <text x="{{ place.x - (28 if unit.family == 'watad' else 24) }}" y="66">{{ text }}</text>
+  {% set place.x = place.x - (56 if unit.family == "watad" else 48) %}
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{% macro camel() %}
+<svg viewBox="0 0 360 200" aria-hidden="true">
+  <path class="ground" d="M4 182H356"/>
+  <path class="camel" d="M62 60Q50 58 40 66Q36 72 46 75Q58 76 68 74Q74 98 86 118Q96 134 112 136L108 160L112 182H121L122 160L128 138L136 160L134 182H143L148 158L150 138H226L230 160L226 182H235L241 158L246 138L256 158L254 182H263L267 156Q272 136 270 120Q284 134 284 152Q290 134 276 112Q262 92 236 90Q214 88 200 72Q186 58 172 74Q160 90 140 92Q118 94 108 108Q92 92 88 66Q84 54 74 54Q70 48 66 54Z"/>
+  <circle class="eye" cx="62" cy="65" r="1.6"/>
+  <path class="cloth" d="M146 92Q186 74 228 92L224 108Q186 96 150 108Z"/>
+  <path class="load" d="M196 104H246V134H196Z"/>
+  {{ rope("M206 90Q200 118 208 140") }}{{ rope("M236 90Q242 118 234 140") }}
+  <path class="rider" d="M150 90Q146 62 158 52A10 10 0 1 1 170 52Q184 62 182 90ZM156 66L108 78"/>
+  <path class="rider behind" d="M194 90Q190 66 202 56A10 10 0 1 1 214 56Q226 66 222 90Z"/>
+  {{ mark(164, 20, 1) }}{{ mark(221, 120, 2) }}{{ mark(208, 24, 3) }}
+</svg>
+{% endmacro %}

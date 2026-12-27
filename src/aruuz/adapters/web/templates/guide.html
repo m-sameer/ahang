@@ -2,12 +2,17 @@
 {% import "_ui.html" as ui %}
 {% import "_verse.html" as verse %}
 {% import "_qafiya.html" as rhyme %}
+{% import "_khaima.html" as khaima %}
 {% block title %}علمِ عروض کی رہنما{% endblock %}
 
 {# Syllables as tiles: a long one is twice as wide as a short one. #}
 {% macro tiles(pieces, weights) %}<span class="beats">{% for text in pieces %}<span class="beat" data-weight="{{ weights[loop.index0] }}">{{ text }}</span>{% endfor %}</span>{% endmacro %}
 {% macro beats(weights) %}<span class="beats signs-row">{% for w in weights %}<span class="beat" data-weight="{{ w }}">{{ verse.sign(w) }}</span>{% endfor %}</span>{% endmacro %}
 {% macro units(pieces) %}<span class="units">{% for text, family in pieces %}<span data-unit="{{ family }}">{{ text }}</span>{% endfor %}</span>{% endmacro %}
+
+{% macro cite() %}<sup class="cite">{% for slug in varargs %}<a href="#makhaz-{{ slug }}" aria-label="ماخذ {{ sources.number(slug) | urdu }}">{{ sources.number(slug) | urdu }}</a>{% if not loop.last %}، {% endif %}{% endfor %}</sup>{% endmacro %}
+
+{% macro round_of(arcs) %}{% for arc in arcs %}<path data-unit="{{ arc.family }}" d="{{ arc.path }}"/><text x="{{ arc.x }}" y="{{ arc.y + 5 }}">{{ arc.text }}</text>{% endfor %}{% endmacro %}
 
 {% block main %}
 <header class="opening">
@@ -31,7 +36,7 @@
 <div class="split">
   <aside class="panel">
     <h2>رہنما</h2>
-    {{ ui.contents([("hija", "بلند اور کوتاہ", none), ("juz", "سبب اور وتد", none), ("arkan", "آٹھ ارکان", none), ("bahr", "بحر اور دائرہ", none), ("naam", "بحر کا نام", none), ("zihaf", "زحاف", none), ("taqti", "تقطیع اور رعایتیں", none), ("qafiya", "قافیہ اور ردیف", none), ("uyub", "عیب", none), ("aage", "آگے کیا کریں", none)]) }}
+    {{ ui.contents([("hija", "بلند اور کوتاہ", none), ("khaima", "خیمے کی زبان", none), ("juz", "سبب اور وتد", none), ("arkan", "آٹھ ارکان", none), ("dawair", "خلیل کے دائرے", none), ("naam", "بحر کا نام", none), ("zihaf", "زحاف", none), ("taqti", "تقطیع اور رعایتیں", none), ("qafiya", "قافیہ اور ردیف", none), ("uyub", "عیب", none), ("aage", "آگے کیا کریں", none), ("makhaz", "ماخذ اور مطالعہ", none)]) }}
   </aside>
   <article class="prose guide">
     <section id="hija">
@@ -45,9 +50,34 @@
       <p class="note">«کتاب» کے آخر کی بے اکیلی رہ جاتی ہے، اس لیے ایک کوتاہ گنی جاتی ہے۔</p>
     </section>
 
+    <section id="khaima">
+      <h2>خیمے کی زبان</h2>
+      <p>عروض کا علم آٹھویں صدی میں بصرے کے خلیل بن احمد نے ترتیب دیا۔{{ cite("khalil") }} عربی میں «بیت» گھر کو بھی کہتے ہیں اور شعر کو بھی، اور صحرا کے بدو کا گھر اس کا خیمہ تھا۔ پرانی لغتیں کہتی ہیں کہ شعر اسی گھر کے نقشے پر بنا ہے۔{{ cite("arud") }} اس لیے اس علم کے بہت سے نام خیمے سے آئے ہیں۔</p>
+
+      <h3>پہلا قدم: خیمہ</h3>
+      <figure class="scene">{{ khaima.tent() }}</figure>
+      <ol class="key">{% for word, there, here, source in guide.TENT %}<li><b>{{ word }}</b> <span>{{ there }}</span> <span aria-hidden="true">←</span> <span>{{ here }}{{ cite(source) }}</span></li>{% endfor %}</ol>
+
+      <h3>دوسرا قدم: خیمے سے شعر</h3>
+      <p>شعر کو ایک سطر میں لکھیے، پہلا مصرع دائیں طرف۔ خیمے کی بیچ کی بلّی وہاں کھڑی ہوتی ہے جہاں پہلا مصرع ختم ہوتا ہے، اس لیے پہلے مصرعے کا آخری رکن عروض کہلاتا ہے۔ باقی رکنوں کے بھی اپنی جگہ سے نام ہیں:</p>
+      <figure class="scene">{{ khaima.couplet(guide.PLACES) }}<figcaption>صدر سے شعر شروع ہوتا ہے، ابتدا سے دوسرا مصرع، اور ضرب پر شعر ختم ہوتا ہے۔ جو بیچ میں بھرا ہو وہ حشو ہے۔{{ cite("hashw") }}</figcaption></figure>
+
+      <h3>تیسرا قدم: میخ اور رسی</h3>
+      <p>خیمہ میخوں سے گڑتا ہے اور رسیوں سے تنتا ہے۔ رکن بھی ایسے ہی بنتا ہے: ایک وتد گڑا ہوا، اور اس سے بندھے ایک یا دو سبب۔</p>
+      <ul class="cards feet-drawn">{% for name, weights, parts in g.arkan[2:5] %}<li><b>{{ name }}</b>{{ khaima.foot(parts) }}</li>{% endfor %}</ul>
+      <p class="note">رسی ڈھیلی کی جا سکتی ہے، میخ نہیں ہلتی۔ مصرعے کے بیچ میں عموماً سبب ہی بدلتا ہے؛ وتد پر تبدیلی زیادہ تر مصرعے کے سروں پر آتی ہے۔{{ cite("zahf") }} ان تبدیلیوں کا بیان <a href="#zihaf">زحاف</a> میں ہے۔</p>
+
+      <h3>چوتھا قدم: سفر</h3>
+      <p>شعر کے آخر کے نام سفر سے ہیں۔ قافیہ وہ ہے جو پیچھے چلے، جیسے قافلے میں ایک کے پیچھے دوسرا۔</p>
+      <figure class="scene">{{ khaima.camel() }}</figure>
+      <ol class="key">{% for word, there, here, source in guide.JOURNEY %}<li><b>{{ word }}</b> <span>{{ there }}</span> <span aria-hidden="true">←</span> <span>{{ here }}{{ cite(source) }}</span></li>{% endfor %}</ol>
+      <p>بحرِ رجز کا نام بھی اونٹ سے ہے: اٹھتے وقت اونٹ کی ٹانگوں کا کانپنا رجز کہلاتا ہے۔{{ cite("rajaz") }}</p>
+      <p class="note">یہ معنی پرانی عربی لغتوں کے ہیں؛ نمبر <a href="#makhaz">ماخذ</a> تک لے جاتے ہیں۔ عروض اور روی کے ناموں کی اور وجہیں بھی بتائی گئی ہیں۔</p>
+    </section>
+
     <section id="juz">
       <h2>سبب اور وتد</h2>
-      <p>ہجوں سے چھوٹے ٹکڑے بنتے ہیں۔ دو حرف کا ٹکڑا سبب ہے اور تین حرف کا وتد۔ حرف پر حرکت ہو تو وہ متحرک ہے، نہ ہو تو ساکن۔</p>
+      <p>ہجوں سے چھوٹے ٹکڑے بنتے ہیں۔ دو حرف کا ٹکڑا سبب ہے اور تین حرف کا وتد۔ حرف پر حرکت ہو تو وہ متحرک ہے، نہ ہو تو ساکن۔{{ cite("sabab", "watad") }}</p>
       <ul class="cards">
         {% for unit in guide.UNITS.values() %}
         <li data-unit="{{ unit.family }}"><b>{{ unit.name }}</b>{{ verse.signs(unit.weights) }}<span>{{ unit.meaning }}</span></li>
@@ -66,21 +96,51 @@
       <p class="legend"><span><i data-unit="sabab"></i> سبب</span> <span><i data-unit="watad"></i> وتد</span></p>
     </section>
 
-    <section id="bahr">
-      <h2>بحر اور دائرہ</h2>
-      <p>رکن بار بار آئے تو بحر بنتی ہے۔ بحریں آپس میں رشتہ دار ہیں: ٹکڑوں کو دائرے میں لکھ کر کسی اور جگہ سے پڑھنا شروع کیجیے تو دوسری بحر کا رکن نکل آتا ہے۔</p>
-      {% for ring in g.rings %}
+    <section id="dawair">
+      <h2>خلیل کے دائرے</h2>
+      <p>رکن بار بار آئے تو بحر بنتی ہے۔ خلیل نے دیکھا کہ بحریں آپس میں رشتہ دار ہیں، اور یہ رشتہ اس نے دائروں میں دکھایا۔{{ cite("dawair", "thiesen") }}</p>
+
+      <h3>پہلا قدم: رکن کو دہراتے جائیے</h3>
+      <p>سب سے اوپر «مفاعیلن» دو بار لکھا ہے۔ اس پٹی کو ہر بار ایک ٹکڑا چھوڑ کر پڑھیے، ہر بار ایک اور رکن سنائی دے گا:</p>
+      <figure class="scene">
+        <svg viewBox="0 0 360 {{ 52 + 46 * g.windows | length }}" aria-hidden="true">
+          {% for box in g.strip %}<rect data-unit="{{ box.family }}" x="{{ box.x + 1 }}" y="4" width="{{ box.width - 2 }}" height="32"/><text x="{{ box.x + box.width / 2 }}" y="25">{{ box.text }}</text>{% endfor %}
+          {% for window in g.windows %}{% set y = 50 + 46 * loop.index0 %}
+          <path class="guide-line" d="M{{ window.x }} 38V{{ y + 32 }}M{{ window.x + window.width }} 38V{{ y + 32 }}"/>
+          {% for box in window.boxes %}<rect data-unit="{{ box.family }}" x="{{ box.x + 1 }}" y="{{ y }}" width="{{ box.width - 2 }}" height="32"/><text x="{{ box.x + box.width / 2 }}" y="{{ y + 21 }}">{{ box.text }}</text>{% endfor %}
+          <text x="56" y="{{ y + 21 }}">{{ window.reading.feet[0] }}: {{ window.reading.bahr }}</text>
+          {% endfor %}
+        </svg>
+        <figcaption>«عیلن مفا» کا وزن وہی ہے جو «مستفعلن» کا ہے، اور «لن مفاعی» کا وہی جو «فاعلاتن» کا۔</figcaption>
+      </figure>
+
+      <h3>دوسرا قدم: پٹی کو موڑ کر دائرہ بنائیے</h3>
+      <p>پٹی جہاں ختم ہوتی ہے وہیں سے پھر شروع ہوتی ہے، اس لیے اسے موڑ کر سرے ملا دیجیے۔ اب کوئی پہلا ٹکڑا نہیں رہا۔ ہر ٹکڑا ایک آغاز ہے، اور ہر آغاز ایک بحر۔</p>
+      <figure class="bending">
+        {% for arcs in g.bent %}
+        <svg viewBox="0 0 220 220" aria-hidden="true">{{ round_of(arcs) }}</svg>{% if not loop.last %}<span aria-hidden="true">←</span>{% endif %}
+        {% endfor %}
+      </figure>
+      <p class="note">دائرہ اوپر، نمبر ۱ سے شروع کر کے بائیں طرف پڑھیے۔ ہر نمبر سے پورا چکر لگائیے تو فہرست میں اسی نمبر کی بحر ملے گی۔</p>
+      <p class="legend"><span><i data-unit="sabab"></i> سبب</span> <span><i data-unit="watad"></i> وتد</span></p>
+
+      <h3>تیسرا قدم: پانچ دائرے</h3>
+      <p>خلیل کے دائرے پانچ ہیں۔ یہاں وہ آسان سے مشکل کی طرف رکھے گئے ہیں۔ جس آغاز سے ایسا وزن نکلے جو برتا نہیں گیا اسے مہمل کہتے ہیں۔{{ cite("dawair") }}</p>
+      {% for circle, arcs in g.circles %}
+      <h4>دائرۂ {{ circle.name }} <small>«{{ circle.meaning }}»</small></h4>
+      <p>{{ circle.why }}{% if circle.name == "مجتلبہ" %}{{ cite("dawair", "tally") }}{% else %}{{ cite("dawair") }}{% endif %}</p>
       <div class="ring">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          {% for arc in ring.arcs %}<path data-unit="{{ arc.family }}" d="{{ arc.path }}"/><text x="{{ arc.x }}" y="{{ arc.y + 5 }}">{{ arc.text }}</text>{% endfor %}
-          {% for arc in ring.arcs %}<circle cx="{{ arc.start[0] }}" cy="{{ arc.start[1] }}" r="11"/><text class="start" x="{{ arc.start[0] }}" y="{{ arc.start[1] + 4 }}">{{ loop.index | urdu }}</text>{% endfor %}
+        <svg viewBox="0 0 220 220" aria-hidden="true">
+          {{ round_of(arcs) }}
+          {% for arc in arcs %}<circle cx="{{ arc.start[0] }}" cy="{{ arc.start[1] }}" r="10"/><text class="start" x="{{ arc.start[0] }}" y="{{ arc.start[1] + 4 }}">{{ loop.index | urdu }}</text>{% endfor %}
         </svg>
         <ol>
-          {% for bahr, foot, pieces in ring.readings %}<li><span>{{ units(pieces) }}</span> <span>{{ foot }}: بحرِ {{ bahr }}</span></li>{% endfor %}
+          {% for reading in circle.readings %}<li{% if not reading.bahr %} class="unused"{% endif %}><b>{{ reading.bahr or "مہمل" }}</b> <span>{{ reading.feet | join("، ") }}<span class="bar" aria-hidden="true">{% for _, unit in reading.pieces %}<i data-unit="{{ guide.UNITS[unit].family }}"></i>{% endfor %}</span></span></li>{% endfor %}
         </ol>
       </div>
       {% endfor %}
-      <p class="note">دائرہ اوپر سے شروع کر کے بائیں طرف پڑھیے۔ ہر نمبر ایک آغاز ہے۔</p>
+      <p class="note">جہاں ایک ہی رکن دہرایا جاتا ہے وہاں دائرے میں وہ ایک بار بنا ہے۔ متدارک خلیل کی پندرہ بحروں میں نہیں تھی۔ اسے عموماً اخفش کا اضافہ کہا جاتا ہے، اور ایک رائے میں جوہری کا۔{{ cite("mutadarik") }} جدید، قریب اور مشاکل فارسی کی بحریں کہلاتی ہیں، مگر فارسی میں بھی ان کی مثالیں کم ملتی ہیں۔{{ cite("thiesen") }} اردو میں مضارع، مجتث اور منسرح چار چار رکن کے مصرعوں میں آتی ہیں، اس لیے ان کی اردو شکل دائرے سے ذرا الگ ہے۔</p>
+      <p><a href="/buhur">سب بحریں دیکھیے</a></p>
     </section>
 
     <section id="naam">
@@ -102,7 +162,7 @@
 
     <section id="zihaf">
       <h2>زحاف</h2>
-      <p>اصل رکن سے کوئی حرف گرا دینا یا ساکن کر دینا زحاف ہے۔ جس رکن میں کچھ نہ بدلے وہ سالم ہے۔ زیادہ کام آنے والے زحاف یہ ہیں:</p>
+      <p>اصل رکن سے کوئی حرف گرا دینا یا ساکن کر دینا زحاف ہے۔ جس رکن میں کچھ نہ بدلے وہ سالم ہے۔ زیادہ کام آنے والے زحاف یہ ہیں:{{ cite("khabn", "tayy", "qabd", "kaff", "hadhf", "kharb") }}</p>
       <div class="scroll" tabindex="0" role="group" aria-label="زحاف">
       <table class="change zihafat">
         {% for each in g.zihafat %}
@@ -136,7 +196,7 @@
 
     <section id="qafiya">
       <h2>قافیہ اور ردیف</h2>
-      <p>ردیف وہ لفظ ہیں جو ہر شعر کے آخر میں جوں کے توں آتے ہیں۔ قافیہ ان سے پہلے کا لفظ ہے، جو بدلتا ہے مگر جس کی آخری آواز ایک رہتی ہے۔</p>
+      <p>ردیف وہ لفظ ہیں جو ہر شعر کے آخر میں جوں کے توں آتے ہیں۔ قافیہ ان سے پہلے کا لفظ ہے، جو بدلتا ہے مگر جس کی آخری آواز ایک رہتی ہے۔{{ cite("qafw", "ridf") }}</p>
       {% for pieces in g.rhymed %}<p class="misra">{{ ui.words(pieces) }}</p>{% endfor %}
       <p class="legend">{{ rhyme.colours() }}</p>
       <p>قافیے کی بنیاد ایک حرف ہے، حرفِ روی۔ یہاں وہ «{{ g.rhyme.rawi }}» ہے۔ باقی حرف اپنی جگہ سے پہچانے جاتے ہیں، کچھ روی سے پہلے اور کچھ بعد میں:</p>
@@ -166,6 +226,7 @@
       <p class="note">دوسرے مصرعے میں «پردۀ لالہ و گل» ایک ترکیب ہے، اور ٹھہراؤ اس کے بیچ میں آ جاتا ہے۔</p>
 
       <h3>قافیے کے عیب</h3>
+      <p>ایطا، سناد، اقوا اور اکفا عربی کی پرانی لغتوں میں بھی انھی ناموں سے ہیں۔{{ cite("ita", "sinad", "iqwa", "ikfa") }}</p>
       <ul class="faults-drawn">
         {% for fault in g.faults %}
         <li>
@@ -192,6 +253,23 @@
         <li><a href="/qafiya">قافیہ</a>: اپنی غزل کے قافیے اور ان کے عیب دیکھیے۔</li>
         <li><a href="/islah">اصلاح</a>: دیکھیے کہ مصرع بحر سے کہاں ہٹتا ہے۔</li>
         <li><a href="/kalam">کلام</a>: غالبؔ اور اقبالؔ کی نظمیں تقطیع کے ساتھ پڑھیے۔</li>
+      </ul>
+    </section>
+
+    <section id="makhaz">
+      <h2>ماخذ اور مطالعہ</h2>
+      <h3>ماخذ</h3>
+      <p>عربی لغتیں ایک کھلی سائٹ پر یک جا ہیں؛ ہر ربط اس مادے کے صفحے پر جاتا ہے جس میں یہ بات لکھی ہے۔ جس بات پر نمبر نہیں اس کا حوالہ ہم نے ابھی نہیں دیا؛ اسے نیچے کی کتابوں میں دیکھیے۔</p>
+      <ol class="sources">
+        {% for source in sources.SOURCES %}
+        <li id="makhaz-{{ source.slug }}"><a href="{{ source.url }}">{{ source.title }}</a>: {{ source.says }}۔</li>
+        {% endfor %}
+      </ol>
+      <h3>مزید مطالعہ</h3>
+      <ul>
+        {% for source in sources.READING %}
+        <li><a href="{{ source.url }}">{{ source.title }}</a>: {{ source.says }}۔</li>
+        {% endfor %}
       </ul>
     </section>
   </article>

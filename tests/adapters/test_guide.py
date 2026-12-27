@@ -12,8 +12,9 @@ from starlette.testclient import TestClient
 from aruuz.adapters.bootstrap import Form, Services
 from aruuz.adapters.golden import GoldenLine
 from aruuz.adapters.rhymes import find_qafiya
-from aruuz.adapters.web import guide
+from aruuz.adapters.web import dawair, guide, sources
 from aruuz.core import QafiyaFaultKind
+from aruuz.scansion.letters import strip_marks
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 
@@ -29,17 +30,58 @@ def test_the_eight_feet_are_built_as_the_data_says(services: Services) -> None:
         assert weights == services.terms.rukn_weights[rukn]
 
 
-def test_a_ring_read_from_another_place_gives_the_foot_it_names(services: Services) -> None:
+def _letters(foot: str) -> str:
+    """A foot as the data names it: without marks, and not cut apart."""
+    return strip_marks(foot).replace(" ", "")
+
+
+@pytest.mark.parametrize("circle", dawair.CIRCLES, ids=lambda circle: circle.name)
+def test_a_circle_read_from_each_unit_gives_the_feet_it_names(circle: dawair.Circle) -> None:
+    assert len(circle.readings) == len(circle.pieces)
+    for i, reading in enumerate(circle.readings):
+        turned = (*circle.pieces[i:], *circle.pieces[:i])
+        assert [unit for _, unit in turned] == [unit for _, unit in reading.pieces]
+
+
+def test_the_circles_hold_the_bahrs_of_the_data() -> None:
     rows = yaml.safe_load((DATA / "buhur.yaml").read_text(encoding="utf-8"))["buhur"]
     arkan = yaml.safe_load((DATA / "arkan.yaml").read_text(encoding="utf-8"))["arkan"]
-    roman = {row["slug"]: row["roman"] for row in arkan}
-    foot_of = {row["urdu"]: roman[row["cycle"][0]] for row in rows if len(row["cycle"]) == 1}
-    for parts, starts in guide.RINGS:
-        assert len(parts) == len(starts)
-        for i, (bahr, rukn) in enumerate(starts):
-            assert foot_of[bahr] == rukn
-            turned = (*parts[i:], *parts[:i])
-            assert [u for _, u in turned] == [u for _, u in guide.ARKAN[rukn]]
+    urdu = {row["slug"]: _letters(row["urdu"]) for row in arkan}
+    cycles = {row["urdu"]: [urdu[foot] for foot in row["cycle"]] for row in rows}
+    readings = [r for circle in dawair.CIRCLES for r in circle.readings if r.bahr]
+    assert len({r.bahr for r in readings}) == len(readings)
+    assert {r.bahr for r in readings} == cycles.keys() - {"جمیل"}  # a late one, in no circle
+    for reading in readings:
+        feet = [_letters(foot) for foot in reading.feet]
+        cycle = cycles[reading.bahr]
+        # In Urdu some of the fourth circle alternate two feet, where Khalil has three.
+        assert feet[: len(cycle)] == cycle
+
+
+def test_the_feet_of_the_circles_weigh_what_the_data_says(services: Services) -> None:
+    terms = services.terms
+    named = {_letters(terms.rukn_names[r]): w for r, w in terms.rukn_weights.items()}
+    for foot, pieces in dawair.FEET.items():
+        weights = tuple(w for _, unit in pieces for w in guide.UNITS[unit].weights)
+        assert _letters("".join(text for text, _ in pieces)) == _letters(foot)
+        if foot != "فاعلاتُکَ":  # of a bahr that no one uses
+            assert named[_letters(foot)] == weights
+
+
+def test_a_strip_is_cut_where_the_feet_begin() -> None:
+    circle = dawair.CIRCLES[0]
+    strip = dawair.strip(circle.pieces * 2)
+    for i, window in enumerate(dawair.windows(circle)):
+        under = strip[i : i + len(window.boxes)]
+        assert [(b.x, b.width, b.family) for b in window.boxes] == [
+            (b.x, b.width, b.family) for b in under
+        ]
+
+
+@pytest.mark.parametrize("turn", [0.3, 0.7, 1])
+def test_a_bent_strip_still_begins_on_the_right(turn: float) -> None:
+    first, *_, last = dawair.bent(dawair.CIRCLES[0].pieces, turn)
+    assert first.x > last.x
 
 
 def test_every_zihaf_does_what_the_data_says() -> None:
@@ -119,3 +161,12 @@ def test_the_rows_of_a_taqti_are_explained_in_their_order(client: TestClient) ->
     shown = re.search(r'(?s)<table class="taqti">(.*?)</table>', html)
     assert shown is not None
     assert re.findall(r'<th scope="row">(.*?)</th>', shown[1]) == [row for row, _ in guide.ROWS]
+
+
+def test_every_source_is_cited_and_every_citation_has_a_source(client: TestClient) -> None:
+    html = client.get("/").text
+    listed = re.findall(r'<li id="makhaz-([\w-]+)">', html)
+    cited = re.findall(r'href="#makhaz-([\w-]+)"', html)
+    assert listed == [source.slug for source in sources.SOURCES]
+    assert set(cited) == set(listed)
+    assert all(source.url in html.replace("&amp;", "&") for source in sources.READING)

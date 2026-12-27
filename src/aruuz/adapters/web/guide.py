@@ -6,7 +6,6 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import cos, pi, sin
 
 from aruuz.core import LicenseKind, Meter, QafiyaFaultKind
 
@@ -14,6 +13,7 @@ from ..bootstrap import Form, Services
 from ..golden import GoldenLine
 from ..rhymes import find_qafiya
 from . import labels
+from .dawair import CIRCLES, Arc, Box, Circle, Window, arcs, bent, strip, windows
 from .qafiya_view import FaultView, GroupView, qafiya_view
 from .taqti import Taqti, taqti
 from .view import FootView, feet_view
@@ -78,13 +78,37 @@ ARKAN: dict[str, tuple[tuple[str, str], ...]] = {
     "mafʿūlātu": (("مف", "sabab_khafif"), ("عو", "sabab_khafif"), ("لاتُ", "watad_mafruq")),
 }
 
-# Units round a ring: read from another of them, they make the foot of another bahr.
-RINGS: tuple[tuple[tuple[tuple[str, str], ...], tuple[tuple[str, str], ...]], ...] = (
+# The words of the tent: the term, what it is to those who live in one, what it is in verse,
+# and the source that says so.
+TENT = (
+    ("بیت", "گھر، یعنی خیمہ", "پورا شعر", "arud"),
+    ("مصراع", "دروازے کا ایک پٹ", "آدھا شعر؛ دو پٹ مل کر دروازہ بنتے ہیں", "sar"),
     (
-        ARKAN["mafāʿīlun"],
-        (("ہزج", "mafāʿīlun"), ("رجز", "mustafʿilun"), ("رمل", "fāʿilātun")),
+        "عروض",
+        "وہ بلّی جس پر خیمے کا بیچ ٹکا ہے",
+        "پہلے مصرعے کا آخری رکن، جہاں شعر کا بیچ ہے",
+        "arud",
     ),
-    (ARKAN["faʿūlun"], (("متقارب", "faʿūlun"), ("متدارک", "fāʿilun"))),
+    ("رکن", "ستون، سہارا", "وہ ٹکڑا جس کے دہرانے سے مصرع کھڑا ہوتا ہے", "rukn"),
+    ("سبب", "رسی", "دو حرف کا ٹکڑا", "sabab"),
+    ("وتد", "میخ", "تین حرف کا ٹکڑا", "watad"),
+)
+# The places of a couplet of eight feet, from its first to its last.
+PLACES = ("صدر", "حشو", "حشو", "عروض", "ابتدا", "حشو", "حشو", "ضرب")
+JOURNEY = (
+    ("قافیہ", "پیچھے پیچھے آنے والا", "وہ لفظ جو ہر شعر کے پیچھے آتا ہے", "qafw"),
+    (
+        "روی",
+        "ایک قول میں رِواء سے، وہ رسی جس سے اونٹ پر سامان باندھتے ہیں",
+        "وہ حرف جس سے سب قافیے بندھے ہیں",
+        "rawi",
+    ),
+    (
+        "ردیف",
+        "سوار کے پیچھے اسی سواری پر بیٹھنے والا",
+        "وہ لفظ جو قافیے کے پیچھے بیٹھے ہیں",
+        "ridf",
+    ),
 )
 
 METER = "mudari_musamman_akhrab_makfuf_mahzuf"
@@ -192,22 +216,6 @@ _MOST_USED = 8
 
 
 @dataclass(frozen=True)
-class Arc:
-    text: str
-    family: str
-    path: str
-    x: float
-    y: float
-    start: tuple[float, float]
-
-
-@dataclass(frozen=True)
-class Ring:
-    arcs: tuple[Arc, ...]
-    readings: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...]  # bahr, foot, pieces
-
-
-@dataclass(frozen=True)
 class Changed:
     name: str
     before: tuple[str, Weights]
@@ -225,7 +233,10 @@ class Fault:
 @dataclass(frozen=True)
 class Guide:
     arkan: tuple[tuple[str, Weights, tuple[tuple[str, Unit], ...]], ...]
-    rings: tuple[Ring, ...]
+    circles: tuple[tuple[Circle, tuple[Arc, ...]], ...]
+    strip: tuple[Box, ...]  # a foot said twice, and the feet that can be cut out of it
+    windows: tuple[Window, ...]
+    bent: tuple[tuple[Arc, ...], ...]  # the strip on its way to a circle
     meter: Meter
     base: tuple[tuple[str, Weights], ...]
     feet: tuple[FootView, ...]
@@ -252,7 +263,10 @@ def build_guide(services: Services, golden: Sequence[GoldenLine] = ()) -> Guide:
             (*foot[rukn], tuple((text, UNITS[unit]) for text, unit in parts))
             for rukn, parts in ARKAN.items()
         ),
-        rings=tuple(_ring(parts, starts, services) for parts, starts in RINGS),
+        circles=tuple((circle, arcs(circle.pieces)) for circle in CIRCLES),
+        strip=strip(CIRCLES[0].pieces * 2),
+        windows=windows(CIRCLES[0]),
+        bent=tuple(bent(CIRCLES[0].pieces, turn) for turn in (0.3, 0.7, 1)),
         meter=meter,
         base=tuple(foot[rukn] for rukn in METER_BASE),
         feet=tuple(feet_view(meter, services.terms)),
@@ -301,38 +315,3 @@ def _letters(services: Services, words: Sequence[str]) -> tuple[tuple[str, str],
     order = tuple(labels.LETTERS.values())
     return tuple(sorted(_rhyme(services, words).letters, key=lambda pair: order.index(pair[0])))
 
-
-def _ring(
-    parts: Sequence[tuple[str, str]], starts: Sequence[tuple[str, str]], services: Services
-) -> Ring:
-    """Each unit as long as its letters; it runs leftward from the top, as one reads."""
-    sizes = [3 if UNITS[unit].family == "watad" else 2 for _, unit in parts]
-    arcs: list[Arc] = []
-    at = 0
-    for (text, unit), size in zip(parts, sizes, strict=True):
-        begin, end = (2 * pi * n / sum(sizes) for n in (at, at + size))
-        middle, large = (begin + end) / 2, int(end - begin > pi)
-        (ax, ay), (bx, by) = _point(begin + 0.04, 75), _point(end - 0.04, 75)
-        arcs.append(
-            Arc(
-                text,
-                UNITS[unit].family,
-                f"M{ax} {ay}A75 75 0 {large} 0 {bx} {by}",
-                *_point(middle, 75),
-                _point(begin, 75),
-            )
-        )
-        at += size
-    readings = tuple(
-        (
-            bahr,
-            services.terms.rukn_names[rukn],
-            tuple((text, UNITS[unit].family) for text, unit in (*parts[i:], *parts[:i])),
-        )
-        for i, (bahr, rukn) in enumerate(starts)
-    )
-    return Ring(tuple(arcs), readings)
-
-
-def _point(angle: float, radius: float) -> tuple[float, float]:
-    return round(100 - radius * sin(angle), 1), round(100 - radius * cos(angle), 1)

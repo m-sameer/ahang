@@ -38,6 +38,7 @@
 
     h3 { margin-top: var(--space-4); }
     h4 { margin: var(--space-3) 0 0; font-size: var(--text-m); font-weight: normal; color: var(--bad); }
+    #dawair h4 { margin-top: var(--space-4); font-size: var(--text-l); color: var(--ink); }
     figure { margin: var(--space-3) 0 0; }
     figcaption { color: var(--ink-soft); font-size: var(--text-s); }
 
@@ -77,19 +78,76 @@
     > span { border-radius: 2px; padding: var(--drop) var(--space-2) 0; line-height: 1.9; }
   }
 
+  .bending {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+
+    svg { flex: 0 1 11rem; min-width: 0; }
+  }
+
+  .ring, .bending {
+    path { stroke-width: 34; }
+    text { fill: var(--ink); font-size: 15px; text-anchor: middle; }
+  }
+
+  .bending {
+    path { stroke-width: 44; }
+    text { font-size: 24px; }
+  }
+
   .ring {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-5);
-    margin-top: var(--space-3);
 
-    svg { flex: none; width: 14rem; }
-    path { stroke-width: 38; }
-    text { fill: var(--ink); font-size: 17px; text-anchor: middle; }
+    svg { flex: none; width: 16rem; }
     circle { fill: var(--ink); }
     .start { fill: var(--paper); font-size: 12px; }
-    li > span { margin-inline-end: var(--space-2); }
+    ol { flex: 1 1 16rem; }
+    li b { display: inline-block; min-width: 4.5rem; font-weight: normal; }
+    li > span { display: inline-grid; }
+    .bar { display: flex; gap: 2px; margin-bottom: var(--space-2); }
+    i { flex: 2 1 1rem; height: .45rem; border-radius: 2px; }
+    i[data-unit="watad"] { flex: 3 1 1.5rem; }
+    li.unused { color: var(--ink-soft); }
+  }
+
+  /* Drawings of the tent, the couplet, a foot and the camel: outlines in ink, a rope in
+     the colour of the sabab and a peg in that of the watad. */
+  .scene > svg { display: block; width: 100%; max-width: 36rem; margin-inline: auto; }
+
+  .scene, .feet-drawn {
+    text { fill: var(--ink); font-size: 14px; text-anchor: middle; }
+    :is(.cloth, .leaf, .load, .peg, .camel, .rider) { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+    .cloth, .camel { fill: var(--wash); }
+    .leaf, .rider { fill: var(--paper); }
+    .load { fill: var(--rule); }
+    .inside, .eye { fill: var(--ink-soft); }
+    .behind { stroke-dasharray: 4 3; }
+    .weave { fill: none; stroke: var(--rule); stroke-width: 3; }
+    .ground { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+    .guide-line { stroke: var(--edge); stroke-dasharray: 3 3; }
+    .pole { stroke: var(--ink-soft); stroke-width: 4; }
+    .beam { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+    .rope { fill: none; stroke: var(--foot-1); stroke-width: 6; }
+    .twist { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 2; }
+    .peg { fill: var(--foot-0); }
+    circle.mark { fill: var(--ink); }
+    text.mark { fill: var(--paper); font-size: 12px; }
+    [data-foot="0"] { fill: var(--foot-0); }
+    [data-foot="1"] { fill: var(--foot-1); }
+    rect[data-unit="sabab"] { fill: var(--foot-1); }
+    rect[data-unit="watad"] { fill: var(--foot-0); }
+  }
+
+  .feet-drawn svg { width: 100%; }
+
+  .key {
+    li { margin-block: var(--space-1); }
+    b { display: inline-block; min-width: 4.5rem; font-size: var(--text-l); font-weight: normal; }
   }
 
   .name-cut > div {
@@ -164,6 +222,13 @@
     p { margin: 0; }
     .misra { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
   }
+
+  .cite { margin-inline-start: .2em; font-size: .8em; line-height: 1; }
+  .cite::before { content: "["; }
+  .cite::after { content: "]"; }
+  .cite a { display: inline-block; padding: .3em; color: var(--accent); text-decoration: none; }
+  .sources { font-size: var(--text-s); }
+  .sources li:target { background: var(--wash); }
 
   @media (max-width: 40rem) {
     .pattern { grid-template-columns: 1fr 1fr; }
