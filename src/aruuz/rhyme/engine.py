@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from aruuz.core import (
     WEIGHT_FLEX,
+    WEIGHT_SHORT,
     KafiyaKind,
     KafiyaResult,
     Lexicon,
@@ -21,6 +22,7 @@ from aruuz.core import (
 )
 from aruuz.scansion.letters import (
     IZAFAT_MARKS,
+    JAZM,
     KHARI_ZABAR,
     SHORT_VOWEL_MARKS,
     final_marks,
@@ -31,6 +33,7 @@ from aruuz.scansion.spelling import marked_weights, spelling_readings
 from .data import QafiyaData
 from .profile import Before, Profile, Unit, is_long_vowel, profiles, units_of
 from .radif import Ending, Word, find_radifs, split_ending, words_of
+from .sauti import Judged, LineQafiya, MismatchKind, QafiyaPolicy, QafiyaStatus, judge
 from .scheme import Form, rhyming_groups
 
 Spellings = Callable[[str], tuple[str, ...]]
@@ -79,6 +82,15 @@ class _Cut:
         return self.faults.count(None)
 
 
+@dataclass(frozen=True)
+class _Examined:
+    """A result, and what it rests on; no ``cut`` if the lines do not rhyme."""
+
+    result: KafiyaResult
+    found: Sequence[_Found]
+    cut: _Cut | None
+
+
 class UrduQafiyaEngine:
     """Stateless apart from the lexicon and the declared endings."""
 
@@ -98,6 +110,22 @@ class UrduQafiyaEngine:
             for group in rhyming_groups(len(lines), form, has_matla=has_matla)
             if len(group) > 1
         )
+
+    def judge_poem(
+        self,
+        lines: Sequence[NormalizedLine],
+        form: Form = Form.GHAZAL,
+        policy: QafiyaPolicy = QafiyaPolicy.ALLOW_SAUTI,
+    ) -> tuple[LineQafiya, ...]:
+        """How each line that has to rhyme does so.
+
+        Lines of a group without any common rhyme are left out: there is nothing to
+        hold them against."""
+        judged: list[LineQafiya] = []
+        for group in self.analyze_poem(lines, form):
+            for each in self.judge([lines[i] for i in group.lines], policy):
+                judged.append(replace(each, line=group.lines[each.line]))
+        return tuple(sorted(judged, key=lambda each: each.line))
 
     def _has_matla(self, lines: Sequence[NormalizedLine]) -> bool:
         """Whether the first line ends like the second lines."""
@@ -120,6 +148,42 @@ class UrduQafiyaEngine:
     # --- one set of rhyming lines ----------------------------------------------
 
     def analyze(self, lines: Sequence[NormalizedLine]) -> KafiyaResult:
+        return self._examine(lines).result
+
+    def judge(
+        self,
+        lines: Sequence[NormalizedLine],
+        policy: QafiyaPolicy = QafiyaPolicy.ALLOW_SAUTI,
+    ) -> tuple[LineQafiya, ...]:
+        """How each of the lines rhymes, by letter and by sound; empty if they do not."""
+        examined = self._examine(lines)
+        result, cut = examined.result, examined.cut
+        if cut is None:
+            return ()
+        faults = {fault.line_b: fault for fault in reversed(result.faults)}
+        judged = [
+            Judged(
+                word.line,
+                word.surface,
+                word.span,
+                word.anatomy,
+                profile,
+                fault.kind if (fault := faults.get(word.line)) else None,
+                fault.detail if fault else "",
+            )
+            for word, profile in zip(result.words, cut.profiles, strict=True)
+        ]
+        missing = (
+            LineQafiya(
+                note.line, QafiyaStatus.HARD_MISMATCH, mismatch=MismatchKind.RADIF_MISSING
+            )
+            for note in result.notes
+            if note.kind is QafiyaNoteKind.RADIF_MISSING
+        )
+        found = judge(judged, cut.reference, cut.ending, self._data, policy)
+        return tuple(sorted((*found, *missing), key=lambda each: each.line))
+
+    def _examine(self, lines: Sequence[NormalizedLine]) -> _Examined:
         texts = [words_of(line) for line in lines]
         results = [
             self._analyze(texts, radif)
@@ -127,7 +191,7 @@ class UrduQafiyaEngine:
         ]
         # The longest radif, unless a shorter one makes a better rhyme: in
         # جا کریے, جا کریے, ادا کریے the first word is a repeated qafiya.
-        return min(results, key=self._problems)
+        return min(results, key=lambda each: self._problems(each.result))
 
     def _problems(self, result: KafiyaResult) -> int:
         """What speaks against the radif that a result rests on."""
@@ -139,7 +203,7 @@ class UrduQafiyaEngine:
         same = most > 2 and most >= self._data.radif_share * len(qafiyas)
         return len(result.faults) + len(result.diagnostics) + missing + same
 
-    def _analyze(self, texts: Sequence[Sequence[Word]], radif: tuple[str, ...]) -> KafiyaResult:
+    def _analyze(self, texts: Sequence[Sequence[Word]], radif: tuple[str, ...]) -> _Examined:
         endings = [split_ending(text, radif) for text in texts]
         found = [
             _Found(i, e.word, e, self._readings(e.word))
@@ -155,7 +219,7 @@ class UrduQafiyaEngine:
         )
         cut = self._cut(found) if len(found) > 1 else None
         if cut is None or (cut.agreeing < 2 and not _is_faulty_matla(cut)):
-            return self._without_qafiya(qafiyas, found, missing)
+            return _Examined(self._without_qafiya(qafiyas, found, missing), found, None)
 
         # As the poet writes it, with its izafat.
         whole = next((texts[f.line] for f in found if not f.ending.inside), ())
@@ -164,7 +228,7 @@ class UrduQafiyaEngine:
         notes = (*missing, *self._notes(found, cut))
         anatomies = [_anatomy(p, cut.ending, shown) for p in cut.profiles]
         agreeing = [a for a, fault in zip(anatomies, cut.faults, strict=True) if fault is None]
-        return KafiyaResult(
+        result = KafiyaResult(
             qafiyas=tuple(qafiyas),
             kind=self._kind(found, cut),
             anatomy=_shared(_anatomy(cut.reference, cut.ending, shown), agreeing),
@@ -177,6 +241,7 @@ class UrduQafiyaEngine:
             ),
             notes=notes,
         )
+        return _Examined(result, found, cut)
 
     @staticmethod
     def _without_qafiya(
@@ -203,14 +268,22 @@ class UrduQafiyaEngine:
             if not SHORT_VOWEL_MARKS.isdisjoint(s)
             and _no_conflict(units, units_of(s))
             # marks that say something else belong to another word
-            and any(_agree(marked_weights(s), w) for w in weights)
+            and any(_agree(marked_weights(s), w) or _agree_but_for_last(s, w) for w in weights)
+        ]
+        # طرف: a way to say it that is on record without its vowels
+        unmarked = [
+            _Reading(units, w)
+            for w in weights
+            if known
+            and not any(_agree(marked_weights(s), w) or _agree_but_for_last(s, w) for s in known)
         ]
         if bare.endswith("ی"):  # تقویٰ is also said taq-vī
             known += [s.replace(KHARI_ZABAR, "") for s in known if KHARI_ZABAR in s]
         if len(known) == 1 and len(weights) == 1:
-            return (_Reading(units_of(known[0]), weights[0]),)
+            longer = max(weights[0], marked_weights(known[0]), key=len)
+            return (_Reading(units_of(known[0]), longer),)
         if known:
-            return tuple(_Reading(units_of(s), marked_weights(s)) for s in known)
+            return (*(_Reading(units_of(s), marked_weights(s)) for s in known), *unmarked)
         if weights:
             return tuple(_Reading(units, w) for w in weights)
         # Of an unknown word only a syllable with a long vowel is sure (دانگ).
@@ -469,6 +542,15 @@ def _agree(a: Sequence[int], b: Sequence[int]) -> bool:
     return len(a) == len(b) and all(
         x == y or WEIGHT_FLEX in (x, y) for x, y in zip(a, b, strict=True)
     )
+
+
+def _agree_but_for_last(spelling: str, weights: Sequence[int]) -> bool:
+    """فَرْہَنْگ is ==-, and == in the dictionary, which left out the last letter."""
+    units, marked = units_of(spelling), marked_weights(spelling)
+    if len(units) < 4 or JAZM not in units[-2].marks or abs(len(marked) - len(weights)) != 1:
+        return False
+    short, long = sorted((tuple(marked), tuple(weights)), key=len)
+    return long[-1] == WEIGHT_SHORT and _agree(short, long[:-1])
 
 
 def _is_faulty_matla(cut: _Cut) -> bool:

@@ -108,8 +108,8 @@ extend-exclude = ["tests/golden", "prichett_golden.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
-# Urdu letters and punctuation are data here, not mistyped Latin
-allowed-confusables = ["ا", "ہ", "ھ", "ه", "۔", "،", "٫", "‘", "’", "؛"]
+# Urdu letters and punctuation, and phonetic signs, are data here, not mistyped Latin
+allowed-confusables = ["ا", "ہ", "ھ", "ه", "۔", "،", "٫", "‘", "’", "؛", "ː", "ɡ", "ʋ", "ʔ", "ɣ"]
 
 [tool.pyright]
 pythonVersion = "3.12"

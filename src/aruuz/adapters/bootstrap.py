@@ -12,6 +12,7 @@ from aruuz.islah.compose import build_islah
 from aruuz.islah.engine import LineReview, Review
 from aruuz.rhyme.compose import build_rhyme
 from aruuz.rhyme.engine import TAWJIH, RhymeGroup
+from aruuz.rhyme.sauti import LineQafiya, MismatchKind, QafiyaPolicy, QafiyaStatus
 from aruuz.rhyme.scheme import Form
 from aruuz.scansion.compose import build_stack
 from aruuz.scansion.normalizer import UrduNormalizer
@@ -29,7 +30,11 @@ from .serialize import Terms
 __all__ = [
     "TAWJIH",
     "Form",
+    "LineQafiya",
     "LineReview",
+    "MismatchKind",
+    "QafiyaPolicy",
+    "QafiyaStatus",
     "Review",
     "RhymeGroup",
     "Services",
@@ -54,6 +59,8 @@ class Services:
     legacy_meters: Callable[[str], tuple[Meter, ...]]  # by the name legacy used
     qafiya: Callable[[Sequence[str], Form], tuple[RhymeGroup, ...]]
     qafiya_of_lines: Callable[[Sequence[str]], KafiyaResult]  # all of which should rhyme
+    # How each line rhymes, by letter and by sound.
+    qafiya_status: Callable[[Sequence[str], Form, QafiyaPolicy], tuple[LineQafiya, ...]]
     # In a meter, by slug, or the poem's own; with repairs or without.
     islah: Callable[[Sequence[str], str | None, bool], Review]
 
@@ -86,6 +93,11 @@ def build_services(data_dir: Path) -> Services:
     def qafiya_of_lines(lines: Sequence[str]) -> KafiyaResult:
         return rhyme.analyze([normalizer.normalize(line) for line in lines])
 
+    def qafiya_status(
+        lines: Sequence[str], form: Form, policy: QafiyaPolicy
+    ) -> tuple[LineQafiya, ...]:
+        return rhyme.judge_poem([normalizer.normalize(line) for line in lines], form, policy)
+
     config, repairer = ScoringConfig(), build_islah(data_dir, stack)
 
     def islah(lines: Sequence[str], slug: str | None, suggest: bool) -> Review:
@@ -99,5 +111,6 @@ def build_services(data_dir: Path) -> Services:
         stack.registry.by_legacy_name,
         qafiya,
         qafiya_of_lines,
+        qafiya_status,
         islah,
     )

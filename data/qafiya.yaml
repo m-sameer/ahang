@@ -17,6 +17,40 @@ same_sound:
   ہ: [ح]
   ت: [ط, ۃ]
 
+# Letters of which one as rawi for the other is the fault ikfa (user ruling 2026-12-27);
+# any other pair is no rhyme at all.  This only names the fault: neither is accepted.  Only
+# letters of one row are near: ت is to ٹ and to د, but ٹ is not to د.  Letters of one
+# sound (same_sound) are never ikfa, nor are ن and ں, which is a vowel said through the nose.
+near_sound:
+  - [ب, پ]
+  - [ج, چ]
+  - [ز, ژ]
+  - [ک, گ, ق]
+  - [ت, ٹ]
+  - [د, ڈ]
+  - [ر, ڑ]
+  # voiced and not
+  - [ت, د]
+  - [ٹ, ڈ]
+  - [س, ز]
+  - [خ, غ]
+  # said near by
+  - [م, ن]
+  - [ل, ر]
+  - [س, ش]
+  # aspirated and not
+  - [ب, بھ]
+  - [پ, پھ]
+  - [ت, تھ]
+  - [ٹ, ٹھ]
+  - [ج, جھ]
+  - [چ, چھ]
+  - [د, دھ]
+  - [ڈ, ڈھ]
+  - [ڑ, ڑھ]
+  - [ک, کھ]
+  - [گ, گھ]
+
 # Endings that follow the rawi: vasl, khuruj, mazid, nairah, letter by letter.
 endings: [ا, ی, ے, و, تا, تے, تی, نا, نے, نی, یا, ئے, ئی, ئیں, ؤ, وں, ؤں, یں, ئیے, یے, اں, گا, گے, گی, تیں, نگا]
 
@@ -39,3 +73,4 @@ marks:
   اللہ: [اَللّٰہ]
   الہی: [اِلٰہی]
   کی: [کِی]
+  رین: [رَین, رَیَن]  # night; the second with انجمن in Wali (user, 2026-12-27)
