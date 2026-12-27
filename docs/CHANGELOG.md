@@ -3,6 +3,20 @@
 Newest first. Rules are cited as `C-n`, for `docs/LEGACY_SPEC.md` §13; the reasons
 behind each commit are in its message.
 
+## 0.3.0 (2026-12-27)
+
+What is new since 0.2.0; the entries below, down to "a taqti by syllable", say more.
+
+* **Rhyme, line by line.** `engine.qafiya_status(lines, form, policy)` says for each rhyming line whether it
+  rhymes by its letters, by sound only, with a fault or not at all, with a key of its sounds. New names in
+  `ahang`: `LineQafiya`, `QafiyaStatus`, `QafiyaPolicy`, `MismatchKind`.
+* **Fewer false faults.** پیوند, کنول, بھنور, طرف, فرہنگ and the like are no longer called sinad.
+* **More words weighed.** Words are read from their roots, endings and prefixes; readings were added from Wiktionary, from
+  reviews and from the meter itself.
+* **Taqti by syllable** on the site, with its licenses in colour.
+
+Nothing was taken out of the public API. Some lines get another meter or other weights than in 0.2.0.
+
 ## 2026-12-27: the qafiya by letter and by sound
 
 `ahang.load().qafiya_status(lines, form, policy)` gives every rhyming line one status, its letters and a
