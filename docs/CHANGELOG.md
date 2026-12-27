@@ -15,10 +15,10 @@ and ناکی. `Decomposer.analyses` shows every way to take a word apart, with e
 * Left out, as the spelling rules read them better: با, لا, کم, کر, the plural in اں, and یں in
   place of ا. ہم, خوش, ئی and ئے go behind the guess.
 * The matcher is still given only the usual reading of the stem, as decided on 2026-12-26.
-* Known: خوشنصیبی is still `===`, as the dictionary has نصیبی as `==`; its row in
-  `corrections.yaml` (`-=x`) waits for review.
+* نصیبی is `-=x` in the dictionary, no longer `==` (user), so خوشنصیبی is `=-=x`. By it alone one line
+  of Iqbal gained its meter, and two with کم نصیبی got their poem's.
 
-Of 28,716 lines, 2 gained a meter, 3 changed to their poem's, 9 have other weights, and none lost
+Of 28,716 lines, 3 gained a meter, 5 changed to their poem's, 9 have other weights, and none lost
 its meter. The Pritchett and qafiya sets, the rulings and the broken lines are as before.
 
 ## 2026-12-26: ب for with, بے and بی for without

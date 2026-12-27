@@ -12,6 +12,4 @@
 #          read from the start of the word.  With marks beside them, the marks
 #          only give the sound.
 # source:  where a proposed reading was found (scripts/propose_words.py).
-corrections:
-  # now ==, though نصیب is -=-; خوشنصیبی is read === by it (2026-12-27)
-  - {word: نصیبی, weights: ["-=x"], status: proposed}
+corrections: []

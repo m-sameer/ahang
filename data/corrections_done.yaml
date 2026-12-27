@@ -1108,3 +1108,6 @@ corrections:
   # 1x, now guessed -= or =-.  مزہ رس میں ہے لوگے کیا تم کرس میں
   - {word: کرس, weights: ["-="], status: approved,
      source: {language: Persian, lexicon: Wiktionary (kaikki.org), form: "کرس (kirs)"}}
+
+  # now ==, though نصیب is -=-; خوشنصیبی is read === by it (2026-12-27)
+  - {word: نصیبی, weights: ["-=x"], status: approved}
