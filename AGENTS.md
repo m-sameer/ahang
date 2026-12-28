@@ -52,6 +52,14 @@ data/          declarative YAML (usul, arkan-e-asli, zihafat, buhur)
    deterministic trie/WFST at startup. `1`/`2` weights are *only* the
    compiled runtime representation; the YAML speaks classical terms.
 
+## Who signs off
+
+Until 2026-12-28 this was Mohammad Sameer. From that date it is the new maintainer,
+`amrht` on GitHub, by Mohammad Sameer's decision. Where a rule here, in the skills,
+scripts or tests asks for the user's sign-off, approval or ruling, it means the
+maintainer's. Earlier approvals and rulings stand as they are recorded, under the name
+they were given in.
+
 ## Contract lock
 
 `src/aruuz/core/models.py` and `src/aruuz/core/protocols.py` are **LOCKED**
